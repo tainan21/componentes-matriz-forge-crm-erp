@@ -17,6 +17,7 @@ import { useAppearance, useChrome, useShellLook } from './appearance'
 import { useAppEntries } from './apps'
 import { CommandMenu } from './command-menu'
 import { CompanySwitcher } from './company-switcher'
+import { isSettlingIn } from '@/domain/experience/home'
 import { useExperience } from './experience'
 import { buildNav } from './nav'
 import { useNavPrefs } from './nav-prefs'
@@ -35,7 +36,8 @@ export function ShellLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const state = useErp()
   const crm = useCrmMaybe()
-  const { experience, home } = useExperience()
+  const { experience, home, snapshot } = useExperience()
+  const settling = isSettlingIn(snapshot, now)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -79,8 +81,8 @@ export function ShellLayout({ children }: { children: ReactNode }) {
       simpleMode: state.settings.simpleMode,
       homeRetired: home.retired,
       customGroups: nav.prefs.groups,
-      badges: {
-        start: { value: home.total - home.done, tone: 'brand', label: 'passos restantes' },
+      badges: settling ? { start: { value: home.steps - home.stepsDone, tone: 'brand', label: 'passos restantes' } } : {
+        start: { value: home.steps - home.stepsDone, tone: 'brand', label: 'passos restantes' },
         orders: { value: q.pending.length, tone: 'brand', label: 'aguardando' },
         kitchen: { value: q.preparing.length, label: 'em preparo' },
         pickup: { value: q.ready.length, tone: 'success', label: 'prontos para retirar' },
@@ -90,7 +92,7 @@ export function ShellLayout({ children }: { children: ReactNode }) {
         notifications: { value: unread, label: 'não lidas' },
       },
     })
-  }, [state, crm, experience, home.retired, home.total, home.done, now, nav.prefs.groups])
+  }, [state, crm, experience, home.retired, home.steps, home.stepsDone, settling, now, nav.prefs.groups])
 
   if (BARE_ROUTES.includes(pathname)) return <>{children}</>
 
@@ -116,12 +118,12 @@ export function ShellLayout({ children }: { children: ReactNode }) {
   const q = operationalQueue(state)
   const homeHref = home.retired ? '/erp/dashboard' : '/erp'
   const fourthSlot = experience.has('food.kitchen')
-    ? { id: 'kitchen', label: 'Cozinha', href: '/erp/kitchen', icon: <ChefHat aria-hidden="true" />, badge: q.preparing.length, active: pathname.startsWith('/erp/kitchen') }
+    ? { id: 'kitchen', label: 'Cozinha', href: '/erp/kitchen', icon: <ChefHat aria-hidden="true" />, badge: settling ? 0 : q.preparing.length, active: pathname.startsWith('/erp/kitchen') }
     : experience.has('crm.relationships')
       ? { id: 'customers', label: 'Clientes', href: '/erp/customers', icon: <Users aria-hidden="true" />, active: pathname.startsWith('/erp/customers') }
       : { id: 'reports', label: 'Relatórios', href: '/erp/reports', icon: <BarChart3 aria-hidden="true" />, active: pathname.startsWith('/erp/reports') }
   const secondSlot = hasOrders
-    ? { id: 'orders', label: 'Pedidos', href: '/erp/orders', icon: <Receipt aria-hidden="true" />, badge: q.pending.length, active: pathname === '/erp/orders' }
+    ? { id: 'orders', label: 'Pedidos', href: '/erp/orders', icon: <Receipt aria-hidden="true" />, badge: settling ? 0 : q.pending.length, active: pathname === '/erp/orders' }
     : experience.has('stock.inventory')
       ? { id: 'stock', label: 'Estoque', href: '/erp/stock', icon: <Warehouse aria-hidden="true" />, active: pathname.startsWith('/erp/stock') }
       : { id: 'finance', label: 'Financeiro', href: '/erp/finance', icon: <Wallet aria-hidden="true" />, active: pathname.startsWith('/erp/finance') }
@@ -204,6 +206,35 @@ function SidebarFooterSlot({ variant }: { variant: 'desktop' | 'sheet' }) {
 }
 
 function SidebarFooter({ rail }: { rail: boolean }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <AddModuleLink rail={rail} />
+      <StartProgress rail={rail} />
+    </div>
+  )
+}
+
+/** The system is never "finished": modules, apps and integrations can be added at any time. */
+function AddModuleLink({ rail }: { rail: boolean }) {
+  if (rail)
+    return (
+      <MzLink href="/erp/settings/modules" data-tour="nav-add-module" aria-label="Adicionar módulo" className="mx-auto flex size-9 items-center justify-center rounded-xl border border-dashed border-border-strong/50 text-muted-foreground transition-colors hover:text-foreground">
+        <Plus className="size-4" aria-hidden="true" />
+      </MzLink>
+    )
+  return (
+    <MzLink
+      href="/erp/settings/modules"
+      data-tour="nav-add-module"
+      className="flex items-center gap-2 rounded-xl border border-dashed border-border-strong/50 px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+    >
+      <Plus className="size-4" aria-hidden="true" />
+      Adicionar módulo
+    </MzLink>
+  )
+}
+
+function StartProgress({ rail }: { rail: boolean }) {
   const { home } = useExperience()
   if (home.retired) {
     return rail ? null : (
@@ -214,7 +245,7 @@ function SidebarFooter({ rail }: { rail: boolean }) {
   }
   if (rail)
     return (
-      <MzLink href="/erp" className="mx-auto flex size-9 items-center justify-center rounded-xl bg-primary/25 text-xs font-bold tabular" aria-label={`Primeiros passos: ${Math.round(home.progress * 100)}%`}>
+      <MzLink href="/erp" className="mx-auto flex size-9 items-center justify-center rounded-xl bg-primary/25 text-xs font-bold tabular" aria-label={`Primeiros passos: ${home.stepsDone} de ${home.steps}`}>
         {Math.round(home.progress * 100)}
       </MzLink>
     )
@@ -223,7 +254,7 @@ function SidebarFooter({ rail }: { rail: boolean }) {
       <span className="flex items-center justify-between text-xs font-semibold">
         Primeiros passos
         <span className="tabular text-muted-foreground">
-          {home.done + (home.tourDone ? 1 : 0)}/{home.total + 1}
+          {home.stepsDone}/{home.steps}
         </span>
       </span>
       <Progress value={home.progress * 100} label="Progresso dos primeiros passos" size="sm" />

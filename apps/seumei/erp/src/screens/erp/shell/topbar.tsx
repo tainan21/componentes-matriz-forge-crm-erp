@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation'
 import { usePathname } from 'next/navigation'
 import { type ReactNode, useState, useTransition } from 'react'
 import { restartSandboxAction } from '@/actions/onboarding'
+import { isSettlingIn } from '@/domain/experience/home'
 import { visibleNotifications } from '@/domain/experience/notifications'
+import { useNow } from '@/mocks/store'
 import { integrationById } from '@/domain/onboarding/integrations'
 import { relative } from '@/formatters'
 import { derive, operationalQueue } from '@/mocks/selectors'
@@ -138,21 +140,26 @@ export function Topbar({
               Nova venda
             </Button>
           )}
-          <AssistantButton />
-          <ThemeToggle side={effectiveTopbarSide} />
-          <AppSwitcherPopover open={appsOpen} onOpenChange={setAppsOpen} side={effectiveTopbarSide} />
+          {/* Mobile keeps four controls (menu, search, notifications, account); the rest moves into the account menu. */}
+          <div className="hidden md:contents">
+            <AssistantButton />
+            <ThemeToggle side={effectiveTopbarSide} />
+            <AppSwitcherPopover open={appsOpen} onOpenChange={setAppsOpen} side={effectiveTopbarSide} />
+          </div>
           <NotificationsPopover open={notifOpen} onOpenChange={setNotifOpen} />
           <TopbarPlacement mode={topbarMode} onModeChange={onTopbarModeChange} side={effectiveTopbarSide} />
-          <DisplayMenu
-            open={displayOpen}
-            onOpenChange={setDisplayOpen}
-            side={effectiveTopbarSide}
-            onSideChange={onTopbarSideChange}
-            focus={focus}
-            onToggleFocus={onToggleFocus}
-            onOpenShortcuts={onOpenShortcuts}
-            onAppearance={() => router.push('/erp/settings/appearance')}
-          />
+          <div className="hidden md:contents">
+            <DisplayMenu
+              open={displayOpen}
+              onOpenChange={setDisplayOpen}
+              side={effectiveTopbarSide}
+              onSideChange={onTopbarSideChange}
+              focus={focus}
+              onToggleFocus={onToggleFocus}
+              onOpenShortcuts={onOpenShortcuts}
+              onAppearance={() => router.push('/erp/settings/appearance')}
+            />
+          </div>
           <AccountMenu
             companyName={snapshot.company.name}
             memberName={state.members.find((m) => m.id === state.currentMemberId)?.name}
@@ -229,6 +236,45 @@ function ThemeToggle({ side }: { side: TopBarSide }) {
   )
 }
 
+/** Mobile only (< md): the controls the topbar hides to keep four icons. */
+function MobileQuickItems({ item, close }: { item: string; close: () => void }) {
+  const apps = useAppEntries().filter((a) => a.destination && a.status === 'available')
+  const { open } = useAssistant()
+  const { quickMode } = useAppearance()
+  return (
+    <div className="flex flex-col md:hidden">
+      {apps.map((a) => (
+        <MzLink key={a.appId} href={a.destination ?? '#'} onClick={close} className={item}>
+          {a.icon ?? <LayoutGrid aria-hidden="true" />}
+          <span className="flex-1 font-medium">Abrir {a.label}</span>
+        </MzLink>
+      ))}
+      <MzLink href="/erp/settings/apps" onClick={close} className={item}>
+        <LayoutGrid aria-hidden="true" />
+        <span className="flex-1 font-medium">Gerenciar aplicativos</span>
+      </MzLink>
+      <button
+        type="button"
+        className={item}
+        onClick={() => {
+          close()
+          open()
+        }}
+      >
+        <Sparkles aria-hidden="true" />
+        <span className="flex-1 font-medium">Assistente SeuMei</span>
+      </button>
+      {quickMode.target && (
+        <button type="button" className={item} onClick={quickMode.run}>
+          {MODE_ICON[quickMode.current]}
+          <span className="flex-1 font-medium">{`Trocar para ${MODE_LABEL[quickMode.next].toLowerCase()}`}</span>
+        </button>
+      )}
+      <div className="my-1 h-px bg-border" role="separator" />
+    </div>
+  )
+}
+
 /** Profile menu: who is signed in, personal shortcuts and sign-out — opens downward from the avatar. */
 function AccountMenu({ companyName, memberName, onTour, onOpenShortcuts }: { companyName: string; memberName?: string; onTour: () => void; onOpenShortcuts: () => void }) {
   const [open, setOpen] = useState(false)
@@ -284,6 +330,7 @@ function AccountMenu({ companyName, memberName, onTour, onOpenShortcuts }: { com
             </span>
           </div>
           <div className="my-1 h-px bg-border" role="separator" />
+          <MobileQuickItems item={item} close={close} />
           {links.map((l) => (
             <MzLink key={l.href} href={l.href} onClick={close} className={item}>
               {l.icon}
@@ -443,7 +490,7 @@ function AppSwitcherPopover({ open, onOpenChange, side }: { open: boolean; onOpe
       panelClassName="w-[min(94vw,20rem)] p-0"
       trigger={(p) => (
         <Tooltip content="Aplicativos" side={side === 'bottom' ? 'top' : 'bottom'}>
-          <Button variant="ghost" size="icon-sm" onClick={p.toggle} aria-expanded={p['aria-expanded']} aria-controls={p['aria-controls']} aria-label="Trocar de aplicativo">
+          <Button variant="ghost" size="icon-sm" onClick={p.toggle} aria-expanded={p['aria-expanded']} aria-controls={p['aria-controls']} aria-label="Trocar de aplicativo" data-tour="erp-apps">
             <LayoutGrid aria-hidden="true" />
           </Button>
         </Tooltip>
@@ -455,9 +502,9 @@ function AppSwitcherPopover({ open, onOpenChange, side }: { open: boolean; onOpe
           onNavigate={close}
           footer={
             <>
-              “Funil de clientes” é uma área deste ERP. O CRM é outro aplicativo, com login próprio.{' '}
-              <MzLink href="/erp/integrations" onClick={close} className="font-medium text-foreground underline-offset-4 hover:underline">
-                Integrações
+              Apps, módulos e integrações podem ser adicionados a qualquer momento.{' '}
+              <MzLink href="/erp/settings/apps" onClick={close} className="font-medium text-foreground underline-offset-4 hover:underline">
+                Gerenciar apps
               </MzLink>
             </>
           }
@@ -470,7 +517,9 @@ function AppSwitcherPopover({ open, onOpenChange, side }: { open: boolean; onOpe
 function NotificationsPopover({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const state = useErp()
   const actions = useErpActions()
-  const { experience } = useExperience()
+  const { experience, snapshot } = useExperience()
+  const now = useNow(60_000)
+  const settling = isSettlingIn(snapshot, now)
   const visible = visibleNotifications(state.notifications, experience)
   const unread = visible.filter((n) => !n.read)
   const list = visible.slice(0, 7)
@@ -484,7 +533,12 @@ function NotificationsPopover({ open, onOpenChange }: { open: boolean; onOpenCha
         <span data-tour="erp-notifications" className="inline-flex">
           <Button variant="ghost" size="icon-sm" onClick={p.toggle} aria-expanded={p['aria-expanded']} aria-controls={p['aria-controls']} aria-label={`Notificações, ${unread.length} não lidas`} className="relative">
             <Bell aria-hidden="true" />
-            {unread.length > 0 && <span className="tabular absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold text-background">{unread.length}</span>}
+            {unread.length > 0 &&
+              (settling ? (
+                <span className="absolute right-1 top-1 size-2 rounded-full bg-primary" aria-hidden="true" />
+              ) : (
+                <span className="tabular absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold text-background">{unread.length}</span>
+              ))}
           </Button>
         </span>
       )}

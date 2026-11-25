@@ -3,6 +3,7 @@
 import { ArrowRight, PartyPopper, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { usePathname, useRouter } from 'next/navigation'
+import { installedApps } from '@/domain/apps/installed'
 import { AssemblySequence } from './assembly'
 import { Dialog, TourRunner } from '@matriz/blocks'
 import { Button } from '@matriz/primitives'
@@ -13,6 +14,7 @@ export function TourLayer() {
   const router = useRouter()
   const { snapshot, phase, tourSteps, startTour, finishTour, markFirstEntry, celebrate, dismissCelebration, home } = useExperience()
   const modules = snapshot.setup.modules
+  const apps = installedApps(snapshot.setup)
   const pathname = usePathname()
   // Form screens pin a SaveBar to the same corner; keep the invite on entry screens only.
   const onEntryScreen = pathname === '/erp' || pathname === '/erp/dashboard'
@@ -38,11 +40,11 @@ export function TourLayer() {
               </button>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              {tourSteps.length} passos curtos sobre {modules.length === 1 ? 'o módulo' : 'os módulos'} que você escolheu. Dá para pular a qualquer momento.
+              {`${tourSteps.length} passos curtos sobre ${modules.length === 1 ? 'o módulo' : `os ${modules.length} módulos`}${apps.length > 1 ? ' e apps' : ''} que você montou. Dá para pular a qualquer momento.`}
             </p>
             <div className="flex items-center gap-3">
               <Button variant="primary" size="sm" onClick={startTour}>
-                Fazer tour rápido
+                Fazer o tour
               </Button>
               <Button variant="link" size="sm" onClick={() => finishTour('SKIPPED')} className="text-muted-foreground">
                 Agora não

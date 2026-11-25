@@ -2,6 +2,7 @@ import { canTransitionAppointment, findAppointmentConflict, findReservationConfl
 import { bookableServices, bookingSettings, formatPhone, isValidPhone, slotsForProfessional } from '@/domain/operations/booking'
 import { localDay as localDayOf } from '@/domain/operations/time'
 import { validateGoal } from '@/domain/goals/goals'
+import type { HomeEvent } from '@/domain/experience/home'
 import { derive } from './selectors'
 import type {
   AppNotification,
@@ -29,7 +30,7 @@ import type {
  * result object instead of throwing so screens can show the exact problem.
  */
 
-type Commit = (action: string, entity: { type: string; id: string; label: string } | null, mutate: (s: ErpState) => void, event?: undefined, detail?: string | null) => void
+type Commit = (action: string, entity: { type: string; id: string; label: string } | null, mutate: (s: ErpState) => void, event?: HomeEvent, detail?: string | null) => void
 export type OpResult = { ok: true; id?: string } | { ok: false; error: string }
 
 interface Ctx {
@@ -125,7 +126,7 @@ export function createOpsActions({ state: s, commit, uid, nowIso, notify }: Ctx)
       const code = `AG-${310 + st0.appointments.length + 1}`
       commit('Criou agendamento', { type: 'Agendamento', id, label: `${code} · ${input.customerName}` }, (st) => {
         st.appointments.unshift({ id, code, customerId: input.customerId, customerName: input.customerName.trim(), serviceId: svc.id, professionalId: pro.id, startAt: input.startAt, endAt, status: 'scheduled', paymentStatus: 'pending', priceCents: svc.priceCents, notes: input.notes, reason: null, history: [{ at: nowIso(), text: `Agendado para ${fmtDay(input.startAt)} às ${fmtTime(input.startAt)}`, actorId: st.currentMemberId }] })
-      }, undefined, `${svc.name} com ${pro.name}`)
+      }, 'appointment.created', `${svc.name} com ${pro.name}`)
       return { ok: true, id }
     },
     rescheduleAppointment(id: string, startAt: string, professionalId: string): OpResult {

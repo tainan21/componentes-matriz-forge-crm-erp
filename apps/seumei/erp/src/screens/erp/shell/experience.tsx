@@ -15,6 +15,7 @@ import { type HomeStatus, TASK_BY_EVENT, homeStatus } from '@/domain/experience/
 import { entitlementsFor } from '@/domain/modules/entitlements'
 import type { CompositionInput, Language, Layout, OnboardingSnapshot } from '@/domain/onboarding/contracts'
 import { ERP_FIRST_RUN } from '@/domain/tutorial/erp-manifest'
+import { installedApps } from '@/domain/apps/installed'
 import { useDomainEvents, useErpMaybe } from '@/mocks/store'
 
 const NO_MODULES_OFF: string[] = []
@@ -108,8 +109,11 @@ export function ExperienceProvider({ initial, children }: { initial: OnboardingS
         businessType: snapshot.setup.businessType,
         homeRetired: home.retired,
         capabilities: [...experience.capabilities],
+        apps: installedApps(snapshot.setup),
+        companyName: snapshot.company.name,
+        firstOperation: home.tasks.find((t) => t.id === home.firstOperation && !t.done)?.title ?? null,
       }),
-    [experience, snapshot.setup.businessType, home.retired],
+    [experience, snapshot.setup, snapshot.company.name, home],
   )
 
   const accept = (next: OnboardingSnapshot) => {

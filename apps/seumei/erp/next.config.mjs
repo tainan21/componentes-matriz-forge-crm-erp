@@ -6,6 +6,8 @@ const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Lets CI/agents build into a separate folder while `next dev` keeps using .next.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   turbopack: { root: workspaceRoot },
   outputFileTracingRoot: workspaceRoot,
   typescript: {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { normalizeImages } from '@/domain/catalog/products'
 import { ERP_FIRST_RUN } from '@/domain/tutorial/erp-manifest'
 import { resolveTutorial } from '@matriz/blocks'
-import type { ActionResult, OnboardingSnapshot } from './contracts'
+import type { ActionResult, ModuleKey, OnboardingSnapshot } from './contracts'
 import {
   confirmPayment,
   createInitialSnapshot,
@@ -144,7 +144,23 @@ describe('domain rules', () => {
 
   it('resolves the tutorial from the selected modules only', () => {
     const ids = resolveTutorial(ERP_FIRST_RUN, { modules: ['customers', 'finance'], businessType: 'SERVICES', homeRetired: true }).map((s) => s.id)
-    expect(ids).toEqual(['welcome', 'dashboard', 'customers', 'manage', 'pin', 'search', 'notifications', 'account'])
+    expect(ids).toEqual(['welcome', 'dashboard', 'customers', 'manage', 'grow', 'search', 'notifications', 'account'])
+  })
+
+  it('adapts the tour to the hybrid assembly (apps, business type, cap)', () => {
+    const base = { modules: ['customers', 'finance'] as ModuleKey[], businessType: 'SERVICES' as const, homeRetired: false }
+    const plain = resolveTutorial(ERP_FIRST_RUN, base)
+    const withCrm = resolveTutorial(ERP_FIRST_RUN, { ...base, apps: ['erp', 'crm'], companyName: 'Studio Aurora' })
+    expect(plain.some((s) => s.id === 'apps')).toBe(false)
+    expect(withCrm.some((s) => s.id === 'apps')).toBe(true)
+    expect(withCrm[0].title).toContain('Studio Aurora')
+    expect(withCrm[0].body).toContain('SeuMei CRM')
+    expect(withCrm.find((s) => s.id === 'customers')?.body).toContain('CRM')
+    expect(plain.find((s) => s.id === 'customers')?.body).not.toContain('CRM')
+    const big = resolveTutorial(ERP_FIRST_RUN, { modules: ['catalog', 'orders', 'stock', 'customers', 'finance', 'store', 'kitchen'] as ModuleKey[], businessType: 'FOOD', homeRetired: false, apps: ['erp', 'crm', 'matrizlib'] })
+    expect(big.length).toBeLessThanOrEqual(ERP_FIRST_RUN.maxSteps!)
+    expect(big.map((s) => s.id)).toEqual(expect.arrayContaining(['welcome', 'home', 'apps']))
+    expect(big.map((s) => s.id).join()).not.toEqual(withCrm.map((s) => s.id).join())
   })
 })
 

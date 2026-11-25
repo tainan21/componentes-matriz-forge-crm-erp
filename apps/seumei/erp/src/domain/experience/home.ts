@@ -16,6 +16,7 @@ export type HomeTaskId =
   | 'restaurant.first-recipe'
   | 'stock.first-entry'
   | 'orders.first-sale'
+  | 'services.first-booking'
   | 'customers.first-contact'
   | 'finance.first-expense'
   | 'store.preview'
@@ -28,6 +29,7 @@ export type HomeEvent =
   | 'recipe.saved'
   | 'stock.moved'
   | 'order.created'
+  | 'appointment.created'
   | 'customer.updated'
   | 'finance.created'
   | 'store.previewed'
@@ -86,6 +88,16 @@ export const HOME_TASKS: HomeTask[] = [
     cta: 'Abrir o balcão',
     event: 'order.created',
     requires: 'sales.pos',
+    minutes: 1,
+  },
+  {
+    id: 'services.first-booking',
+    title: 'Marque o primeiro atendimento',
+    body: 'Escolha serviço, profissional e horário. Conflitos de agenda aparecem antes de salvar.',
+    href: '/erp/agenda',
+    cta: 'Abrir a agenda',
+    event: 'appointment.created',
+    requires: 'services.appointments',
     minutes: 1,
   },
   {
@@ -157,11 +169,35 @@ export function applicableTasks(input: ModuleKey[] | BusinessProfile): HomeTask[
   return HOME_TASKS.filter((t) => t.requires === null || experience.has(t.requires))
 }
 
+/**
+ * The one operation that makes the system "real" for each profile. It is shown first and
+ * highlighted, so a bakery sells, a shop registers a product and a salon books.
+ */
+const FIRST_OPERATION_BY_TYPE: Record<string, HomeTaskId[]> = {
+  FOOD: ['orders.first-sale', 'restaurant.first-recipe', 'catalog.first-product'],
+  RETAIL: ['catalog.first-product', 'orders.first-sale', 'stock.first-entry'],
+  SERVICES: ['services.first-booking', 'customers.first-contact', 'catalog.first-product'],
+  OTHER: ['orders.first-sale', 'catalog.first-product', 'services.first-booking'],
+}
+
+export function firstOperationFor(profile: Pick<BusinessProfile, 'businessType'>, tasks: readonly Pick<HomeTask, 'id'>[]): HomeTaskId | null {
+  const ids = new Set(tasks.map((t) => t.id))
+  const prefs = FIRST_OPERATION_BY_TYPE[profile.businessType ?? 'OTHER'] ?? FIRST_OPERATION_BY_TYPE.OTHER
+  return prefs.find((id) => ids.has(id)) ?? tasks[0]?.id ?? null
+}
+
 export interface HomeStatus {
   tasks: (HomeTask & { done: boolean })[]
+  /** Getting-started tasks done (tour excluded). */
   done: number
+  /** Getting-started tasks that apply (tour excluded). */
   total: number
   tourDone: boolean
+  /** Steps shown to people: tasks + the tour. Ring and list always use these two numbers. */
+  steps: number
+  stepsDone: number
+  /** Task the profile should do first (pinned on top of the list). */
+  firstOperation: HomeTaskId | null
   /** 0–1, tour counts as one step. */
   progress: number
   retired: boolean
@@ -172,17 +208,26 @@ export interface HomeStatus {
 
 export function homeStatus(snapshot: OnboardingSnapshot): HomeStatus {
   const completed = new Set(snapshot.experience.checklist.completed)
-  const tasks = applicableTasks(profileFromSnapshot(snapshot)).map((t) => ({ ...t, done: completed.has(t.id) }))
+  const profile = profileFromSnapshot(snapshot)
+  const applicable = applicableTasks(profile)
+  const firstOperation = firstOperationFor(profile, applicable)
+  const tasks = [...applicable]
+    .sort((a, b) => Number(b.id === firstOperation) - Number(a.id === firstOperation))
+    .map((t) => ({ ...t, done: completed.has(t.id) }))
   const done = tasks.filter((t) => t.done).length
   const tourDone = snapshot.experience.training.status === 'COMPLETED'
   const retired = snapshot.experience.home.retiredAt !== null
-  const progress = (done + (tourDone ? 1 : 0)) / (tasks.length + 1)
+  const steps = tasks.length + 1
+  const stepsDone = done + (tourDone ? 1 : 0)
   return {
     tasks,
     done,
     total: tasks.length,
     tourDone,
-    progress,
+    steps,
+    stepsDone,
+    firstOperation,
+    progress: stepsDone / steps,
     retired,
     retiredBy: snapshot.experience.home.retiredBy,
     readyToRetire: !retired && tourDone && done === tasks.length,
@@ -227,6 +272,20 @@ export function reactivateHome(snapshot: OnboardingSnapshot, now: string): Onboa
   s.experience.home = { retiredAt: null, retiredBy: null }
   s.onboarding = { ...s.onboarding, version: s.onboarding.version + 1, updatedAt: now }
   return s
+}
+
+/**
+ * First day after the system is assembled: counters from the demonstration seed (orders waiting,
+ * low stock, unread notifications) would read as overdue work for a company that just arrived.
+ * While this holds, the shell shows only the getting-started counter; the data stays one click away.
+ */
+export const SETTLING_IN_MS = 24 * 60 * 60 * 1000
+
+export function isSettlingIn(snapshot: Pick<OnboardingSnapshot, 'experience'>, nowMs: number): boolean {
+  if (snapshot.experience.home.retiredAt) return false
+  const first = snapshot.experience.firstEntryAt
+  if (!first) return true
+  return nowMs - Date.parse(first) < SETTLING_IN_MS
 }
 
 /** Where `/erp` should land. */

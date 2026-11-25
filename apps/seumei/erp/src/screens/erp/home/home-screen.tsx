@@ -14,13 +14,14 @@ import { MzLink } from '@matriz/react-utils'
 
 export function HomeScreen() {
   const state = useErp()
-  const { snapshot, experience, home, startTour, setHomeRetired, busy } = useExperience()
+  const { snapshot, experience, home, phase, startTour, setHomeRetired, busy } = useExperience()
   const [confirmEnd, setConfirmEnd] = useState(false)
   const me = state.members.find((m) => m.id === state.currentMemberId)
   const firstName = me?.name.split(' ')[0] ?? ''
   const nextTask = home.tasks.find((t) => !t.done)
-  const stepsDone = home.done + (home.tourDone ? 1 : 0)
-  const stepsTotal = home.total + 1
+  const { stepsDone, steps: stepsTotal } = home
+  // One invitation at a time: while the first-entry popover is up, the list does not repeat it.
+  const inviting = phase === 'prompt'
 
   const d = derive(state)
   const q = operationalQueue(state)
@@ -46,7 +47,7 @@ export function HomeScreen() {
         <div className="relative flex flex-col gap-8 p-6 md:flex-row md:items-center md:justify-between md:p-8">
           <div className="flex max-w-xl flex-col gap-3">
             <Badge tone="brand" icon={<Sparkles aria-hidden="true" />} size="md" className="self-start">
-              Início · temporário
+              Primeiros passos
             </Badge>
             <h1 id="home-title" className="text-balance font-display text-3xl font-bold leading-[1.05] tracking-tight md:text-5xl">
               {greeting()}, {firstName}. Vamos deixar a {snapshot.company.name} no ponto.
@@ -64,11 +65,6 @@ export function HomeScreen() {
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </MzLink>
               ) : null}
-              {!home.tourDone && (
-                <Button variant="secondary" icon={<Compass aria-hidden="true" />} onClick={startTour}>
-                  Fazer o tour
-                </Button>
-              )}
             </div>
           </div>
           <div className="flex items-center gap-5">
@@ -85,8 +81,8 @@ export function HomeScreen() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Panel
           title="Primeiros passos"
-          description={`${pluralize(home.total - home.done, 'tarefa restante', 'tarefas restantes')}. Elas se completam sozinhas quando você faz a ação no sistema.`}
-          actions={<Badge tone={home.done === home.total ? 'success' : 'neutral'}>{`${home.done}/${home.total}`}</Badge>}
+          description={`${pluralize(stepsTotal - stepsDone, 'passo restante', 'passos restantes')}. Eles se completam sozinhos quando você faz a ação no sistema.`}
+          actions={<Badge tone={stepsDone === stepsTotal ? 'success' : 'neutral'}>{`${stepsDone}/${stepsTotal}`}</Badge>}
         >
           <ol className="flex flex-col gap-2">
             <li
@@ -101,16 +97,30 @@ export function HomeScreen() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className={home.tourDone ? 'font-medium text-muted-foreground line-through decoration-foreground/30' : 'font-medium'}>Fazer o tour do sistema</p>
-                {!home.tourDone && <p className="text-sm text-muted-foreground">{snapshot.experience.training.status === 'SKIPPED' ? 'Você pulou o tour. Ele conta para concluir o Início.' : 'Um minuto para saber onde fica cada coisa.'}</p>}
+                {!home.tourDone && (
+                  <p className="text-sm text-muted-foreground">
+                    {inviting ? 'O convite está no canto da tela.' : snapshot.experience.training.status === 'SKIPPED' ? 'Você pulou o tour. Ele conta para concluir o Início.' : 'Um minuto, feito para como seu sistema foi montado.'}
+                  </p>
+                )}
               </div>
-              {!home.tourDone && (
+              {!home.tourDone && !inviting && (
                 <Button size="sm" variant="ink" onClick={startTour}>
                   Começar
                 </Button>
               )}
             </li>
             {home.tasks.map((t, idx) => (
-              <TaskRow key={t.id} index={idx + 1} title={t.title} body={t.body} href={t.href} cta={t.cta} minutes={t.minutes} done={t.done} highlight={t.id === nextTask?.id} />
+              <TaskRow
+                key={t.id}
+                index={idx + 1}
+                title={t.title}
+                body={t.id === home.firstOperation && !t.done ? `Primeira operação. ${t.body}` : t.body}
+                href={t.href}
+                cta={t.cta}
+                minutes={t.minutes}
+                done={t.done}
+                highlight={t.id === nextTask?.id}
+              />
             ))}
           </ol>
         </Panel>

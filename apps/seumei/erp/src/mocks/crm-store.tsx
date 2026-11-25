@@ -30,6 +30,10 @@ class CrmRepository {
   /** Latest ERP state: the seed and the actor id come from the ERP master data. */
   seedSource: ErpState | null = null
 
+  setSeedSource(erp: ErpState) {
+    this.seedSource = erp
+  }
+
   constructor(companyId: string) {
     this.key = `seumei-crm-lab:${companyId}`
   }
@@ -152,7 +156,7 @@ export function CrmStoreProvider({ companyId, businessType, enabled, children }:
 
   useEffect(() => {
     if (!enabled || !erp) return
-    value.repo.seedSource = erp
+    value.repo.setSeedSource(erp)
     value.repo.hydrate(() => seedFrom(erp, companyId, businessType))
     // One-time, idempotent migration of the ERP's legacy tasks.
     value.repo.apply((s) => importErpTasks(s, erpTaskRefs(erp)))

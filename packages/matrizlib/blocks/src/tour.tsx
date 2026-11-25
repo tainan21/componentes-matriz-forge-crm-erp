@@ -50,7 +50,7 @@ export function TourRunner({
   useLayoutEffect(() => {
     if (step?.target) {
       const el = document.querySelector<HTMLElement>(`[data-tour="${CSS.escape(step.target)}"]`)
-      el?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+      el?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
     }
     const frame = window.requestAnimationFrame(update)
     const settle = window.setTimeout(update, reduce ? 0 : 350)
@@ -84,11 +84,13 @@ export function TourRunner({
   const cardStyle =
     mobile || !rect
       ? undefined
-      : {
-          top: below ? rect.top + rect.height + 12 : Math.max(16, rect.top - 12),
+      : // Above the target is anchored by `bottom`: motion owns `transform` (y/scale), so a
+        // translateY(-100%) here would be overwritten and the card would fall off-screen.
+        {
+          ...(below ? { top: rect.top + rect.height + 12 } : { bottom: Math.max(16, viewport.h - rect.top + 12) }),
           left: Math.min(Math.max(16, rect.left), viewport.w - cardWidth - 16),
           width: cardWidth,
-          transform: below ? undefined : 'translateY(-100%)',
+          maxHeight: viewport.h - 32,
         }
 
   return (

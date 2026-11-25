@@ -212,11 +212,17 @@ export function Popover({
     return () => document.removeEventListener('pointerdown', onOutside)
   }, [open])
 
-  const portalTarget = typeof document === 'undefined' ? null : ref.current?.closest('dialog[open]') ?? document.body
+  // The host element lives in state (not only in a ref) so the portal target can be derived during render.
+  const [host, setHost] = useState<HTMLDivElement | null>(null)
+  const hostRef = useCallback((el: HTMLDivElement | null) => {
+    ref.current = el
+    setHost(el)
+  }, [])
+  const portalTarget = host ? (host.closest('dialog[open]') ?? host.ownerDocument.body) : null
 
   return (
     <div
-      ref={ref}
+      ref={hostRef}
       className={cn('relative inline-flex', className)}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {

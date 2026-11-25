@@ -13,6 +13,7 @@ import {
 import {
   DomainError,
   OnboardingConflictError,
+  applyComposition,
   applyStep,
   completeOnboarding,
   createInitialSnapshot,
@@ -194,6 +195,11 @@ export function recordFirstEntry(deps: ServiceDeps, ctx: CompanyContext): Action
 
 export function recordTraining(deps: ServiceDeps, ctx: CompanyContext, status: TrainingStatus, tourId?: string): ActionResult {
   return mutate(deps, ctx, null, undefined, (s) => reconcileHome(updateTraining(s, { status, tourId }, deps.now()), deps.now()))
+}
+
+/** Adds modules / installs apps / updates integrations after onboarding. Last-write-wins like preferences. */
+export function updateComposition(deps: ServiceDeps, ctx: CompanyContext, rawInput: unknown): ActionResult {
+  return mutate(deps, ctx, null, undefined, (s) => applyComposition(s, rawInput, deps.now()))
 }
 
 /* ---------- ERP home (Início) ---------- */

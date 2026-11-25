@@ -7,6 +7,7 @@ import { PLANS, isPaidPlan } from '@/domain/billing/plans'
 import { STEP_CONTEXT, type OnboardingMode, type StepContext, type StepId } from '@/domain/onboarding/contracts'
 import { BUSINESS_TYPES, CONTEXTS, COUNTRIES, CURRENCIES, LANGUAGES, MODULES, NICHES, OPERATION_MODES, PRIORITIES, ROUTINES } from '@/domain/onboarding/copy'
 import { EASE } from '@matriz/tokens'
+import { APP_CATALOG } from '@/domain/apps/installed'
 import { STORE_PRESETS, storePublicUrl } from '@/domain/store/presets'
 import { findTheme } from '@matriz/themes'
 import { cn } from '@matriz/react-utils'
@@ -71,6 +72,7 @@ export function ReviewScene({
       ],
     },
     { title: 'Módulos', step: 'MODULES', lines: draft.modules.map((m) => ({ text: MODULES[m].label })) },
+    { title: 'Apps', step: 'APPS', lines: draft.apps.map((a) => ({ text: APP_CATALOG[a].name })) },
     {
       title: 'Seu ambiente',
       step: advanced ? 'APPEARANCE' : null,

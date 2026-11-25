@@ -777,7 +777,13 @@ export interface ErpState {
   returns: ReturnRequest[]
   cashSessions: CashSession[]
   customers: Customer[]
+  /**
+   * Legacy ERP tasks. Since the CRM app owns tasks, these are imported once into the CRM
+   * (idempotent by id) and are no longer edited in the ERP. Kept for persisted states.
+   */
   crmTasks: CrmTask[]
+  /** Idempotency keys of CRM events already processed by the ERP (inbox ledger). Missing = none. */
+  crmInbox?: string[]
   campaigns: Campaign[]
   automations: Automation[]
   finance: FinanceEntry[]

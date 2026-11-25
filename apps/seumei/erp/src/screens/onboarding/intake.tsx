@@ -167,8 +167,29 @@ export function IntakeFlow({
     setBlock(next)
   }
 
+  const nicheRef = useRef<HTMLDivElement>(null)
+  /** O1: on a phone the niche chips open below the fold; bring them into view once they finish opening. */
+  const revealNiches = () => {
+    const el = nicheRef.current
+    if (!el || typeof window === 'undefined' || window.innerWidth >= 1024) return
+    const rect = el.getBoundingClientRect()
+    if (rect.bottom > window.innerHeight - 96) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+  }
+
   const advance = () => {
     if (pending) return
+    // O3: "Um pouco de cada" is an answer (OTHER), never an empty profile.
+    if (block === 0 && a.businessType === null) {
+      const next = { ...a, businessType: 'OTHER' as const }
+      setA(next)
+      if (last) onDone(next)
+      else {
+        setDirection(1)
+        setA({ ...next, operationModes: businessArchetype(next).suggestedModes })
+        setBlock(1)
+      }
+      return
+    }
     if (last) onDone(a)
     else goTo(block + 1)
   }
@@ -189,7 +210,17 @@ export function IntakeFlow({
   const SegmentIcon = a.businessType ? TYPE_ICON[a.businessType] : LayoutGrid
   const wide = current.id === 'integrations' || choosingMode
 
-  const primaryLabel = choosingMode ? 'Começar' : !answered ? 'Pular' : last ? (editing ? 'Salvar' : 'Montar meu sistema') : 'Continuar'
+  const primaryLabel = choosingMode
+    ? 'Começar'
+    : !answered
+      ? block === 0
+        ? 'Um pouco de cada'
+        : 'Pular'
+      : last
+        ? editing
+          ? 'Salvar'
+          : 'Montar meu sistema'
+        : 'Continuar'
 
   return (
     <MotionConfig reducedMotion="user">
@@ -207,7 +238,7 @@ export function IntakeFlow({
             <>
               {!choosingMode && controls?.(true)}
               {!choosingMode && (
-                <span className="text-sm font-medium tabular-nums text-foreground" aria-live="polite">
+                <span className="text-sm font-medium tabular-nums text-foreground lg:hidden" aria-live="polite">
                   <span className="text-muted-foreground">Perfil · </span>
                   {block + 1} de {BLOCKS.length}
                 </span>
@@ -303,8 +334,9 @@ export function IntakeFlow({
                   <>
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="flex flex-col gap-3">
-                        <span className="w-fit rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
-                          Etapa 1: Perfil · Passo {block + 1} de {BLOCKS.length}
+                        {/* O2: one progress indicator per viewport (top bar on mobile, this badge on desktop). */}
+                        <span className="hidden w-fit rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary lg:inline-block">
+                          Perfil · Passo {block + 1} de {BLOCKS.length}
                         </span>
                         <Title parts={current.title} headingRef={headingRef} />
                         <p className="text-pretty text-lg text-muted-foreground">{current.lead}</p>
@@ -351,9 +383,10 @@ export function IntakeFlow({
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={{ opacity: 0, height: 0 }}
                               transition={{ duration: 0.3, ease: EASE }}
+                              onAnimationComplete={revealNiches}
                               className="overflow-hidden"
                             >
-                              <div role="group" aria-label="Mais específico (opcional)" className="flex flex-col gap-2.5 pt-1">
+                              <div ref={nicheRef} role="group" aria-label="Mais específico (opcional)" className="flex flex-col gap-2.5 pt-1">
                                 <span className="text-sm font-medium">
                                   Mais específico? <span className="font-normal text-muted-foreground">(Opcional)</span>
                                 </span>
@@ -476,7 +509,7 @@ export function IntakeFlow({
             )}
 
             <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 px-4 py-3 backdrop-blur-md lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:pt-2 lg:backdrop-blur-none">
-              <div className={cn('mx-auto flex max-w-6xl items-center gap-3', choosingMode ? 'justify-center' : 'justify-between')}>
+              <div className={cn('mx-auto flex max-w-6xl items-center gap-3', choosingMode ? 'flex-col justify-center gap-1 min-[400px]:flex-row min-[400px]:gap-3' : 'justify-between')}>
                 <button
                   type="button"
                   onClick={() => goTo(block - 1)}

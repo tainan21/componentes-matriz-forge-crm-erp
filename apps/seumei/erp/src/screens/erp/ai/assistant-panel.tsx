@@ -6,6 +6,7 @@ import { AI_MAX_PROMPT, type AiConversation, type AiMessage, type AiResult, sani
 import { insightsFrom, simulate, titleFrom } from '@/domain/ai/simulator'
 import { capabilitiesOf } from '@/domain/erp/permissions'
 import { useErp, useErpActions } from '@/mocks/store'
+import { useCrmActions } from '@/mocks/crm-store'
 import { useExperience } from '@/screens/erp/shell/experience'
 import { Drawer, useToast } from '@matriz/blocks'
 import { Badge, Button, buttonVariants } from '@matriz/primitives'
@@ -100,6 +101,7 @@ function Restricted({ state }: { state: string }) {
 function Conversation({ request }: { request: { prompt: string; seq: number } | null }) {
   const state = useErp()
   const actions = useErpActions()
+  const crmActions = useCrmActions()
   const data = useAiData()
   const { toast } = useToast()
   const history = sanitizeConversations(state.aiConversations?.[state.currentMemberId])
@@ -159,10 +161,14 @@ function Conversation({ request }: { request: { prompt: string; seq: number } | 
     if (!current || !msg.run?.approval) return
     const approval = msg.run.approval
     if (approved && approval.tool === 'crm.createTask') {
-      const due = new Date(Date.now() + 86_400_000)
-      due.setHours(10, 0, 0, 0)
-      for (const [customerId, name] of Object.entries(approval.payload)) actions.createTask({ customerId, title: `Reativar ${name}`, dueAt: due.toISOString(), assigneeId: state.currentMemberId })
-      toast({ title: 'Tarefas criadas', description: 'Estão em Relacionamento, para amanhã às 10h.', tone: 'success' })
+      const due = tomorrowAtTen()
+      // Tasks belong to the CRM app. Without it, the ERP keeps the legacy list (migrated once on install).
+      for (const [customerId, name] of Object.entries(approval.payload)) {
+        const task = { customerId, title: `Reativar ${name}`, dueAt: due.toISOString(), assigneeId: state.currentMemberId }
+        if (crmActions) crmActions.addTask(task)
+        else actions.createTask(task)
+      }
+      toast({ title: 'Tarefas criadas', description: crmActions ? 'Estão no SeuMei CRM, para amanhã às 10h.' : 'Serão levadas ao SeuMei CRM quando ele for instalado.', tone: 'success' })
     }
     actions.saveAiConversation({
       ...current,
@@ -463,4 +469,11 @@ function HistoryList({ items, currentId, onPick, onDelete }: { items: AiConversa
       ))}
     </ul>
   )
+}
+
+/** Event-time helper (kept outside the component so the clock is never read during render). */
+function tomorrowAtTen(): Date {
+  const due = new Date(Date.now() + 86_400_000)
+  due.setHours(10, 0, 0, 0)
+  return due
 }

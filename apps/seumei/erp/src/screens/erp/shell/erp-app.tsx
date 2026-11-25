@@ -9,10 +9,12 @@ import { ToastProvider } from '@matriz/blocks'
 import { Skeleton } from '@matriz/primitives'
 import { type LinkLikeProps, LinkProvider } from '@matriz/react-utils'
 import { AppearanceSync } from './appearance'
-import { ExperienceProvider } from './experience'
+import { ExperienceProvider, useExperience } from './experience'
+import { hasApp } from '@/domain/apps/installed'
+import { CrmOutboxBridge, CrmStoreProvider } from '@/mocks/crm-store'
 import { ShellLayout } from './shell-layout'
 
-function RouterLink({ href, prefetch, ...props }: LinkLikeProps) {
+export function RouterLink({ href, prefetch, ...props }: LinkLikeProps) {
   return <NextLink href={href} prefetch={prefetch} {...props} />
 }
 
@@ -29,13 +31,30 @@ export function ErpApp({ snapshot, children }: { snapshot: OnboardingSnapshot; c
           <ExperienceProvider initial={snapshot}>
             <StoreGate fallback={<ShellSkeleton />}>
               <AppearanceSync />
-              <ShellLayout>{children}</ShellLayout>
+              <ErpCrmBridge>
+                <ShellLayout>{children}</ShellLayout>
+              </ErpCrmBridge>
             </StoreGate>
           </ExperienceProvider>
         </ErpStoreProvider>
       </ToastProvider>
       </MotionConfig>
     </LinkProvider>
+  )
+}
+
+/**
+ * The ERP reads a CRM summary (tasks, deals) and receives CRM events only when the CRM app is
+ * installed. Reads the optimistic snapshot, so installing the CRM in Configurações applies at once.
+ */
+function ErpCrmBridge({ children }: { children: ReactNode }) {
+  const { snapshot } = useExperience()
+  const installed = hasApp(snapshot.setup, 'crm')
+  return (
+    <CrmStoreProvider companyId={snapshot.company.id} businessType={snapshot.setup.businessType} enabled={installed}>
+      {installed && <CrmOutboxBridge />}
+      {children}
+    </CrmStoreProvider>
   )
 }
 

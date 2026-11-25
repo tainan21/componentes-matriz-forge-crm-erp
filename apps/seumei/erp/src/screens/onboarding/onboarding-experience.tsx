@@ -45,6 +45,7 @@ import { StoreLookScene, StoreScene } from './scenes/store-scene'
 import { StorePreview } from './store-preview'
 import { StorefrontFacade } from './storefront-facade'
 import { IntegrationsScene } from './scenes/integrations-scene'
+import { AppsScene } from './scenes/apps-scene'
 
 type Active = StepId | 'COMPLETED'
 type IdentityPart = 0 | 1
@@ -639,6 +640,7 @@ export function OnboardingExperience({
                   )}
                   {active === 'MODULES' && <ModulesScene {...sceneProps} />}
                   {active === 'INTEGRATIONS' && <IntegrationsScene {...sceneProps} />}
+                  {active === 'APPS' && <AppsScene {...sceneProps} />}
                   {active === 'APPEARANCE' && <AppearanceScene {...sceneProps} />}
                   {active === 'STORE' && <StoreScene {...sceneProps} />}
                   {active === 'STORE_LOOK' && <StoreLookScene {...sceneProps} />}
@@ -722,7 +724,7 @@ export function OnboardingExperience({
                       className="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-display text-base font-semibold text-primary-foreground shadow-sm outline-none transition-[filter] hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-70 sm:flex-none sm:px-7 sm:py-3.5"
                     >
                       {isPending && <Loader2 className="size-5 shrink-0 animate-spin" aria-hidden="true" />}
-                      <span className="truncate">{active === 'REVIEW' ? 'Ativar meu sistema' : active === 'INTEGRATIONS' && draft.integrations.length === 0 ? 'Configurar depois' : 'Continuar'}</span>
+                      <span className="truncate">{active === 'REVIEW' ? 'Ativar meu sistema' : active === 'INTEGRATIONS' && draft.integrations.length === 0 ? 'Configurar depois' : active === 'APPS' && draft.apps.length === 1 ? 'Só o ERP por agora' : 'Continuar'}</span>
                       {!isPending && <ArrowRight className="size-5 shrink-0" aria-hidden="true" />}
                     </motion.button>
                   </div>

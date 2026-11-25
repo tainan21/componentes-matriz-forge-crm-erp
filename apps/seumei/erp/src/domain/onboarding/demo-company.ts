@@ -25,6 +25,9 @@ export function createDemoCompanySnapshot(ids: { tenantId: string; companyId: st
     modules: [...MODULE_ORDER],
     recommendedModules: [...MODULE_ORDER],
     modulesSource: 'RECOMMENDED',
+    // The demo shows the whole ecosystem: ERP + CRM + MatrizLib, with a few integrations chosen.
+    apps: ['erp', 'crm', 'matrizlib'],
+    integrations: ['whatsapp', 'ifood', 'pix'],
     appearance: { themeSystem: 'seumei', theme: 'balcao', layout: 'standard', colorMode: 'light' },
   }
   s.store = {
@@ -45,7 +48,7 @@ export function createDemoCompanySnapshot(ids: { tenantId: string; companyId: st
     mode: 'ADVANCED',
     version,
     currentStep: 'COMPLETED',
-    completedSteps: ['IDENTITY', 'BUSINESS', 'OPERATION', 'LOCALIZATION', 'MODULES', 'APPEARANCE', 'STORE', 'STORE_LOOK', 'PLAN', 'REVIEW'],
+    completedSteps: ['IDENTITY', 'BUSINESS', 'OPERATION', 'LOCALIZATION', 'MODULES', 'INTEGRATIONS', 'APPS', 'APPEARANCE', 'STORE', 'STORE_LOOK', 'PLAN', 'REVIEW'],
     completedAt: now,
     updatedAt: now,
   }

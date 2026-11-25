@@ -1,6 +1,9 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
+import type { OnboardingSnapshot } from '@/domain/onboarding/contracts'
+import { groupModules } from '@/domain/onboarding/module-groups'
 import {
   CAPABILITY_RULES,
   type ModuleStatus,
@@ -12,7 +15,7 @@ import {
   resolveExperience,
 } from '@/domain/experience/capabilities'
 import { MODULE_STATE_LABEL } from '@/domain/modules/explain'
-import { type DeliveryStatus, type ModuleDefinition, type ModuleId, getModule, modulesByCore, ownerOfCapability } from '@/domain/modules/registry'
+import { type DeliveryStatus, MODULE_REGISTRY, type ModuleDefinition, type ModuleId, getModule, modulesByCore, ownerOfCapability } from '@/domain/modules/registry'
 import { useErp, useErpActions } from '@/mocks/store'
 import { useUndoToast } from '@/screens/erp/common/helpers'
 import { useExperience } from '@/screens/erp/shell/experience'
@@ -55,7 +58,7 @@ function stateHint(def: ModuleDefinition, status: ModuleStatus): string | null {
     case 'off':
       return def.optIn ? 'Opcional, começa desligado. Ligue para usar.' : 'Desligado. Os registros continuam guardados.'
     case 'not-selected':
-      return 'Não escolhido no onboarding. É ativado pelo Hub SeuMei.'
+      return 'Ainda não faz parte da sua empresa. Adicione quando quiser: o menu, a busca e o tour se ajustam na hora.'
     case 'not-applicable':
       return (def.capabilities[0] && capabilityProfileHint(def.capabilities[0])) ?? 'Não se aplica ao perfil do negócio.'
     case 'dependency':
@@ -73,7 +76,17 @@ export function SettingsModules() {
   const state = useErp()
   const actions = useErpActions()
   const undoToast = useUndoToast()
-  const { snapshot, experience } = useExperience()
+  const { snapshot, experience, compose } = useExperience()
+  const searchParams = useSearchParams()
+  const focusSuggested = searchParams.get('sugeridos') === '1'
+  const [adding, setAdding] = useState<ModuleId | null>(null)
+  const addModule = async (def: ModuleDefinition) => {
+    const keys = def.legacyModules.filter((k) => !snapshot.setup.modules.includes(k))
+    if (!keys.length) return
+    setAdding(def.id)
+    await compose({ addModules: keys }, { title: `${def.name} adicionado`, description: 'Já aparece no menu. Desligue em Módulos quando quiser.' })
+    setAdding(null)
+  }
   const savedOn = state.settings.modulesOn ?? []
   const [modulesOff, setModulesOff] = useState(state.settings.modulesOff)
   const [modulesOn, setModulesOn] = useState(savedOn)
@@ -94,6 +107,7 @@ export function SettingsModules() {
   const impact = pendingOff ? impactOfDisablingModule(draftProfile, pendingOff) : null
   const recommended = new Set<string>(snapshot.setup.recommendedModules)
   const groups = modulesByCore()
+  const suggestions = suggestedModules(draft, snapshot)
 
   const setOn = (def: ModuleDefinition, on: boolean) => {
     const key = def.toggleKey
@@ -110,11 +124,23 @@ export function SettingsModules() {
         Módulos valem para a empresa inteira. Menu, busca, atalhos, dashboard e tour seguem esta mesma configuração. O que cada pessoa pode fazer continua em Equipe.
       </Callout>
 
+      <CompositionHealth draft={draft} />
+
+      {suggestions.length > 0 && (
+        <Panel title="Sugeridos para você" description="Áreas que combinam com o seu negócio e ainda não estão na sua empresa." className={focusSuggested ? 'ring-2 ring-primary/40' : undefined}>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {suggestions.map((def) => (
+              <ModuleCard key={def.id} def={def} draft={draft} recommended onToggle={(on) => setOn(def, on)} addonSimulated={false} onAdd={() => addModule(def)} adding={adding === def.id} />
+            ))}
+          </ul>
+        </Panel>
+      )}
+
       {groups.map((g) => (
         <Panel key={g.core} title={g.label} description={g.description}>
           <ul className="grid gap-3 md:grid-cols-2">
             {g.modules.map((def) => (
-              <ModuleCard key={def.id} def={def} draft={draft} recommended={def.kind === 'optional' && def.toggleKey !== null && recommended.has(def.toggleKey)} onToggle={(on) => setOn(def, on)} addonSimulated={def.entitlement ? addons.includes(def.entitlement) : false} onToggleAddon={def.kind === 'addon' ? () => toggleAddon(def) : undefined} />
+              <ModuleCard key={def.id} def={def} draft={draft} recommended={def.kind === 'optional' && def.toggleKey !== null && recommended.has(def.toggleKey)} onToggle={(on) => setOn(def, on)} addonSimulated={def.entitlement ? addons.includes(def.entitlement) : false} onToggleAddon={def.kind === 'addon' ? () => toggleAddon(def) : undefined} onAdd={() => addModule(def)} adding={adding === def.id} />
             ))}
           </ul>
         </Panel>
@@ -155,7 +181,33 @@ export function SettingsModules() {
   )
 }
 
-function ModuleCard({ def, draft, recommended, onToggle, addonSimulated, onToggleAddon }: { def: ModuleDefinition; draft: ResolvedExperience; recommended: boolean; onToggle: (on: boolean) => void; addonSimulated: boolean; onToggleAddon?: () => void }) {
+/**
+ * Modules not in the company yet that would turn on something applicable to this profile.
+ * Same rule as the onboarding "Você pode precisar" group. Suggestions never switch anything on.
+ */
+function suggestedModules(draft: ResolvedExperience, snapshot: OnboardingSnapshot): ModuleDefinition[] {
+  const seed = { businessType: snapshot.setup.businessType, niche: snapshot.setup.businessNiche, operationModes: snapshot.setup.operationModes, priorities: snapshot.setup.priorities ?? [] }
+  const { recommended, maybe } = groupModules(seed, snapshot.setup.recommendedModules)
+  const wanted = new Set([...recommended, ...maybe].filter((k) => !snapshot.setup.modules.includes(k)))
+  return MODULE_REGISTRY.filter((m) => draft.moduleStatus(m.id).state === 'not-selected' && m.legacyModules.some((k) => wanted.has(k)))
+}
+
+/** "Saúde da composição": what is paused and why, in one place (reads the same resolver). */
+function CompositionHealth({ draft }: { draft: ResolvedExperience }) {
+  const blocked = MODULE_REGISTRY.map((m) => ({ def: m, st: draft.moduleStatus(m.id) })).filter(({ st }) => st.state === 'dependency')
+  if (!blocked.length) return null
+  return (
+    <Callout tone="warning" title="Saúde da composição">
+      <ul className="flex flex-col gap-1">
+        {blocked.map(({ def, st }) => (
+          <li key={def.id}>{`${def.name} está pausado: precisa de ${st.blockedBy ? getModule(st.blockedBy).name : 'outro módulo'} ativo. Nada foi apagado.`}</li>
+        ))}
+      </ul>
+    </Callout>
+  )
+}
+
+function ModuleCard({ def, draft, recommended, onToggle, addonSimulated, onToggleAddon, onAdd, adding }: { def: ModuleDefinition; draft: ResolvedExperience; recommended: boolean; onToggle: (on: boolean) => void; addonSimulated: boolean; onToggleAddon?: () => void; onAdd?: () => void; adding?: boolean }) {
   const status = draft.moduleStatus(def.id)
   const toggle = canToggle(def, status)
   const hint = stateHint(def, status)
@@ -183,6 +235,12 @@ function ModuleCard({ def, draft, recommended, onToggle, addonSimulated, onToggl
       </div>
 
       {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+
+      {status.state === 'not-selected' && onAdd && (
+        <Button size="sm" variant="primary" className="self-start" loading={adding} onClick={onAdd}>
+          Adicionar à empresa
+        </Button>
+      )}
 
       {onToggleAddon && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg bg-sunken/60 p-2.5">

@@ -6,6 +6,8 @@ import { type ArchetypeCapability, CAPABILITY_GROUPS, type CapabilityGroupId, bu
 import type { Layout, ModuleKey } from '@/domain/onboarding/contracts'
 import { MODULES } from '@/domain/onboarding/copy'
 import { MODULE_ORDER } from '@/domain/onboarding/domain'
+import { CAPABILITY_RULES } from '@/domain/experience/capabilities'
+import { type ModuleEffect, groupModules, moduleEffect } from '@/domain/onboarding/module-groups'
 import { BrandThemePicker } from '@/screens/erp/system/appearance/brand-theme-picker'
 import { ThemeGallery } from '@/screens/erp/system/appearance/theme-gallery'
 import { cn } from '@matriz/react-utils'
@@ -87,12 +89,39 @@ function CapabilityMap({ caps, grouped }: { caps: ArchetypeCapability[]; grouped
   )
 }
 
+/** "Libera X, Y" + "com Vendas: Z" under each module, from the same capability rules the ERP uses. */
+function effectHint(effect: ModuleEffect, base: string): string {
+  const parts: string[] = []
+  if (effect.unlocks.length) parts.push(`Libera: ${effect.unlocks.slice(0, 3).join(', ')}${effect.unlocks.length > 3 ? '…' : ''}`)
+  const more = effect.withMore[0]
+  if (more) parts.push(`Com ${more.needs.map((m) => MODULES[m].label).join(' + ')}: ${more.label}`)
+  return parts.length ? parts.join(' · ') : base
+}
+
 export function ModulesScene({ draft, mode, errors, onChange }: SceneProps) {
   const recommended = new Set(draft.recommendedModules)
   const isCustom = draft.modules.join() !== draft.recommendedModules.join()
   const input = archetypeInput(draft)
   const archetype = businessArchetype(input)
   const caps = capabilitiesFor(input, draft.modules)
+  const groups = groupModules(input, draft.recommendedModules)
+  const [showLater, setShowLater] = useState(() => groups.later.some((m) => draft.modules.includes(m)))
+  const [removed, setRemoved] = useState<ModuleKey | null>(null)
+  const optionFor = (value: ModuleKey) => ({
+    value,
+    label: MODULES[value].label,
+    icon: MODULE_ICON[value],
+    hint: effectHint(moduleEffect(input, draft.modules, value), recommended.has(value) ? (archetype.moduleWhy[value] ?? MODULES[value].hint) : MODULES[value].hint),
+    badge: archetype.featuredModules.includes(value) ? <SuggestedTag>Seu foco</SuggestedTag> : recommended.has(value) ? <RequirementBadge requirement="recommended" /> : undefined,
+  })
+  const setSubset = (subset: ModuleKey[], picked: ModuleKey[]) => {
+    const outside = draft.modules.filter((m) => !subset.includes(m))
+    const lost = subset.find((m) => draft.modules.includes(m) && !picked.includes(m) && recommended.has(m)) ?? null
+    setRemoved(lost)
+    onChange({ modules: MODULE_ORDER.filter((m) => outside.includes(m) || picked.includes(m)) })
+  }
+  const lostCaps = removed ? CAPABILITY_RULES.filter((r) => r.modules.includes(removed)).map((r) => r.label) : []
+  const featuredFirst = (list: ModuleKey[]) => [...list.filter((m) => archetype.featuredModules.includes(m)), ...list.filter((m) => !archetype.featuredModules.includes(m))]
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
@@ -107,24 +136,67 @@ export function ModulesScene({ draft, mode, errors, onChange }: SceneProps) {
           </button>
         )}
       </div>
-      <ChoiceGrid<ModuleKey>
-        multiple
-        dense
-        name="modules"
-        legend="Módulos ativos"
-        requirement="required"
-        hint="Pelo menos um. Muda depois sem perder dados."
-        value={draft.modules}
-        onChange={(modules) => onChange({ modules: MODULE_ORDER.filter((m) => modules.includes(m)) })}
-        error={errors.modules}
-        options={[...archetype.featuredModules, ...MODULE_ORDER.filter((m) => !archetype.featuredModules.includes(m))].map((value) => ({
-          value,
-          label: MODULES[value].label,
-          icon: MODULE_ICON[value],
-          hint: recommended.has(value) ? (archetype.moduleWhy[value] ?? MODULES[value].hint) : MODULES[value].hint,
-          badge: archetype.featuredModules.includes(value) ? <SuggestedTag>Seu foco</SuggestedTag> : recommended.has(value) ? <RequirementBadge requirement="recommended" /> : undefined,
-        }))}
-      />
+      {groups.recommended.length > 0 && (
+        <ChoiceGrid<ModuleKey>
+          multiple
+          dense
+          name="modules-recommended"
+          legend="Recomendados para você"
+          requirement="recommended"
+          value={draft.modules.filter((m) => groups.recommended.includes(m))}
+          onChange={(picked) => setSubset(groups.recommended, picked)}
+          options={featuredFirst(groups.recommended).map(optionFor)}
+        />
+      )}
+      {removed && lostCaps.length > 0 && (
+        <p role="status" className="rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
+          {`Sem ${MODULES[removed].label}, ficam de fora: ${lostCaps.join(', ')}. Dá para ativar depois sem perder nada.`}
+        </p>
+      )}
+      {groups.maybe.length > 0 && (
+        <ChoiceGrid<ModuleKey>
+          multiple
+          dense
+          name="modules-maybe"
+          legend="Você pode precisar"
+          requirement="optional"
+          value={draft.modules.filter((m) => groups.maybe.includes(m))}
+          onChange={(picked) => setSubset(groups.maybe, picked)}
+          options={groups.maybe.map(optionFor)}
+        />
+      )}
+      {groups.later.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={() => setShowLater((v) => !v)}
+            aria-expanded={showLater}
+            className="inline-flex items-center gap-1.5 self-start text-sm font-medium underline-offset-4 hover:underline"
+          >
+            <ChevronDown className={cn('size-4 transition-transform', showLater && 'rotate-180')} aria-hidden="true" />
+            {showLater ? 'Esconder' : `Adicionar depois (${groups.later.length})`}
+          </button>
+          {showLater && (
+            <ChoiceGrid<ModuleKey>
+              multiple
+              dense
+              name="modules-later"
+              legend="Para adicionar depois"
+              requirement="optional"
+              value={draft.modules.filter((m) => groups.later.includes(m))}
+              onChange={(picked) => setSubset(groups.later, picked)}
+              options={groups.later.map(optionFor)}
+            />
+          )}
+        </div>
+      )}
+      {errors.modules ? (
+        <p className="text-sm font-medium text-destructive" role="alert">
+          {errors.modules}
+        </p>
+      ) : (
+        <p className="text-sm text-muted-foreground">Pelo menos um. Muda depois sem perder dados, em Configurações → Módulos.</p>
+      )}
       <CapabilityMap caps={caps} grouped={mode === 'ADVANCED'} />
     </div>
   )

@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowLeft, Combine, Download, Mail, MessageCircle, Pencil, Phone, Plus, ShieldCheck, ShieldQuestion, ShieldX, Upload } from 'lucide-react'
+import { CustomerCrmPanel } from './crm-link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { fmtDate, fmtDateTime, money, relative } from '@/formatters'
@@ -16,7 +17,7 @@ import { EmptyState, StatCard, statGridClass, Timeline } from '@matriz/ui'
 
 export const REL_TABS = [
   { href: '/erp/customers', label: 'Clientes' },
-  { href: '/erp/crm', label: 'CRM' },
+  { href: '/erp/crm', label: 'Momentos' },
   { href: '/erp/campaigns', label: 'Campanhas' },
   { href: '/erp/automations', label: 'Automações' },
 ]
@@ -370,7 +371,6 @@ function DetailInner({ c }: { c: CustomerView }) {
   const favorite = new Map<string, number>()
   for (const o of orders) for (const it of o.items) favorite.set(it.variantId, (favorite.get(it.variantId) ?? 0) + it.quantity)
   const top = [...favorite.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3)
-  const tasks = state.crmTasks.filter((t) => t.customerId === c.id)
   const digits = c.phone?.replace(/\D/g, '')
   return (
     <PageLayout>
@@ -490,19 +490,9 @@ function DetailInner({ c }: { c: CustomerView }) {
                 {c.nextAction.text} <span className="text-muted-foreground">até {fmtDate(c.nextAction.dueAt)}</span>
               </p>
             )}
-            {tasks.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Sem tarefas. Crie no CRM.</p>
-            ) : (
-              <ul className="flex flex-col gap-1.5 text-sm">
-                {tasks.map((t) => (
-                  <li key={t.id} className={cn('flex justify-between gap-2', t.done && 'text-muted-foreground line-through')}>
-                    <span className="truncate">{t.title}</span>
-                    <span className="text-xs">{fmtDate(t.dueAt)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {!c.nextAction && <p className="text-sm text-muted-foreground">Sem próxima ação definida.</p>}
           </Panel>
+          <CustomerCrmPanel customerId={c.id} />
         </aside>
       </div>
       {editing && <CustomerDrawer customer={c} onClose={() => setEditing(false)} />}

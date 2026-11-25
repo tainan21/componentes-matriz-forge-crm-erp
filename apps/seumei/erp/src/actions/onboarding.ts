@@ -21,6 +21,7 @@ import {
   saveStoreEdits,
   setHomeRetired,
   startDemoCompany,
+  updateComposition,
   updatePreferences,
   updateTracking,
 } from '@/domain/onboarding/service'
@@ -124,6 +125,15 @@ export async function setHomeRetiredAction(retired: boolean) {
   return guarded(async () => {
     const res = setHomeRetired(deps, await getCompanyContext(), retired === true)
     if (res.ok) revalidatePath('/erp', 'layout')
+    return res
+  })
+}
+
+/** Composition after onboarding: add modules, install/remove apps, update integrations. */
+export async function updateCompositionAction(input: unknown) {
+  return guarded(async () => {
+    const res = updateComposition(deps, await getCompanyContext(), input)
+    if (res.ok) revalidatePath('/', 'layout')
     return res
   })
 }

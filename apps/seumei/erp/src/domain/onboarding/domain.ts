@@ -1,7 +1,10 @@
 import { evaluatePlatformCoupon, normalizePlatformCode } from '@/domain/billing/coupons'
 import { type PlanId, isPaidPlan } from '@/domain/billing/plans'
 import { DEFAULT_THEME, isRegisteredTheme, normalizeAppearance } from '@matriz/themes'
+import { modulesRequiredByApps, normalizeApps } from '@/domain/apps/installed'
 import {
+  type CompositionInput,
+  CompositionInputSchema,
   type BusinessNiche,
   type BusinessType,
   type CompanyOnboarding,
@@ -140,7 +143,7 @@ export function storeEnabled(snapshot: OnboardingSnapshot): boolean {
 
 /* ---------- Journey ---------- */
 
-const SIMPLE_STEPS: StepId[] = ['IDENTITY', 'BUSINESS', 'OPERATION', 'LOCALIZATION', 'MODULES', 'INTEGRATIONS', 'PLAN', 'REVIEW']
+const SIMPLE_STEPS: StepId[] = ['IDENTITY', 'BUSINESS', 'OPERATION', 'LOCALIZATION', 'MODULES', 'INTEGRATIONS', 'APPS', 'PLAN', 'REVIEW']
 const STORE_STEPS: StepId[] = ['STORE', 'STORE_LOOK']
 
 export function visibleSteps(mode: OnboardingMode, hasStore: boolean): StepId[] {
@@ -183,7 +186,9 @@ export function createInitialSnapshot(ids: { tenantId: string; companyId: string
       modules: recommendModules(null, null),
       recommendedModules: recommendModules(null, null),
       modulesSource: 'RECOMMENDED',
-      appearance: { ...DEFAULT_THEME, layout: 'standard', colorMode: 'light' },
+      apps: ['erp'],
+      // O6: follow the device from the very first screen (the person can still pin light or dark).
+      appearance: { ...DEFAULT_THEME, layout: 'standard', colorMode: 'system' },
     },
     store: {
       tenantId: ids.tenantId,
@@ -364,11 +369,18 @@ export function applyStep(snapshot: OnboardingSnapshot, step: StepId, rawPayload
       const next = MODULE_ORDER.filter((m) => p.modules.includes(m))
       s.setup.modules = next
       s.setup.modulesSource = next.join() === s.setup.recommendedModules.join() ? 'RECOMMENDED' : 'EXPLICIT'
+      addRequiredModules(s)
       break
     }
     case 'INTEGRATIONS': {
       const p = parsed.data as ReturnType<typeof StepPayloadSchemas.INTEGRATIONS.parse>
       s.setup.integrations = [...new Set(p.integrations)]
+      break
+    }
+    case 'APPS': {
+      const p = parsed.data as ReturnType<typeof StepPayloadSchemas.APPS.parse>
+      s.setup.apps = normalizeApps(p.apps)
+      addRequiredModules(s)
       break
     }
     case 'APPEARANCE': {
@@ -446,6 +458,43 @@ export function setMode(snapshot: OnboardingSnapshot, mode: OnboardingMode, now:
   if (s.onboarding.currentStep !== 'COMPLETED' && !steps.includes(s.onboarding.currentStep)) {
     s.onboarding.currentStep = steps.find((st) => !s.onboarding.completedSteps.includes(st)) ?? 'REVIEW'
   }
+  s.onboarding = bump(s.onboarding, now)
+  return s
+}
+
+/** Installed apps pull the ERP modules they read from (e.g. CRM → Clientes). Never removes. */
+function addRequiredModules(s: OnboardingSnapshot) {
+  const need = modulesRequiredByApps(s.setup.apps ?? [])
+  if (need.every((m) => s.setup.modules.includes(m))) return
+  s.setup.modules = MODULE_ORDER.filter((m) => s.setup.modules.includes(m) || need.includes(m))
+  s.setup.modulesSource = 'EXPLICIT'
+}
+
+/**
+ * Composition after (or during) onboarding: add modules, install/remove apps, update chosen
+ * integrations. Never removes a module (that is `modulesOff`, data-preserving) and never touches
+ * answers of other steps. Idempotent: the same input twice yields the same snapshot (no bump).
+ */
+export function applyComposition(snapshot: OnboardingSnapshot, raw: unknown, now: string): OnboardingSnapshot {
+  const parsed = CompositionInputSchema.safeParse(raw)
+  if (!parsed.success) throw new DomainError('VALIDATION', 'Nada para atualizar.', zodFieldErrors(parsed.error.issues))
+  const input: CompositionInput = parsed.data
+  const s = structuredClone(snapshot)
+  if (input.addModules) {
+    const next = MODULE_ORDER.filter((m) => s.setup.modules.includes(m) || input.addModules?.includes(m))
+    if (next.join() !== s.setup.modules.join()) {
+      s.setup.modules = next
+      s.setup.modulesSource = 'EXPLICIT'
+    }
+  }
+  if (input.apps) {
+    s.setup.apps = normalizeApps(input.apps)
+    addRequiredModules(s)
+  }
+  if (input.integrations) s.setup.integrations = [...new Set(input.integrations)]
+  if (JSON.stringify(s.setup) === JSON.stringify(snapshot.setup)) return snapshot
+  // Adding the store later still gets a publishable minimal draft (name/slug inherited).
+  if (storeEnabled(s)) ensureMinimalStore(s)
   s.onboarding = bump(s.onboarding, now)
   return s
 }

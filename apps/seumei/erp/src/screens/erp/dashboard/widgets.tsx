@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { decimal, fmtDate, minutesSince, money, moneyCompact, qty, relative } from '@/formatters'
 import { type PeriodStats, customerLabel, derive, operationalQueue } from '@/mocks/selectors'
 import { useErp, useNow } from '@/mocks/store'
+import { useCrmMaybe } from '@/mocks/crm-store'
 import { useExperience } from '@/screens/erp/shell/experience'
 import type { Order } from '@/mocks/types'
 import { Panel } from '@matriz/blocks'
@@ -35,7 +36,9 @@ export function QueueWidget() {
   const d = derive(state)
   const q = operationalQueue(state)
   const alertMin = state.settings.defaults.kitchenAlertMinutes
-  const overdue = state.crmTasks.filter((t) => !t.done && Date.parse(t.dueAt) < now)
+  // Tasks are owned by the CRM app: without it installed there is nothing to be late on.
+  const crmTasks = useCrmMaybe()?.tasks ?? []
+  const overdue = crmTasks.filter((t) => !t.done && Date.parse(t.dueAt) < now)
   const lanes: { id: string; label: string; orders: Order[]; href: string; tone: string }[] = [
     { id: 'pending', label: 'Aguardando', orders: q.pending, href: queueHref, tone: 'bg-warning' },
     { id: 'preparing', label: 'Em preparo', orders: q.preparing, href: queueHref, tone: 'bg-primary' },

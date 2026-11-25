@@ -3,6 +3,7 @@ import type {
   BusinessNiche,
   BusinessType,
   Currency,
+  InstallableAppId,
   Language,
   Layout,
   ModuleKey,
@@ -16,6 +17,7 @@ import type {
 } from '@/domain/onboarding/contracts'
 import { type PlanId, isPaidPlan } from '@/domain/billing/plans'
 import { slugify } from '@/domain/onboarding/domain'
+import { installedApps } from '@/domain/apps/installed'
 
 /** Local, unsaved UI state. Mirrors the snapshot; never a second source of truth. */
 export interface Draft {
@@ -36,6 +38,8 @@ export interface Draft {
   modules: ModuleKey[]
   recommendedModules: ModuleKey[]
   integrations: string[]
+  /** Installed apps. Always contains `erp`. */
+  apps: InstallableAppId[]
   themeSystem: string
   theme: string
   /** UI only: the person picked a brand color, so suggestions must not overwrite it. */
@@ -73,6 +77,7 @@ export function draftFromSnapshot(s: OnboardingSnapshot): Draft {
     modules: s.setup.modules,
     recommendedModules: s.setup.recommendedModules,
     integrations: s.setup.integrations ?? [],
+    apps: installedApps(s.setup),
     themeSystem: s.setup.appearance.themeSystem,
     theme: s.setup.appearance.theme,
     themeTouched: false,
@@ -127,6 +132,8 @@ export function payloadFor(step: StepId, d: Draft, mode: OnboardingMode): unknow
       return { modules: d.modules }
     case 'INTEGRATIONS':
       return { integrations: d.integrations }
+    case 'APPS':
+      return { apps: d.apps }
     case 'APPEARANCE':
       return { themeSystem: d.themeSystem, theme: d.theme, layout: d.layout }
     case 'STORE':

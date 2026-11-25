@@ -1,4 +1,5 @@
-import { Bell, Blocks, Briefcase, Building2, Building, CreditCard, Keyboard, PanelsTopLeft, Palette, Plug, Printer, ScrollText, Settings2, Store, UsersRound } from 'lucide-react'
+import { APP_ORDER, installedApps } from '@/domain/apps/installed'
+import { Bell, Blocks, Briefcase, Building2, Building, CreditCard, Keyboard, LayoutGrid, PanelsTopLeft, Palette, Plug, Printer, ScrollText, Settings2, Store, UsersRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Capability } from '@/domain/experience/capabilities'
 import { PLANS } from '@/domain/billing/plans'
@@ -90,7 +91,8 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Operação',
     description: 'Padrões do dia a dia, equipamentos e conexões.',
     areas: [
-      { id: 'modules', href: '/erp/settings/modules', label: 'Módulos', description: 'Ligar e desligar áreas sem perder dados.', keywords: 'ativar desativar áreas', icon: <Blocks aria-hidden="true" />, status: (_, x) => modulesSummary(x.experience) },
+      { id: 'modules', href: '/erp/settings/modules', label: 'Módulos', description: 'Adicionar, ligar e desligar áreas sem perder dados.', keywords: 'ativar desativar adicionar áreas', icon: <Blocks aria-hidden="true" />, status: (_, x) => modulesSummary(x.experience) },
+      { id: 'apps', href: '/erp/settings/apps', label: 'Aplicativos', description: 'ERP, CRM e MatrizLib: o que aparece no menu de apps.', keywords: 'apps crm matrizlib instalar remover aplicativos', icon: <LayoutGrid aria-hidden="true" />, status: (_, x) => `${installedApps(x.snapshot.setup).length} de ${APP_ORDER.length} instalados` },
       { id: 'operations', href: '/erp/settings/operations', label: 'Padrões de operação', description: 'Venda, cozinha, agenda, salão e delivery.', keywords: 'padrão pagamento cozinha agenda', icon: <Settings2 aria-hidden="true" />, status: (s) => `Pagamento padrão: ${PAYMENT_METHOD[s.settings.defaults.paymentMethod]}` },
       { id: 'devices', href: '/erp/settings/devices', label: 'Dispositivos', description: 'Impressoras, displays, leitores e balança.', keywords: 'impressora display balança maquininha', icon: <Printer aria-hidden="true" />, status: (s) => { const off = s.devices.filter((d) => d.status === 'offline').length; return off ? `${off} sem resposta` : 'Tudo respondendo' } },
       { id: 'integrations', href: '/erp/integrations', label: 'Integrações', description: 'WhatsApp, fiscal, marketplace e outros.', keywords: 'whatsapp nota fiscal marketplace', icon: <Plug aria-hidden="true" />, status: (s) => `${s.integrations.filter((i) => i.status === 'demo').length} em demonstração` },

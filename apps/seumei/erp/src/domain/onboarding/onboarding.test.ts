@@ -61,6 +61,7 @@ function runSimple(deps: ServiceDeps, ctx: Ctx, planId = 'FREE') {
   st.step('OPERATION', { operationModes: ['PHYSICAL', 'ONLINE'] })
   st.step('LOCALIZATION', { city: 'Tatuí', country: 'BR' })
   st.step('MODULES', { modules: st.get().setup.recommendedModules })
+  st.step('APPS', { apps: [] })
   st.step('PLAN', { planId })
   return st.step('REVIEW', { confirmed: true })
 }
@@ -72,6 +73,7 @@ function runAdvanced(deps: ServiceDeps, ctx: Ctx, storeSlug = 'zara-burgers') {
   st.step('OPERATION', { operationModes: ['ONLINE', 'PHYSICAL'] })
   st.step('LOCALIZATION', { city: 'Tatuí', country: 'BR', currency: 'BRL', language: 'pt-BR' })
   st.step('MODULES', { modules: ['catalog', 'orders', 'customers', 'finance', 'store'] })
+  st.step('APPS', { apps: ['crm'] })
   st.step('APPEARANCE', { themeSystem: 'seumei', theme: 'madrugada', layout: 'compact' })
   st.step('STORE', { displayName: 'Zara Burgers', storeSlug })
   st.step('STORE_LOOK', { preset: 'NOIR', headline: 'Hambúrguer feito na hora.', description: 'Hambúrguer artesanal em Tatuí.' })
@@ -101,7 +103,7 @@ describe('domain rules', () => {
 
   it('Avançado is the default; Simples skips the store scenes', () => {
     expect(createInitialSnapshot({ tenantId: 't', companyId: 'c' }, 'now').onboarding.mode).toBe('ADVANCED')
-    expect(visibleSteps('SIMPLE', true)).toEqual(['IDENTITY', 'BUSINESS', 'OPERATION', 'LOCALIZATION', 'MODULES', 'INTEGRATIONS', 'PLAN', 'REVIEW'])
+    expect(visibleSteps('SIMPLE', true)).toEqual(['IDENTITY', 'BUSINESS', 'OPERATION', 'LOCALIZATION', 'MODULES', 'INTEGRATIONS', 'APPS', 'PLAN', 'REVIEW'])
     expect(visibleSteps('ADVANCED', true)).toContain('STORE_LOOK')
     expect(visibleSteps('ADVANCED', false)).not.toContain('STORE')
   })
@@ -168,8 +170,8 @@ describe('onboarding service', () => {
     expect(s.store.displayName).toBe('Zara Burgers')
     expect(s.company.name).toBe('Zara Lynx Burgers')
     expect(s.store.draftPreset).toBe('NOIR')
-    // Legacy hidden theme "madrugada" normalizes to Balcão in dark mode (v4 colorMode).
-    expect(s.setup.appearance).toEqual({ themeSystem: 'seumei', theme: 'balcao', layout: 'compact', colorMode: 'dark' })
+    // Legacy hidden theme "madrugada" normalizes to Balcão; a new company follows the device (O6), which already covers dark.
+    expect(s.setup.appearance).toEqual({ themeSystem: 'seumei', theme: 'balcao', layout: 'compact', colorMode: 'system' })
     expect(s.setup.modulesSource).toBe('EXPLICIT')
     const done = ok(finish(deps, a, s.onboarding.version, key()))
     const p = ok(publish(deps, a, done.onboarding.version, key()))

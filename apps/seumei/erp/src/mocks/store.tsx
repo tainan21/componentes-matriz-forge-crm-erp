@@ -16,6 +16,7 @@ import { type LoyaltyProgram, sanitizeLoyalty } from '@/domain/relationship/loya
 import { sanitizeConnectedApps } from '@/domain/apps/connected'
 import { AI_MAX_CONVERSATIONS, type AiConversation, sanitizeConversations } from '@/domain/ai/contracts'
 import { integrationById } from '@/domain/onboarding/integrations'
+import type { CrmEvent } from '@/domain/crm/contracts'
 import type {
   AppNotification,
   ComboDefinition,
@@ -895,6 +896,30 @@ function createActions(repo: ErpRepository) {
       repo.commit('Criou tarefa', { type: 'Tarefa', id: uid('tsk'), label: input.title }, (st) => {
         st.crmTasks.unshift({ id: uid('tsk'), ...input, done: false })
       })
+    },
+    /**
+     * ERP inbox for CRM events. Idempotent by key: a repeated delivery changes nothing.
+     * deal.won → note on the customer + notification (a draft order is a next step, see report).
+     * Returns the keys acknowledged so the CRM can mark them delivered.
+     */
+    receiveCrmEvents(events: readonly CrmEvent[]): string[] {
+      const seen = new Set(s().crmInbox ?? [])
+      const fresh = events.filter((e) => !seen.has(e.idempotencyKey))
+      if (!fresh.length) return events.map((e) => e.idempotencyKey)
+      repo.commit('Recebeu eventos do CRM', { type: 'Integração', id: 'crm', label: 'SeuMei CRM' }, (st) => {
+        st.crmInbox = [...(st.crmInbox ?? []), ...fresh.map((e) => e.idempotencyKey)].slice(-500)
+        for (const e of fresh) {
+          const customer = e.payload.customerId ? st.customers.find((c) => c.id === e.payload.customerId) : undefined
+          const value = (e.payload.valueCents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+          if (e.type === 'deal.won') {
+            customer?.notes.unshift({ id: `note_${e.idempotencyKey}`, at: e.at, text: `Oportunidade ganha no CRM: ${e.payload.title} (${value})`, actorId: st.currentMemberId })
+            pushNotification(st, { kind: 'crm', severity: 'success', title: 'Oportunidade ganha no CRM', body: `${e.payload.title}${customer ? ` · ${customer.name}` : ''} · ${value}`, href: customer ? `/erp/customers/${customer.id}` : '/erp/crm' })
+          } else if (customer) {
+            customer.notes.unshift({ id: `note_${e.idempotencyKey}`, at: e.at, text: `Oportunidade perdida no CRM: ${e.payload.title}`, actorId: st.currentMemberId })
+          }
+        }
+      })
+      return events.map((e) => e.idempotencyKey)
     },
     createCampaign(input: Omit<Campaign, 'id' | 'actual'>): string {
       const id = uid('cmp')

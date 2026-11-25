@@ -1,14 +1,20 @@
+import type { InstallableAppId } from '@/domain/onboarding/contracts'
+import { APP_CATALOG, APP_ORDER } from './installed'
+
 /**
- * SeuMei applications as seen from the ERP. ERP and CRM are separate products; the ERP's
- * internal relationship area (/erp/crm) is NOT the CRM application.
+ * SeuMei applications as seen from the apps menu. Reads the installed composition
+ * (`setup.apps`): an app that is not installed never shows up, not even disabled.
  *
- * The CRM destination only comes from configuration (NEXT_PUBLIC_SEUMEI_CRM_URL) and must be
- * a valid https URL (or localhost in development). Without it, the app is "not connected" —
- * we never guess a domain. No session is shared: opening the CRM asks it to authenticate.
+ *  - ERP is the current app and is always installed.
+ *  - CRM lives in the same deployment at `/crm` (works in the v0 preview). When
+ *    NEXT_PUBLIC_SEUMEI_CRM_URL is a valid https URL (or localhost in dev), the menu opens that
+ *    external CRM instead, passing the company id. We never guess a domain.
+ *  - MatrizLib is the visual library at `/matrizlib`.
+ *  - The Hub (account/plan) is out of scope and is not listed.
  */
 
-export type AppId = 'erp' | 'crm' | 'hub' | 'matrizlib'
-export type AppStatus = 'current' | 'available' | 'not_enabled' | 'no_permission' | 'not_connected'
+export type AppId = InstallableAppId
+export type AppStatus = 'current' | 'available' | 'no_permission'
 
 export interface AppEntry {
   appId: AppId
@@ -32,28 +38,36 @@ export function validateAppUrl(raw: string | undefined | null): string | null {
 }
 
 export interface AppContext {
-  /** Company id passed along so the CRM can pick the same tenant after its own login. */
   companyId: string
+  /** Installed apps (already normalized: contains `erp`). */
+  installed: readonly InstallableAppId[]
+  /** Optional external CRM deployment. Invalid or missing = the in-app `/crm`. */
   crmUrl: string | null
-  crmConnected: boolean
   canUseCrm: boolean
 }
 
+export const APP_SHORT_DESCRIPTION: Record<AppId, string> = {
+  erp: 'Operação, estoque e financeiro',
+  crm: 'Funil, tarefas e conversas',
+  matrizlib: 'Componentes, temas e blocos',
+}
+
+export function crmDestination(ctx: Pick<AppContext, 'companyId' | 'crmUrl'>): string {
+  const external = validateAppUrl(ctx.crmUrl)
+  if (!external) return APP_CATALOG.crm.href
+  const dest = new URL(external)
+  dest.searchParams.set('company', ctx.companyId)
+  return dest.toString()
+}
+
 export function resolveApps(ctx: AppContext): AppEntry[] {
-  const url = validateAppUrl(ctx.crmUrl)
-  let crm: AppEntry
-  if (!ctx.canUseCrm) crm = { appId: 'crm', label: 'SeuMei CRM', description: 'Relacionamento e vendas consultivas', status: 'no_permission', statusHint: 'Seu papel não inclui clientes.', destination: null }
-  else if (!ctx.crmConnected) crm = { appId: 'crm', label: 'SeuMei CRM', description: 'Relacionamento e vendas consultivas', status: 'not_connected', statusHint: 'Conecte em Configurações → Integrações.', destination: null }
-  else if (!url) crm = { appId: 'crm', label: 'SeuMei CRM', description: 'Relacionamento e vendas consultivas', status: 'not_connected', statusHint: 'Endereço do CRM ainda não configurado.', destination: null }
-  else {
-    const dest = new URL(url)
-    dest.searchParams.set('company', ctx.companyId)
-    crm = { appId: 'crm', label: 'SeuMei CRM', description: 'Abre em nova aba e pede login próprio', status: 'available', destination: dest.toString() }
-  }
-  return [
-    { appId: 'erp', label: 'SeuMei ERP', description: 'Operação, estoque e financeiro', status: 'current', destination: null },
-    crm,
-    { appId: 'hub', label: 'Hub SeuMei', description: 'Conta, plano e cobrança', status: 'not_enabled', statusHint: 'Disponível quando a conta SeuMei for integrada.', destination: null },
-    { appId: 'matrizlib', label: 'MatrizLib', description: 'Componentes, temas e blocos do ecossistema', status: 'available', destination: '/matrizlib' },
-  ]
+  return APP_ORDER.filter((id) => ctx.installed.includes(id)).map<AppEntry>((id) => {
+    const base = { appId: id, label: APP_CATALOG[id].name, description: APP_SHORT_DESCRIPTION[id] }
+    if (id === 'erp') return { ...base, status: 'current', destination: null }
+    if (id === 'crm') {
+      if (!ctx.canUseCrm) return { ...base, status: 'no_permission', statusHint: 'Seu papel não inclui clientes.', destination: null }
+      return { ...base, status: 'available', destination: crmDestination(ctx) }
+    }
+    return { ...base, status: 'available', destination: APP_CATALOG[id].href }
+  })
 }

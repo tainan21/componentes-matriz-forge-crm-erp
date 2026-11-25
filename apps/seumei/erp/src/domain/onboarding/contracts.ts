@@ -38,6 +38,16 @@ export const CountrySchema = z.enum(['BR'])
 export const CurrencySchema = z.enum(['BRL', 'USD', 'EUR'])
 export const LanguageSchema = z.enum(['pt-BR', 'en-US', 'es'])
 export const ModuleKeySchema = z.enum(['catalog', 'orders', 'stock', 'restaurant', 'customers', 'finance', 'store'])
+/**
+ * v4.1 (additive): SeuMei applications installed for the company. `erp` is the base product and is
+ * always present; the others are opt-in and only reach the apps menu when installed.
+ */
+export const InstallableAppIdSchema = z.enum(['erp', 'crm', 'matrizlib'])
+export type InstallableAppId = z.infer<typeof InstallableAppIdSchema>
+/** Apps that are part of every company and can never be removed. */
+export const LOCKED_APPS: readonly InstallableAppId[] = ['erp']
+/** Snapshots saved before the APPS step keep the menu they always had (ERP + MatrizLib). */
+export const LEGACY_DEFAULT_APPS: readonly InstallableAppId[] = ['erp', 'matrizlib']
 /** System density. Same field as v2 `layout`; only the UI name changed. */
 export const LayoutSchema = z.enum(['standard', 'compact'])
 /** v4: light/dark/system, independent from the theme family. */
@@ -79,6 +89,7 @@ export const STEP_IDS = [
   'LOCALIZATION',
   'MODULES',
   'INTEGRATIONS',
+  'APPS',
   'APPEARANCE',
   'STORE',
   'STORE_LOOK',
@@ -98,6 +109,7 @@ export const STEP_CONTEXT: Record<StepId, StepContext> = {
   LOCALIZATION: 'COMPANY',
   MODULES: 'COMPANY',
   INTEGRATIONS: 'COMPANY',
+  APPS: 'COMPANY',
   APPEARANCE: 'COMPANY',
   STORE: 'STORE',
   STORE_LOOK: 'STORE',
@@ -183,6 +195,8 @@ export const StepPayloadSchemas = {
   MODULES: z.object({ modules: z.array(ModuleKeySchema).min(1, 'Escolha pelo menos um módulo.') }),
   /** Optional: [] means "configuro depois". Ids come from the integrations catalog. */
   INTEGRATIONS: z.object({ integrations: z.array(z.string().min(1).max(40)).max(60) }),
+  /** ERP is always kept by the reducer, so `{ apps: [] }` means "only the ERP". */
+  APPS: z.object({ apps: z.array(InstallableAppIdSchema).max(InstallableAppIdSchema.options.length) }),
   APPEARANCE: z.object({
     themeSystem: z.string().min(1),
     theme: z.string().min(1),
@@ -251,6 +265,20 @@ export const PreferencesInputSchema = z
   .refine((v) => Object.keys(v).length > 0, 'Nada para atualizar.')
 export type PreferencesInput = z.infer<typeof PreferencesInputSchema>
 
+/**
+ * Composition after onboarding: everything chosen in the journey can be extended later
+ * (modules, apps, integrations). Each field is optional; omitted = unchanged.
+ * Modules here are only ADDED (switching off lives in Configurações → Módulos, `modulesOff`).
+ */
+export const CompositionInputSchema = z
+  .object({
+    addModules: z.array(ModuleKeySchema).max(ModuleKeySchema.options.length).optional(),
+    apps: z.array(InstallableAppIdSchema).max(InstallableAppIdSchema.options.length).optional(),
+    integrations: z.array(z.string().min(1).max(40)).max(60).optional(),
+  })
+  .refine((v) => v.addModules !== undefined || v.apps !== undefined || v.integrations !== undefined, 'Nada para atualizar.')
+export type CompositionInput = z.infer<typeof CompositionInputSchema>
+
 export const TrainingStatusSchema = z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED', 'SKIPPED'])
 export type TrainingStatus = z.infer<typeof TrainingStatusSchema>
 
@@ -290,6 +318,8 @@ export interface CompanySetup {
   modulesSource: 'RECOMMENDED' | 'EXPLICIT'
   /** Optional (older snapshots lack it): integration ids chosen in the onboarding. */
   integrations?: string[]
+  /** v4.1 optional: installed SeuMei apps. Missing = LEGACY_DEFAULT_APPS. Always contains `erp` once written. */
+  apps?: InstallableAppId[]
   /** Optional: Google tag (gtag.js) injected on the public pages when set. */
   tracking?: { gtagId: string | null; updatedAt: string | null }
   appearance: { themeSystem: string; theme: string; layout: Layout; colorMode: ColorMode }

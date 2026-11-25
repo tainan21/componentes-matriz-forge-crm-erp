@@ -114,7 +114,8 @@ const INTEGRATIONS: Record<IntegrationId, { label: string; description: string; 
   fiscal: { label: 'Emissão fiscal (NFC-e / NF-e)', description: 'Notas emitidas a partir das vendas.', requires: 'sales.orders' },
   marketplace: { label: 'Marketplace de delivery', description: 'Receber pedidos de apps de entrega no mesmo painel.', requires: 'sales.orders' },
   accounting: { label: 'Contabilidade', description: 'Exportação diária de lançamentos para o escritório contábil.', requires: 'finance.entries' },
-  crm_app: { label: 'SeuMei CRM (aplicação)', description: 'App separado de relacionamento. Aparece no seletor de aplicativos quando conectado.', requires: null },
+  /** Legacy record (pre-apps). Never listed; kept so persisted states still type-check. */
+  crm_app: { label: 'SeuMei CRM (aplicação)', description: 'Gerenciado em Configurações → Aplicativos.', requires: null },
 }
 
 export function IntegrationsScreen() {
@@ -134,6 +135,8 @@ export function SystemIntegrationsList() {
   const { experience } = useExperience()
   const [disconnecting, setDisconnecting] = useState<IntegrationId | null>(null)
   const list = state.integrations.filter((i) => {
+    // The CRM is an installed app now (Configurações → Aplicativos), not a system connection.
+    if (i.id === 'crm_app') return false
     const req = INTEGRATIONS[i.id].requires
     return req === null || experience.has(req)
   })

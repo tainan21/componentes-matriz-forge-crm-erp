@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarPlus, Megaphone, Pause, Play, Plus, RotateCw, Workflow } from 'lucide-react'
+import { Handshake, Megaphone, Pause, Play, Plus, RotateCw, Workflow } from 'lucide-react'
 import { useState } from 'react'
 import { fmtDate, fmtDateTime, integer, money, relative } from '@/formatters'
 import { type CustomerView, derive } from '@/mocks/selectors'
@@ -13,6 +13,8 @@ import { AUTOMATION_STATUS, CAMPAIGN_STATUS, CHANNEL, CUSTOMER_STAGE, VocabBadge
 import { cn, MzLink, useNow } from '@matriz/react-utils'
 import { EmptyState, ProvenanceBadge, StatCard, statGridClass, Timeline } from '@matriz/ui'
 import { ConsentBadge, REL_TABS } from './customers-screens'
+import { CrmSummaryPanel } from './crm-link'
+import { useCrmInstalled } from '@/mocks/crm-store'
 
 const STAGES: CustomerStage[] = ['new', 'active', 'loyal', 'at_risk', 'inactive']
 const STAGE_HINT: Record<CustomerStage, string> = {
@@ -67,18 +69,16 @@ function CrmInner({ entry }: { entry: 'crm' | 'growth' }) {
   const actions = useErpActions()
   const undoToast = useUndoToast()
   const d = derive(state)
-  const [taskFor, setTaskFor] = useState<CustomerView | null | 'free'>(null)
-  const [showDone, setShowDone] = useState(false)
+  const crmInstalled = useCrmInstalled()
   const byStage = new Map(STAGES.map((s) => [s, d.customers.filter((c) => c.stage === s).sort((a, b) => b.totalCents - a.totalCents)]))
-  const tasks = state.crmTasks.filter((t) => showDone || !t.done).sort((a, b) => Number(a.done) - Number(b.done) || a.dueAt.localeCompare(b.dueAt))
-  const overdue = state.crmTasks.filter((t) => !t.done && Date.parse(t.dueAt) < now)
+  const reachable = d.customers.filter((c) => c.consent.marketing === true && (c.stage === 'at_risk' || c.stage === 'inactive')).length
   const atRiskValue = (byStage.get('at_risk') ?? []).reduce((a, c) => a + c.avgTicketCents, 0)
   return (
     <PageLayout width="full">
       <PageHeader
         eyebrow={entry === 'growth' ? 'Workspace de relacionamento' : undefined}
-        title={entry === 'growth' ? 'Crescimento' : 'CRM'}
-        description={entry === 'growth' ? 'Trazer gente nova, fazer voltar e reconquistar quem sumiu. É o mesmo workspace do CRM, com foco em crescer.' : 'Seus clientes por momento de relacionamento. O estágio é calculado pela frequência de compra; as ações são suas.'}
+        title={entry === 'growth' ? 'Crescimento' : 'Momentos dos clientes'}
+        description={entry === 'growth' ? 'Trazer gente nova, fazer voltar e reconquistar quem sumiu. Funil e tarefas ficam no SeuMei CRM.' : 'Seus clientes por momento, calculado pela frequência de compra no ERP. Funil de oportunidades e tarefas ficam no SeuMei CRM.'}
         actions={
           <>
             {entry === 'growth' && (
@@ -87,9 +87,12 @@ function CrmInner({ entry }: { entry: 'crm' | 'growth' }) {
                 Campanhas
               </MzLink>
             )}
-            <Button variant="primary" icon={<CalendarPlus aria-hidden="true" />} onClick={() => setTaskFor('free')}>
-              Nova tarefa
-            </Button>
+            {crmInstalled && (
+              <MzLink href="/crm" className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground">
+                <Handshake className="size-4" aria-hidden="true" />
+                Abrir o CRM
+              </MzLink>
+            )}
           </>
         }
         tabs={<SectionTabs items={REL_TABS} active="/erp/crm" label="Relacionamento" />}
@@ -98,7 +101,7 @@ function CrmInner({ entry }: { entry: 'crm' | 'growth' }) {
       <section aria-label="Resumo" className={statGridClass()}>
         <StatCard label="Para reconquistar" value={String(byStage.get('at_risk')?.length ?? 0)} tone={(byStage.get('at_risk')?.length ?? 0) > 0 ? 'attention' : 'default'} footer={<span>clientes em risco</span>} />
         <StatCard label="Potencial por visita" value={money(atRiskValue)} provenance="estimate" footer={<span>se cada um voltar uma vez</span>} />
-        <StatCard label="Tarefas atrasadas" value={String(overdue.length)} footer={<span>de {state.crmTasks.filter((t) => !t.done).length} abertas</span>} />
+        <StatCard label="Dá para chamar" value={String(reachable)} footer={<span>em risco ou inativos que aceitam contato</span>} />
       </section>
       <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="-mx-1 flex snap-x gap-4 overflow-x-auto px-1 pb-2 scrollbar-thin">
@@ -125,9 +128,11 @@ function CrmInner({ entry }: { entry: 'crm' | 'growth' }) {
                     </MzLink>
                     <div className="flex items-center justify-between gap-2">
                       <ConsentBadge consent={c.consent} />
-                      <Button variant="ghost" size="xs" onClick={() => setTaskFor(c)}>
-                        + tarefa
-                      </Button>
+                      {crmInstalled && (
+                        <MzLink href={`/crm/customers/${c.id}`} className="rounded-md px-2 py-1 text-xs font-medium hover:bg-accent">
+                          No CRM
+                        </MzLink>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -143,99 +148,9 @@ function CrmInner({ entry }: { entry: 'crm' | 'growth' }) {
             </section>
           ))}
         </div>
-        <Panel
-          title="Tarefas"
-          actions={<Checkbox label="Mostrar concluídas" checked={showDone} onCheckedChange={setShowDone} />}
-          className="2xl:sticky 2xl:top-20 2xl:self-start"
-        >
-          {tasks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhuma tarefa aberta.</p>
-          ) : (
-            <ul className="flex flex-col gap-1">
-              {tasks.map((t) => {
-                const late = !t.done && Date.parse(t.dueAt) < now
-                return (
-                  <li key={t.id} className="flex items-start gap-3 rounded-lg px-2 py-2 hover:bg-accent/50">
-                    <Checkbox
-                      checked={t.done}
-                      onCheckedChange={() => {
-                        actions.toggleTask(t.id)
-                        if (!t.done) undoToast('Tarefa concluída', t.title)
-                      }}
-                      aria-label={`Concluir: ${t.title}`}
-                      className="mt-0.5"
-                    />
-                    <div className={cn('min-w-0 flex-1 text-sm', t.done && 'text-muted-foreground line-through')}>
-                      <p className="font-medium">{t.title}</p>
-                      <p className={cn('text-xs', late ? 'font-semibold text-destructive' : 'text-muted-foreground')}>
-                        {late ? 'Atrasada · ' : ''}
-                        {fmtDate(t.dueAt)} · {d.memberName.get(t.assigneeId)}
-                        {t.customerId ? ` · ${d.customerById.get(t.customerId)?.name ?? ''}` : ''}
-                      </p>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </Panel>
+        <CrmSummaryPanel />
       </div>
-      {taskFor && <TaskDialog customer={taskFor === 'free' ? null : taskFor} onClose={() => setTaskFor(null)} />}
     </PageLayout>
-  )
-}
-
-function TaskDialog({ customer, onClose }: { customer: CustomerView | null; onClose: () => void }) {
-  const state = useErp()
-  const actions = useErpActions()
-  const { toast } = useToast()
-  const d = derive(state)
-  const [title, setTitle] = useState(customer ? (customer.stage === 'at_risk' ? `Chamar ${customer.name.split(' ')[0]} de volta` : `Falar com ${customer.name.split(' ')[0]}`) : '')
-  const [customerId, setCustomerId] = useState(customer?.id ?? '')
-  const [due, setDue] = useState(() => new Date(Date.now() + 2 * 86400_000).toISOString().slice(0, 10))
-  const [assignee, setAssignee] = useState(state.currentMemberId)
-  return (
-    <Dialog
-      open
-      onOpenChange={(o) => !o && onClose()}
-      title="Nova tarefa"
-      size="sm"
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button
-            variant="primary"
-            disabled={!title.trim()}
-            onClick={() => {
-              actions.createTask({ customerId: customerId || null, title: title.trim(), dueAt: new Date(due + 'T12:00:00-03:00').toISOString(), assigneeId: assignee })
-              toast({ title: 'Tarefa criada', tone: 'success' })
-              onClose()
-            }}
-          >
-            Criar
-          </Button>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-4">
-        <Field label="O que fazer">
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
-        </Field>
-        <Field label="Cliente" optional>
-          <Select value={customerId} onChange={(e) => setCustomerId(e.target.value)} options={[{ value: '', label: 'Nenhum' }, ...d.customers.map((c) => ({ value: c.id, label: c.name }))]} />
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Prazo">
-            <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} />
-          </Field>
-          <Field label="Responsável">
-            <Select value={assignee} onChange={(e) => setAssignee(e.target.value)} options={state.members.filter((m) => m.status === 'active').map((m) => ({ value: m.id, label: m.name }))} />
-          </Field>
-        </div>
-      </div>
-    </Dialog>
   )
 }
 

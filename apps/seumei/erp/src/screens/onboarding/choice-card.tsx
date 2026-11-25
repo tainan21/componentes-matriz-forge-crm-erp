@@ -49,7 +49,8 @@ export function ChoiceCard({ type, name, value, checked, onChange, label, hint, 
       data-glow={checked && glow === 'line' ? 'line' : undefined}
       className={cn(
         'group relative flex h-full rounded-2xl border bg-card text-left shadow-xs transition-[border-color,background-color,box-shadow] duration-200',
-        visual ? 'flex-col gap-2' : 'items-center gap-3.5',
+        // Icon aligned with the title, not centered against a tall card (360px wraps the hint to 3 lines).
+        visual ? 'flex-col gap-2' : 'items-start gap-3.5',
         dense ? 'p-3' : 'p-4',
         disabled ? 'cursor-not-allowed' : 'cursor-pointer',
         'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',

@@ -116,14 +116,17 @@ describe('permissões, notificações e aplicativos', () => {
     expect(visibleNotifications(all, beauty).map((n) => n.kind)).toEqual(['agenda', 'system'])
     expect(all).toHaveLength(3)
   })
-  it('CRM só abre com URL válida, conexão e permissão — nunca inventa domínio', () => {
+  it('menu de apps só lista o que está instalado; CRM externo só com URL válida — nunca inventa domínio', () => {
     expect(validateAppUrl('javascript:alert(1)')).toBeNull()
     expect(validateAppUrl('http://crm.exemplo.com')).toBeNull()
     expect(validateAppUrl('http://localhost:3001')).not.toBeNull()
-    const ctx = { companyId: 'c1', crmUrl: 'https://crm.exemplo.com', crmConnected: true, canUseCrm: true }
+    const ctx = { companyId: 'c1', installed: ['erp', 'crm', 'matrizlib'] as const, crmUrl: 'https://crm.exemplo.com', canUseCrm: true }
     expect(resolveApps(ctx).find((a) => a.appId === 'crm')?.destination).toBe('https://crm.exemplo.com/?company=c1')
-    expect(resolveApps({ ...ctx, crmUrl: null }).find((a) => a.appId === 'crm')?.status).toBe('not_connected')
+    expect(resolveApps({ ...ctx, crmUrl: null }).find((a) => a.appId === 'crm')?.destination).toBe('/crm')
+    expect(resolveApps({ ...ctx, crmUrl: 'http://evil.example' }).find((a) => a.appId === 'crm')?.destination).toBe('/crm')
     expect(resolveApps({ ...ctx, canUseCrm: false }).find((a) => a.appId === 'crm')?.status).toBe('no_permission')
+    expect(resolveApps({ ...ctx, installed: ['erp'] }).map((a) => a.appId)).toEqual(['erp'])
+    expect(resolveApps({ ...ctx, installed: ['erp', 'matrizlib'] }).map((a) => a.appId)).toEqual(['erp', 'matrizlib'])
   })
 })
 

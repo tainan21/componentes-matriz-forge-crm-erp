@@ -34,7 +34,7 @@ export function DemoShortcut() {
         type="button"
         onClick={run}
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-full border border-dashed border-border px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:opacity-70"
+        className="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-2 py-1.5 text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground disabled:opacity-70 min-[400px]:border min-[400px]:border-dashed min-[400px]:border-border min-[400px]:px-4 min-[400px]:py-2.5 min-[400px]:no-underline min-[400px]:hover:border-primary/40"
       >
         {pending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FlaskConical className="size-4" aria-hidden="true" />}
         Entrar com demo preenchida

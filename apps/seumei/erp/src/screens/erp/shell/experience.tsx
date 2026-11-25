@@ -7,12 +7,13 @@ import {
   recordFirstEntryAction,
   recordTrainingAction,
   setHomeRetiredAction,
+  updateCompositionAction,
   updatePreferencesAction,
 } from '@/actions/onboarding'
 import { type ResolvedExperience, profileFromSnapshot, resolveExperience } from '@/domain/experience/capabilities'
 import { type HomeStatus, TASK_BY_EVENT, homeStatus } from '@/domain/experience/home'
 import { entitlementsFor } from '@/domain/modules/entitlements'
-import type { Language, Layout, OnboardingSnapshot } from '@/domain/onboarding/contracts'
+import type { CompositionInput, Language, Layout, OnboardingSnapshot } from '@/domain/onboarding/contracts'
 import { ERP_FIRST_RUN } from '@/domain/tutorial/erp-manifest'
 import { useDomainEvents, useErpMaybe } from '@/mocks/store'
 
@@ -44,6 +45,11 @@ interface ExperienceApi {
   /** Company default (onboarding snapshot). Optimistic; AppearanceSync is the only writer of <html>. */
   savePreferences: (patch: AppearancePatch) => void
   setHomeRetired: (retired: boolean) => void
+  /**
+   * Re-compose the company after onboarding (add modules, install/remove apps, update integrations).
+   * Resolves `true` when saved; the whole shell (menu, apps, tour, Início) re-derives from the new snapshot.
+   */
+  compose: (input: CompositionInput, message?: { title: string; description?: string }) => Promise<boolean>
   /** Set when Início retires by completion, to celebrate once. */
   celebrate: boolean
   dismissCelebration: () => void
@@ -171,6 +177,17 @@ export function ExperienceProvider({ initial, children }: { initial: OnboardingS
         }))
         if (!res.ok) toast({ title: 'Não salvamos a preferência', description: res.message, tone: 'error' })
       })
+    },
+    async compose(input, message) {
+      const res = await updateCompositionAction(input)
+      if (!res.ok) {
+        toast({ title: 'Não conseguimos salvar', description: res.message, tone: 'error' })
+        return false
+      }
+      setSnapshot(res.snapshot)
+      if (message) toast({ title: message.title, description: message.description, tone: 'success' })
+      router.refresh()
+      return true
     },
     setHomeRetired(retired) {
       startTransition(async () => {

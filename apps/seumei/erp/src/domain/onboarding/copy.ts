@@ -19,6 +19,7 @@ export const SCENES: Record<StepId, { rail: string; title: string; lead: string 
   LOCALIZATION: { rail: 'Cidade', title: 'Em que cidade você está?', lead: 'Com isso, o resto se monta.' },
   MODULES: { rail: 'Módulos', title: 'Do que sua empresa precisa?', lead: 'Já marcamos o recomendado.' },
   INTEGRATIONS: { rail: 'Integrações', title: 'Integrações do seu negócio', lead: 'Conecte as ferramentas que já usa ou deseja usar.' },
+  APPS: { rail: 'Apps', title: 'Quais apps vão junto?', lead: 'O ERP é a base e já vem incluído. Os outros você adiciona agora ou quando quiser.' },
   APPEARANCE: { rail: 'Ambiente', title: 'Como quer trabalhar todo dia?', lead: 'Densidade das telas. O tema você já escolheu na identidade.' },
   STORE: { rail: 'Presença', title: 'Como o cliente te encontra?', lead: 'Nome e endereço da loja.' },
   STORE_LOOK: { rail: 'Vitrine', title: 'Vamos vestir sua loja.', lead: 'Vale só para a loja pública.' },
@@ -87,11 +88,12 @@ export const OPERATION_TYPES: Record<OperationType, { label: string; hint: strin
   HYBRID: { label: 'Um pouco de tudo', hint: 'Mais de um canal' },
 }
 
+/** O7: labels match the module registry names (menu, Configurações → Módulos, montagem). Guarded by a test. */
 export const MODULES: Record<ModuleKey, { label: string; hint: string }> = {
   catalog: { label: 'Catálogo', hint: 'Produtos, preços e fotos' },
-  orders: { label: 'Pedidos', hint: 'Vendas, serviços e status do dia' },
+  orders: { label: 'Vendas', hint: 'Balcão, pedidos, caixa e status do dia' },
   stock: { label: 'Estoque', hint: 'Saldo, movimentações e reposição' },
-  restaurant: { label: 'Cozinha', hint: 'Ingredientes, receitas e preparo' },
+  restaurant: { label: 'Cozinha e produção', hint: 'Fichas técnicas, cozinha e salão' },
   customers: { label: 'Clientes', hint: 'Quem compra de você' },
   finance: { label: 'Financeiro', hint: 'Entradas, saídas e caixa' },
   store: { label: 'Loja online', hint: 'Sua vitrine pública no SeuMei' },

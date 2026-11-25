@@ -22,5 +22,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // /demo/start needs the session too: without it the first visit fell back to the onboarding.
-  matcher: ['/onboarding/:path*', '/erp/:path*', '/demo/:path*'],
+  matcher: ['/onboarding/:path*', '/erp/:path*', '/crm/:path*', '/crm', '/demo/:path*'],
 }

@@ -8,6 +8,7 @@ import { AssistantProvider } from '@/screens/erp/ai/assistant-context'
 import { visibleNotifications } from '@/domain/experience/notifications'
 import { derive, operationalQueue } from '@/mocks/selectors'
 import { useErp } from '@/mocks/store'
+import { useCrmMaybe } from '@/mocks/crm-store'
 import { Progress } from '@matriz/primitives'
 import { MzLink, useHotkey, useMediaQuery, useNow } from '@matriz/react-utils'
 import { AppRail, MobileBottomNav, NavSheet, SkipLink, SmartSidebar, useSidebarDock, WorkspaceShell } from '@matriz/shells'
@@ -33,6 +34,7 @@ export function ShellLayout({ children }: { children: ReactNode }) {
   const now = useNow()
   const pathname = usePathname()
   const state = useErp()
+  const crm = useCrmMaybe()
   const { experience, home } = useExperience()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -70,7 +72,7 @@ export function ShellLayout({ children }: { children: ReactNode }) {
     const q = operationalQueue(state)
     const critical = d.ingredients.filter((i) => i.status !== 'ok').length
     const unread = visibleNotifications(state.notifications, experience).filter((n) => !n.read).length
-    const overdueTasks = state.crmTasks.filter((t) => !t.done && Date.parse(t.dueAt) < now).length
+    const overdueTasks = (crm?.tasks ?? []).filter((t) => !t.done && Date.parse(t.dueAt) < now).length
     const incoming = state.purchases.filter((p) => p.status === 'ordered' || p.status === 'partial').length
     return buildNav({
       experience,
@@ -88,7 +90,7 @@ export function ShellLayout({ children }: { children: ReactNode }) {
         notifications: { value: unread, label: 'não lidas' },
       },
     })
-  }, [state, experience, home.retired, home.total, home.done, now, nav.prefs.groups])
+  }, [state, crm, experience, home.retired, home.total, home.done, now, nav.prefs.groups])
 
   if (BARE_ROUTES.includes(pathname)) return <>{children}</>
 

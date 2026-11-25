@@ -10,6 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p apps/seumei/erp/tsconfig.json",
     "test": "vitest run",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test",
+    "build:check": "NEXT_DIST_DIR=.next-build next build apps/seumei/erp",
     "matriz:scan": "node packages/matrizlib/intake/src/scan.ts"
   },
   "dependencies": {

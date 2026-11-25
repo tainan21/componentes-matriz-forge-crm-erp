@@ -2,8 +2,8 @@
 
 import { Keyboard } from 'lucide-react'
 import { GLOBAL_SHORTCUTS, GO_SHORTCUTS } from '@/domain/experience/shortcuts'
-import { useShellLook } from '@/screens/erp/shell/appearance'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useShellLook } from '@/screens/suite/appearance'
+import { useExperience } from '@/screens/suite/experience'
 import { SettingsFrame } from '@/screens/erp/system/settings-screen'
 import { Callout, Panel } from '@matriz/blocks'
 import { Switch } from '@matriz/primitives'

@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import type { AiData } from '@/domain/ai/simulator'
 import { derive } from '@/mocks/selectors'
 import { useErp } from '@/mocks/store'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import { useNow } from '@matriz/react-utils'
 
 /** The small, already-derived view the local simulator and the insights read. */

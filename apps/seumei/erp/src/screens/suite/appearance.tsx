@@ -20,7 +20,7 @@ import { type ChromePrefs, SHELL_COOKIE, type ShellLook, applyShellLook, cookieA
 import { useErp, useErpActions } from '@/mocks/store'
 import { useToast } from '@matriz/blocks'
 import type { ColorMode } from '@matriz/themes'
-import { applyLookWithReveal } from '../../theme-reveal'
+import { applyLookWithReveal } from '@/screens/theme-reveal'
 import { useExperience } from './experience'
 
 const MODE_ORDER: ColorMode[] = ['light', 'dark', 'system']

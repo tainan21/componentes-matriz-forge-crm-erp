@@ -10,17 +10,14 @@ import { derive, operationalQueue } from '@/mocks/selectors'
 import { useErp } from '@/mocks/store'
 import { useCrmMaybe } from '@/mocks/crm-store'
 import { Progress } from '@matriz/primitives'
-import { MzLink, useHotkey, useMediaQuery, useNow } from '@matriz/react-utils'
-import { AppRail, MobileBottomNav, NavSheet, SkipLink, SmartSidebar, useSidebarDock, WorkspaceShell } from '@matriz/shells'
-import { ThemeScope } from '@matriz/themes'
-import { useAppearance, useChrome, useShellLook } from './appearance'
-import { useAppEntries } from './apps'
+import { MzLink, useHotkey, useNow } from '@matriz/react-utils'
+import { useChrome, useShellLook } from '@/screens/suite/appearance'
 import { CommandMenu } from './command-menu'
-import { CompanySwitcher } from './company-switcher'
 import { isSettlingIn } from '@/domain/experience/home'
-import { useExperience } from './experience'
+import { useExperience } from '@/screens/suite/experience'
+import { useNavPrefs } from '@/screens/suite/nav-prefs'
+import { SuiteShell } from '@/screens/suite/suite-shell'
 import { buildNav } from './nav'
-import { useNavPrefs } from './nav-prefs'
 import { SeedNotice } from './seed-notice'
 import { KeyboardNav } from './keyboard-nav'
 import { ShortcutsDialog } from './shortcuts-dialog'
@@ -38,21 +35,11 @@ export function ShellLayout({ children }: { children: ReactNode }) {
   const crm = useCrmMaybe()
   const { experience, home, snapshot } = useExperience()
   const settling = isSettlingIn(snapshot, now)
-  const [sheetOpen, setSheetOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const { look: shellLook } = useShellLook()
-  const { mine } = useAppearance()
   const { chrome, set: setChrome } = useChrome()
-  const apps = useAppEntries()
   const nav = useNavPrefs()
-  // Tablets and small laptops: the menu rests as the icon rail and opens over the content
-  // (never pushes it), and the apps menu goes smart, so the page keeps its width. The saved
-  // preferences are left untouched and apply again on wide screens.
-  const compactScreen = useMediaQuery('(max-width: 1279px)')
-  const sidebarPinned = !compactScreen && chrome.sidebar === 'pinned'
-  const sidebarPresentation = compactScreen ? 'overlay' : chrome.sidebarPresentation
-  const appsMode = compactScreen ? 'smart' : chrome.apps
 
   // Modo foco: hides menus for cashier/kitchen screens. Session-only, on <html> so CSS owns the layout.
   const [focus, setFocus] = useState(false)
@@ -96,23 +83,6 @@ export function ShellLayout({ children }: { children: ReactNode }) {
 
   if (BARE_ROUTES.includes(pathname)) return <>{children}</>
 
-  const sidebar = (variant: 'desktop' | 'sheet') => (
-    <SmartSidebar
-      variant={variant}
-      header={<SidebarHeader variant={variant} />}
-      groups={groups}
-      pathname={pathname}
-      collapsed={false}
-      onCollapsedChange={() => {}}
-      pinned={nav.prefs.pinned}
-      onTogglePin={nav.togglePin}
-      collapsedGroups={nav.prefs.collapsedGroups}
-      onToggleGroup={nav.toggleGroup}
-      onNavigate={() => setSheetOpen(false)}
-      footer={<SidebarFooterSlot variant={variant} />}
-    />
-  )
-
   const hasOrders = experience.has('sales.orders')
   const canSell = experience.has('sales.pos')
   const q = operationalQueue(state)
@@ -131,56 +101,26 @@ export function ShellLayout({ children }: { children: ReactNode }) {
 
   return (
     <AssistantProvider>
-      <SkipLink />
-      <WorkspaceShell
-        sidebarPinned={sidebarPinned}
-        onSidebarPinnedChange={(p) => setChrome({ sidebar: p ? 'pinned' : 'smart' })}
-        sidebarPresentation={sidebarPresentation}
-        sidebarLocked={compactScreen}
-        appRail={
-          <AppRail
-            apps={apps}
-            side={chrome.appsSide}
-            onSideChange={(appsSide) => setChrome({ appsSide })}
-            mode={appsMode}
-            // On compact screens the bar is always automático; the saved choice applies again on wide ones.
-            onModeChange={compactScreen ? undefined : (m) => setChrome({ apps: m })}
-          />
-        }
-        appRailSide={chrome.appsSide}
-        appRailMode={appsMode}
-        appRailInset={chrome.topbarSide === 'bottom' ? 64 : 0}
-        sidebar={
-          shellLook.sidebar === 'contrast' ? (
-            // A dark-mode copy of the current theme, scoped to the menu: contrast in any theme/mode.
-            <ThemeScope theme={mine.look.theme} mode="dark" density={mine.look.layout} className="h-full">
-              {sidebar('desktop')}
-            </ThemeScope>
-          ) : (
-            sidebar('desktop')
-          )
-        }
-        topbar={<Topbar topbarMode={chrome.topbar} onTopbarModeChange={(m) => setChrome({ topbar: m })} topbarSide={chrome.topbarSide} onTopbarSideChange={(topbarSide) => setChrome({ topbarSide })} onOpenMenu={() => setSheetOpen(true)} onOpenPalette={() => setPaletteOpen(true)} onOpenShortcuts={() => setShortcutsOpen(true)} focus={focus} onToggleFocus={() => setFocus((f) => !f)} />}
-        bottomNav={
-          <MobileBottomNav
-            items={[
-              { id: 'home', label: home.retired ? 'Dashboard' : 'Início', href: homeHref, icon: home.retired ? <LayoutDashboard aria-hidden="true" /> : <Sparkles aria-hidden="true" />, active: pathname === homeHref },
-              secondSlot,
-              { id: 'sell', label: canSell ? 'Vender' : 'Criar', href: primaryHref, icon: <Plus aria-hidden="true" />, primary: true },
-              fourthSlot,
-              { id: 'menu', label: 'Menu', onClick: () => setSheetOpen(true), icon: <MenuIcon aria-hidden="true" /> },
-            ]}
-          />
-        }
+      <SuiteShell
+        app="erp"
+        groups={groups}
+        sidebarFooter={(rail) => <SidebarFooter rail={rail} />}
+        topbar={({ openMenu }) => (
+          <Topbar topbarMode={chrome.topbar} onTopbarModeChange={(m) => setChrome({ topbar: m })} topbarSide={chrome.topbarSide} onTopbarSideChange={(topbarSide) => setChrome({ topbarSide })} onOpenMenu={openMenu} onOpenPalette={() => setPaletteOpen(true)} onOpenShortcuts={() => setShortcutsOpen(true)} focus={focus} onToggleFocus={() => setFocus((f) => !f)} />
+        )}
+        bottomNav={({ openMenu }) => [
+          { id: 'home', label: home.retired ? 'Dashboard' : 'Início', href: homeHref, icon: home.retired ? <LayoutDashboard aria-hidden="true" /> : <Sparkles aria-hidden="true" />, active: pathname === homeHref },
+          secondSlot,
+          { id: 'sell', label: canSell ? 'Vender' : 'Criar', href: primaryHref, icon: <Plus aria-hidden="true" />, primary: true },
+          fourthSlot,
+          { id: 'menu', label: 'Menu', onClick: openMenu, icon: <MenuIcon aria-hidden="true" /> },
+        ]}
       >
         <SeedNotice />
         <div key={pathname} className="animate-page-in motion-reduce:animate-none">
           {children}
         </div>
-      </WorkspaceShell>
-      <NavSheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        {sidebar('sheet')}
-      </NavSheet>
+      </SuiteShell>
       <CommandMenu open={paletteOpen} onOpenChange={setPaletteOpen} onShortcuts={() => setShortcutsOpen(true)} />
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <TourLayer />
@@ -191,18 +131,6 @@ export function ShellLayout({ children }: { children: ReactNode }) {
       <SurfaceFx enabled={shellLook.fx === 'lively'} />
     </AssistantProvider>
   )
-}
-
-/** Header / footer read the dock state themselves: they render inside the desktop SidebarDock. */
-function SidebarHeader({ variant }: { variant: 'desktop' | 'sheet' }) {
-  const dock = useSidebarDock()
-  const switcher = <CompanySwitcher collapsed={variant === 'desktop' && Boolean(dock?.rail)} />
-  return variant === 'sheet' ? <div className="pr-10">{switcher}</div> : switcher
-}
-
-function SidebarFooterSlot({ variant }: { variant: 'desktop' | 'sheet' }) {
-  const dock = useSidebarDock()
-  return <SidebarFooter rail={variant === 'desktop' && Boolean(dock?.rail)} />
 }
 
 function SidebarFooter({ rail }: { rail: boolean }) {

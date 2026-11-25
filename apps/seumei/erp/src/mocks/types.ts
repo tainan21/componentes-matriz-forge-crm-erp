@@ -682,6 +682,10 @@ export interface Device {
 
 export type IntegrationId = 'whatsapp' | 'payments' | 'fiscal' | 'marketplace' | 'accounting' | 'crm_app'
 
+/**
+ * Legacy demo connections (pre-unification). Read only by `unifyLegacyIntegrations` on load; every
+ * surface reads `connectedApps` through `connectorStatus`. Kept so older saved states still parse.
+ */
 export interface IntegrationState {
   id: IntegrationId
   status: 'not_connected' | 'demo' | 'coming_soon'
@@ -760,8 +764,10 @@ export interface ErpState {
   people?: import('@/domain/people/payroll').PeopleData
   /** Loyalty program rule. Missing = DEFAULT_LOYALTY (off). */
   loyalty?: import('@/domain/relationship/loyalty').LoyaltyProgram
-  /** Activated integrations, shown as apps under Integrações. Missing = none. */
+  /** Activated integrations, shown as apps under Integrações. Missing = none. The ONLY installation registry. */
   connectedApps?: import('@/domain/apps/connected').ConnectedApp[]
+  /** Set once the legacy `integrations` demo records were folded into `connectedApps` (see mocks/upgrade). */
+  integrationsUnifiedAt?: ISODate
   /** Assistente SeuMei conversations, per member. Missing = none. */
   aiConversations?: Record<ID, import('@/domain/ai/contracts').AiConversation[]>
   recipes: Recipe[]

@@ -7,7 +7,7 @@ import { installedApps } from '@/domain/apps/installed'
 import { AssemblySequence } from './assembly'
 import { Dialog, TourRunner } from '@matriz/blocks'
 import { Button } from '@matriz/primitives'
-import { useExperience } from './experience'
+import { useExperience } from '@/screens/suite/experience'
 
 /** First-run layer: assembly narrative → tour invitation → guided tour → Início farewell. */
 export function TourLayer() {

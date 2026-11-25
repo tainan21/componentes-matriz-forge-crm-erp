@@ -10,7 +10,7 @@ import { STORE_TEMPLATES, type TemplateId, recommendTemplates } from '@/domain/s
 import { fmtDateTime } from '@/formatters'
 import { useErp } from '@/mocks/store'
 import { LinkButton, ModuleGate } from '@/screens/erp/common/helpers'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import { Callout, ConfirmDialog, PageHeader, PageLayout, Tabs, useToast } from '@matriz/blocks'
 import { Badge, Button, SegmentedControl, Select } from '@matriz/primitives'
 import { cn } from '@matriz/react-utils'

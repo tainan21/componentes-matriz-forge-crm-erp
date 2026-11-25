@@ -6,7 +6,7 @@ import { decimal, fmtDate, minutesSince, money, moneyCompact, qty, relative } fr
 import { type PeriodStats, customerLabel, derive, operationalQueue } from '@/mocks/selectors'
 import { useErp, useNow } from '@/mocks/store'
 import { useCrmMaybe } from '@/mocks/crm-store'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import type { Order } from '@/mocks/types'
 import { Panel } from '@matriz/blocks'
 import { DonutChart, RankedBars } from '@matriz/blocks/charts'

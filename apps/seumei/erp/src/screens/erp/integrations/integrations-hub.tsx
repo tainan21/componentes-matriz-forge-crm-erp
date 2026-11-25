@@ -4,11 +4,13 @@ import { ArrowRight, Check, CircleCheck, Code2, ExternalLink, Info, Plug, Search
 import { useState, useTransition } from 'react'
 import { saveTrackingAction } from '@/actions/onboarding'
 import { type ConnectedApp, demoAccounts, sanitizeConnectedApps } from '@/domain/apps/connected'
+import { CONNECTOR_STATE_META, type ConnectorStatus } from '@/domain/apps/connectors'
+import { connectorHint, useConnectors } from '@/screens/suite/use-connectors'
 import { GTAG_ID_PATTERN } from '@/domain/onboarding/contracts'
 import { INTEGRATION_CATEGORIES, INTEGRATIONS, type Integration, type IntegrationCategory, integrationById } from '@/domain/onboarding/integrations'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import { IntegrationMark } from '@/screens/onboarding/scenes/integrations-scene'
-import { SystemIntegrationsList } from '@/screens/erp/system/devices-integrations'
+import { ConnectorHealthList } from '@/screens/erp/system/devices-integrations'
 import { Drawer, PageHeader, PageLayout, useToast } from '@matriz/blocks'
 import { Badge, Button, buttonVariants, Field, Input } from '@matriz/primitives'
 import { cn, MzLink } from '@matriz/react-utils'
@@ -57,21 +59,23 @@ function flowFor(item: Integration): DemoFlow {
   )
 }
 
-function StatusPill({ on, demo }: { on: boolean; demo?: boolean }) {
-  if (!on) return <Badge tone="neutral">Não conectado</Badge>
+/** One status per connector, from the installation registry (gtag is real and has no lifecycle). */
+function StatusPill({ status, realOn }: { status?: ConnectorStatus; realOn?: boolean }) {
+  if (!status) return realOn ? <Badge tone="success" icon={<CircleCheck aria-hidden="true" />}>Ativo</Badge> : <Badge tone="neutral">Não conectado</Badge>
+  const meta = CONNECTOR_STATE_META[status.state]
   return (
-    <Badge tone="success" icon={<CircleCheck aria-hidden="true" />}>
-      {demo ? 'Conectado (demo)' : 'Ativo'}
+    <Badge tone={meta.tone} icon={status.state === 'operating' ? <CircleCheck aria-hidden="true" /> : undefined}>
+      {meta.label}
     </Badge>
   )
 }
 
-function FeaturedCard({ item, on, demo, detail, onOpen }: { item: Integration; on: boolean; demo?: boolean; detail?: string; onOpen: () => void }) {
+function FeaturedCard({ item, on, status, detail, onOpen }: { item: Integration; on: boolean; status?: ConnectorStatus; detail?: string; onOpen: () => void }) {
   return (
     <li className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <IntegrationMark item={item} size="lg" />
-        <StatusPill on={on} demo={demo} />
+        <StatusPill status={status} realOn={on} />
       </div>
       <div className="flex flex-col gap-1">
         <p className="font-display text-base font-semibold leading-tight">{item.name}</p>
@@ -249,6 +253,7 @@ export function IntegrationsHub() {
   const actions = useErpActions()
   const { toast } = useToast()
   const connected = sanitizeConnectedApps(state.connectedApps)
+  const connectors = useConnectors()
   const appOf = (id: string) => connected.find((a) => a.id === id)
   const [open, setOpen] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -279,8 +284,9 @@ export function IntegrationsHub() {
             if (!item) return null
             const isDemo = id !== 'gtag'
             const on = isDemo ? Boolean(appOf(id)) : Boolean(gtagId)
-            const detail = id === 'gtag' && gtagId ? `Ativa: ${gtagId}` : isDemo ? appOf(id)?.account : undefined
-            return <FeaturedCard key={id} item={item} on={on} demo={isDemo} detail={detail} onOpen={() => setOpen(id)} />
+            const status = isDemo ? connectors.of(id) : undefined
+            const detail = id === 'gtag' && gtagId ? `Ativa: ${gtagId}` : status ? (connectorHint(status) ?? appOf(id)?.account) : undefined
+            return <FeaturedCard key={id} item={item} on={on} status={status} detail={detail} onOpen={() => setOpen(id)} />
           })}
         </ul>
       </section>
@@ -308,9 +314,12 @@ export function IntegrationsHub() {
                     <span className="truncate text-xs text-muted-foreground">{item.description}</span>
                   </span>
                   {appOf(item.id) ? (
-                    <MzLink href={`/erp/apps/${item.id}`} className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-success underline-offset-4 hover:underline">
-                      Abrir
-                    </MzLink>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      {connectors.of(item.id).state !== 'operating' && <StatusPill status={connectors.of(item.id)} />}
+                      <MzLink href={`/erp/apps/${item.id}`} className="rounded-lg px-2 py-1 text-xs font-semibold text-success underline-offset-4 hover:underline">
+                        Abrir
+                      </MzLink>
+                    </span>
                   ) : (
                     <Button size="sm" variant={chosen.has(item.id) ? 'outline' : 'ghost'} onClick={() => setOpen(item.id)} aria-label={`Conectar ${item.name}`}>
                       {chosen.has(item.id) ? 'Conectar · escolhida' : 'Conectar'}
@@ -326,9 +335,9 @@ export function IntegrationsHub() {
 
       <section aria-labelledby="system-title" className="flex flex-col gap-3">
         <h2 id="system-title" className="font-display text-lg font-semibold">
-          Conexões do sistema
+          Suas conexões
         </h2>
-        <SystemIntegrationsList />
+        <ConnectorHealthList />
       </section>
 
       <Drawer

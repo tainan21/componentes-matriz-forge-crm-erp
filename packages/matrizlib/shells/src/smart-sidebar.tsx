@@ -124,7 +124,10 @@ export function SmartSidebar({
   useHotkey(
     '/',
     () => {
-      if (rail) (dock ? dock.expand() : onCollapsedChange(false))
+      if (rail) {
+        if (dock) dock.expand()
+        else onCollapsedChange(false)
+      }
       // Wait for the expanded layout (and the filter input) to mount.
       window.setTimeout(() => filterRef.current?.focus(), 30)
     },

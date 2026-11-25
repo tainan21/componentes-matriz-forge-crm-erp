@@ -21,6 +21,7 @@ import {
   saveStoreEdits,
   setHomeRetired,
   startDemoCompany,
+  undoComposition,
   updateComposition,
   updatePreferences,
   updateTracking,
@@ -133,6 +134,14 @@ export async function setHomeRetiredAction(retired: boolean) {
 export async function updateCompositionAction(input: unknown) {
   return guarded(async () => {
     const res = updateComposition(deps, await getCompanyContext(), input)
+    if (res.ok) revalidatePath('/', 'layout')
+    return res
+  })
+}
+
+export async function undoCompositionAction() {
+  return guarded(async () => {
+    const res = undoComposition(deps, await getCompanyContext())
     if (res.ok) revalidatePath('/', 'layout')
     return res
   })

@@ -39,6 +39,8 @@ export function validateAppUrl(raw: string | undefined | null): string | null {
 
 export interface AppContext {
   companyId: string
+  /** App rendering the menu (each SeuMei app shows itself as "Você está aqui"). Defaults to the ERP. */
+  current?: AppId
   /** Installed apps (already normalized: contains `erp`). */
   installed: readonly InstallableAppId[]
   /** Optional external CRM deployment. Invalid or missing = the in-app `/crm`. */
@@ -61,9 +63,11 @@ export function crmDestination(ctx: Pick<AppContext, 'companyId' | 'crmUrl'>): s
 }
 
 export function resolveApps(ctx: AppContext): AppEntry[] {
+  const current = ctx.current ?? 'erp'
   return APP_ORDER.filter((id) => ctx.installed.includes(id)).map<AppEntry>((id) => {
     const base = { appId: id, label: APP_CATALOG[id].name, description: APP_SHORT_DESCRIPTION[id] }
-    if (id === 'erp') return { ...base, status: 'current', destination: null }
+    if (id === current) return { ...base, status: 'current', destination: null }
+    if (id === 'erp') return { ...base, status: 'available', destination: APP_CATALOG.erp.href }
     if (id === 'crm') {
       if (!ctx.canUseCrm) return { ...base, status: 'no_permission', statusHint: 'Seu papel não inclui clientes.', destination: null }
       return { ...base, status: 'available', destination: crmDestination(ctx) }

@@ -4,7 +4,7 @@ import { Check, KeyRound, MailPlus, MoreHorizontal, RefreshCcw, ShieldAlert, Use
 import { useState } from 'react'
 import { relative } from '@/formatters'
 import { CAPABILITIES, ROLE_CAPABILITIES, assignableRoles, capabilitiesOf, isLastOwner, visiblePermissions } from '@/domain/erp/permissions'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import { useErp, useErpActions } from '@/mocks/store'
 import type { Member, RoleId } from '@/mocks/types'
 import { useUndoToast } from '@/screens/erp/common/helpers'

@@ -1,6 +1,6 @@
 import { derive } from '@/mocks/selectors'
 import type { ErpState } from '@/mocks/types'
-import type { CrmEvent, CustomerRef, ErpTaskRef } from './contracts'
+import type { CrmEvent, CustomerRef, ErpTaskRef } from '@/domain/crm/contracts'
 
 /**
  * Adapter between the ERP mock repository and the CRM (port = what the CRM needs, adapter = how

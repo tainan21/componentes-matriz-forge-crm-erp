@@ -64,10 +64,7 @@ function GrowthStrip({ customers }: { customers: CustomerView[] }) {
 }
 
 function CrmInner({ entry }: { entry: 'crm' | 'growth' }) {
-  const now = useNow()
   const state = useErp()
-  const actions = useErpActions()
-  const undoToast = useUndoToast()
   const d = derive(state)
   const crmInstalled = useCrmInstalled()
   const byStage = new Map(STAGES.map((s) => [s, d.customers.filter((c) => c.stage === s).sort((a, b) => b.totalCents - a.totalCents)]))

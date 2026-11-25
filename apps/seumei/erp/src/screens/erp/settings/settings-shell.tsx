@@ -3,7 +3,7 @@
 import { ArrowUpRight, Search } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { type ReactNode, useDeferredValue, useState } from 'react'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import { cn, MzLink } from '@matriz/react-utils'
 import { SETTINGS_GROUPS, type SettingsGroup } from './areas'
 

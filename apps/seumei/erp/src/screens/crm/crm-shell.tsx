@@ -1,91 +1,175 @@
 'use client'
 
-import { ArrowLeft, Boxes, CheckSquare, Handshake, LayoutDashboard, Users } from 'lucide-react'
+import { ArrowLeftRight, Boxes, CheckSquare, Handshake, LayoutDashboard, Menu as MenuIcon, Sparkles, Users } from 'lucide-react'
 import { usePathname } from 'next/navigation'
-import type { ReactNode } from 'react'
-import { Badge } from '@matriz/primitives'
-import { cn, MzLink } from '@matriz/react-utils'
-import { useNow } from '@/mocks/store'
+import { type ReactNode, useMemo, useState } from 'react'
+import { crmMetrics, pendingEvents } from '@/domain/crm/pipeline'
 import { useCrmMaybe } from '@/mocks/crm-store'
-import { crmMetrics } from '@/domain/crm/pipeline'
+import { useErp, useNow } from '@/mocks/store'
+import { useChrome } from '@/screens/suite/appearance'
+import { useExperience } from '@/screens/suite/experience'
+import { SuiteShell } from '@/screens/suite/suite-shell'
+import { AccountMenu, AppSwitcherPopover, MobileAppItems, ThemeToggle } from '@/screens/suite/topbar-kit'
+import { Breadcrumbs, type Crumb } from '@matriz/blocks'
+import { Badge, Button } from '@matriz/primitives'
+import { MzLink, useMediaQuery } from '@matriz/react-utils'
+import { type SidebarNavGroup, SmartTopBar, type TopBarSide } from '@matriz/shells'
 
-const NAV = [
-  { href: '/crm', label: 'Painel', icon: LayoutDashboard, exact: true },
-  { href: '/crm/pipeline', label: 'Funil', icon: Handshake },
-  { href: '/crm/tasks', label: 'Tarefas', icon: CheckSquare },
-  { href: '/crm/customers', label: 'Clientes', icon: Users },
+const SECTIONS = [
+  { href: '/crm/pipeline', label: 'Funil' },
+  { href: '/crm/tasks', label: 'Tarefas' },
+  { href: '/crm/customers', label: 'Clientes' },
 ] as const
 
-/** Compact shell: brand, 4 destinations, way back to the ERP. Same tokens/theme as the ERP. */
-export function CrmShell({ companyName, children }: { companyName: string; children: ReactNode }) {
+/**
+ * SeuMei CRM inside the SeuMei shell: same frame, apps bar, account menu and chrome preferences
+ * as the ERP (SuiteShell), with its own menu, top bar and bottom nav. The CRM is a separate
+ * product: it is not nested in the ERP layout and owns only the funnel, tasks and interactions.
+ */
+export function CrmShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const crm = useCrmMaybe()
   const now = useNow(60_000)
   const overdue = crm ? crmMetrics(crm, now).overdueTasks : 0
-  const active = (href: string, exact?: boolean) => (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`))
+  const groups = useMemo<SidebarNavGroup[]>(
+    () => [
+      {
+        id: 'crm',
+        label: 'Relacionamento',
+        items: [
+          { id: 'crm-home', label: 'Painel', href: '/crm', exact: true, icon: <LayoutDashboard aria-hidden="true" /> },
+          { id: 'crm-pipeline', label: 'Funil', href: '/crm/pipeline', icon: <Handshake aria-hidden="true" />, keywords: 'oportunidades negócios vendas' },
+          { id: 'crm-tasks', label: 'Tarefas', href: '/crm/tasks', icon: <CheckSquare aria-hidden="true" />, badge: overdue || undefined, badgeTone: 'danger', badgeLabel: 'atrasadas', keywords: 'lembretes follow-up' },
+          { id: 'crm-customers', label: 'Clientes', href: '/crm/customers', icon: <Users aria-hidden="true" />, keywords: 'contatos histórico' },
+        ],
+      },
+      {
+        // Cross-app shortcuts: the master record lives in the ERP; the CRM only links to it.
+        id: 'crm-erp',
+        label: 'No ERP',
+        items: [
+          { id: 'crm-erp-customers', label: 'Cadastro de clientes', href: '/erp/customers', icon: <Boxes aria-hidden="true" />, keywords: 'erp cadastro mestre' },
+          { id: 'crm-erp-moments', label: 'Momentos dos clientes', href: '/erp/crm', icon: <Sparkles aria-hidden="true" />, keywords: 'erp reativação' },
+        ],
+      },
+    ],
+    [overdue],
+  )
+  const on = (href: string, exact = false) => (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`))
+
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <a href="#crm-main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2">
-        Pular para o conteúdo
-      </a>
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 md:px-6">
-          <MzLink href="/crm" className="flex shrink-0 items-center gap-2 font-display text-base font-bold tracking-tight">
-            <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground" aria-hidden="true">
-              <Handshake className="size-4" />
+    <SuiteShell
+      app="crm"
+      groups={groups}
+      sheetLabel="Menu do CRM"
+      sidebarFooter={(rail) => <ErpLinkCard rail={rail} />}
+      topbar={({ openMenu }) => <CrmTopbar onOpenMenu={openMenu} />}
+      bottomNav={({ openMenu }) => [
+        { id: 'crm-home', label: 'Painel', href: '/crm', icon: <LayoutDashboard aria-hidden="true" />, active: on('/crm', true) },
+        { id: 'crm-pipeline', label: 'Funil', href: '/crm/pipeline', icon: <Handshake aria-hidden="true" />, active: on('/crm/pipeline') },
+        { id: 'crm-tasks', label: 'Tarefas', href: '/crm/tasks', icon: <CheckSquare aria-hidden="true" />, badge: overdue, active: on('/crm/tasks') },
+        { id: 'crm-customers', label: 'Clientes', href: '/crm/customers', icon: <Users aria-hidden="true" />, active: on('/crm/customers') },
+        { id: 'menu', label: 'Menu', onClick: openMenu, icon: <MenuIcon aria-hidden="true" /> },
+      ]}
+    >
+      <div key={pathname} className="animate-page-in motion-reduce:animate-none">
+        {children}
+      </div>
+    </SuiteShell>
+  )
+}
+
+function CrmTopbar({ onOpenMenu }: { onOpenMenu: () => void }) {
+  const pathname = usePathname()
+  const state = useErp()
+  const { snapshot } = useExperience()
+  const { chrome } = useChrome()
+  const [appsOpen, setAppsOpen] = useState(false)
+  const desktop = useMediaQuery('(min-width: 768px)')
+  const side: TopBarSide = chrome.topbarSide === 'bottom' && desktop ? 'bottom' : 'top'
+
+  const crumbs: Crumb[] = []
+  const section = SECTIONS.find((s) => pathname === s.href || pathname.startsWith(`${s.href}/`))
+  if (section) {
+    const rest = pathname.slice(section.href.length + 1)
+    crumbs.push({ label: section.label, href: rest ? section.href : undefined })
+    if (rest) crumbs.push({ label: state.customers.find((c) => c.id === rest)?.name ?? 'Detalhe' })
+  }
+
+  return (
+    <SmartTopBar
+      pinned={chrome.topbar === 'pinned'}
+      holdOpen={appsOpen}
+      side={side}
+      leading={
+        <>
+          <Button variant="ghost" size="icon-sm" className="md:hidden" onClick={onOpenMenu} aria-label="Abrir menu">
+            <MenuIcon aria-hidden="true" />
+          </Button>
+          <MzLink href="/crm" className="flex shrink-0 items-center gap-2 rounded-lg px-1.5 py-1 font-display text-sm font-bold tracking-tight hover:bg-accent">
+            <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground" aria-hidden="true">
+              <Handshake className="size-3.5" />
             </span>
             <span className="hidden sm:inline">SeuMei CRM</span>
           </MzLink>
-          <span className="hidden min-w-0 truncate text-sm text-muted-foreground md:inline">· {companyName}</span>
+          <Breadcrumbs items={crumbs} />
           <Badge tone="simulation" className="hidden lg:inline-flex">
             Demonstrativo
           </Badge>
-          <nav aria-label="CRM" className="ml-auto hidden items-center gap-1 md:flex">
-            {NAV.map((n) => (
-              <MzLink
-                key={n.href}
-                href={n.href}
-                aria-current={active(n.href, 'exact' in n ? n.exact : false) ? 'page' : undefined}
-                className={cn(
-                  'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors [&_svg]:size-4',
-                  active(n.href, 'exact' in n ? n.exact : false) ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
-                )}
-              >
-                <n.icon aria-hidden="true" />
-                {n.label}
-                {n.href === '/crm/tasks' && overdue > 0 && (
-                  <span className="rounded-full bg-destructive px-1.5 text-[11px] font-semibold text-background tabular-nums">
-                    {overdue}
-                    <span className="sr-only"> atrasadas</span>
-                  </span>
-                )}
-              </MzLink>
-            ))}
-          </nav>
-          <MzLink href="/erp" className="ml-auto inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-accent md:ml-2">
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            <Boxes className="size-4" aria-hidden="true" />
-            <span>ERP</span>
+        </>
+      }
+      trailing={
+        <>
+          <MzLink href="/erp" className="hidden h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex">
+            <ArrowLeftRight className="size-4" aria-hidden="true" />
+            Ir para o ERP
           </MzLink>
-        </div>
-      </header>
-      <main id="crm-main" className="flex-1 pb-24 md:pb-0">
-        {children}
-      </main>
-      <nav aria-label="CRM" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        {NAV.map((n) => {
-          const on = active(n.href, 'exact' in n ? n.exact : false)
-          return (
-            <MzLink key={n.href} href={n.href} aria-current={on ? 'page' : undefined} className={cn('flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium', on ? 'text-foreground' : 'text-muted-foreground')}>
-              <span className="relative">
-                <n.icon className="size-5" aria-hidden="true" />
-                {n.href === '/crm/tasks' && overdue > 0 && <span className="absolute -right-1.5 -top-1 size-2 rounded-full bg-destructive" aria-hidden="true" />}
-              </span>
-              {n.label}
-            </MzLink>
-          )
-        })}
-      </nav>
+          <div className="hidden md:contents">
+            <ThemeToggle side={side} />
+            <AppSwitcherPopover current="crm" open={appsOpen} onOpenChange={setAppsOpen} side={side} />
+          </div>
+          <AccountMenu
+            dataTour="crm-account"
+            quickItems={(close) => <MobileAppItems current="crm" close={close} />}
+            companyName={snapshot.company.name}
+            memberName={state.members.find((m) => m.id === state.currentMemberId)?.name}
+          />
+        </>
+      }
+    />
+  )
+}
+
+/**
+ * Integration health at a glance: the CRM reads customers from the ERP and delivers its events to
+ * it (idempotent outbox). Shows the real state of the bridge, never a decorative "connected".
+ */
+function ErpLinkCard({ rail }: { rail: boolean }) {
+  const crm = useCrmMaybe()
+  const state = useErp()
+  const pending = crm ? pendingEvents(crm).length : 0
+  const delivered = crm ? crm.outbox.length - pending : 0
+  const customers = state.customers.length
+  if (rail)
+    return (
+      <MzLink href="/erp" aria-label={`Ir para o ERP. ${pending ? `${pending} evento(s) na fila` : 'Tudo sincronizado'}`} className="relative mx-auto flex size-9 items-center justify-center rounded-xl border border-border text-muted-foreground hover:text-foreground">
+        <Boxes className="size-4" aria-hidden="true" />
+        <span className={`absolute right-1 top-1 size-1.5 rounded-full ${pending ? 'bg-warning' : 'bg-success'}`} aria-hidden="true" />
+      </MzLink>
+    )
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3 text-xs">
+      <p className="flex items-center justify-between gap-2 font-semibold">
+        Ligado ao SeuMei ERP
+        <span className={`size-2 rounded-full ${pending ? 'bg-warning' : 'bg-success'}`} aria-hidden="true" />
+      </p>
+      <ul className="flex flex-col gap-1 text-muted-foreground">
+        <li>{`${customers} cliente${customers === 1 ? '' : 's'} lido${customers === 1 ? '' : 's'} do cadastro do ERP`}</li>
+        <li>{pending ? `${pending} evento(s) aguardando o ERP` : `${delivered} evento(s) entregues ao ERP`}</li>
+      </ul>
+      <MzLink href="/erp" className="font-semibold text-foreground underline-offset-4 hover:underline">
+        Abrir o ERP
+      </MzLink>
     </div>
   )
 }
@@ -98,7 +182,7 @@ export function CrmNotInstalled() {
       </span>
       <h1 className="text-balance font-display text-3xl font-bold tracking-tight">O SeuMei CRM ainda não está instalado</h1>
       <p className="text-pretty leading-relaxed text-muted-foreground">
-        Funil de oportunidades, tarefas e histórico de conversas com cada cliente. Ele lê os clientes do seu ERP: nada é cadastrado duas vezes.
+        Funil de oportunidades, tarefas e histórico de conversas com cada cliente. É um app à parte, com plano próprio, e lê os clientes do seu ERP: nada é cadastrado duas vezes.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <MzLink href="/erp/settings/apps" className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">

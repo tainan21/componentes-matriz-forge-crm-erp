@@ -57,6 +57,7 @@ export const INTEGRATIONS: Integration[] = [
   { id: 'calendly', name: 'Calendly', description: 'Agendamento online', category: 'SCHEDULING', logo: '/brands/calendly.svg', mark: 'C', color: '#006bff', types: ['SERVICES'], weight: 0 },
   { id: 'nfe', name: 'Nota fiscal', description: 'Emissão de NF-e e NFC-e', category: 'FINANCE', mark: 'NF', color: '#0e7a4f', modules: ['finance'], weight: 1 },
   { id: 'bank', name: 'Conta bancária', description: 'Extrato e conciliação', category: 'FINANCE', mark: 'R$', color: '#1f6f4a', modules: ['finance'], weight: 0 },
+  { id: 'accounting', name: 'Contabilidade', description: 'Lançamentos do dia para o escritório contábil', category: 'FINANCE', mark: 'CT', color: '#3d5a80', modules: ['finance'], weight: 0 },
 ]
 
 const BY_ID = new Map(INTEGRATIONS.map((i) => [i.id, i]))

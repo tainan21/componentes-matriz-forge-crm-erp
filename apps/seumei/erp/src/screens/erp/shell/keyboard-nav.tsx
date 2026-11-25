@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { GO_SHORTCUTS, SEQUENCE_TIMEOUT_MS } from '@/domain/experience/shortcuts'
 import { useHotkey } from '@matriz/react-utils'
-import { useAppearance, useShellLook } from './appearance'
-import { useExperience } from './experience'
+import { useAppearance, useShellLook } from '@/screens/suite/appearance'
+import { useExperience } from '@/screens/suite/experience'
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
 

@@ -17,7 +17,7 @@ import {
   TOPBAR_OPTIONS,
   type TopbarStyle,
 } from '@/domain/theme/shell'
-import { useChrome, useShellLook } from '@/screens/erp/shell/appearance'
+import { useChrome, useShellLook } from '@/screens/suite/appearance'
 import { NavOrganizer } from './nav-organizer'
 import { SettingsFrame } from '@/screens/erp/system/settings-screen'
 import { Panel, useToast } from '@matriz/blocks'

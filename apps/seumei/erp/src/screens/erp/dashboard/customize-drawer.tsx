@@ -7,7 +7,7 @@ import { useErp, useErpActions } from '@/mocks/store'
 import type { ChartMetric, DashboardPrefs, DashboardSection, MetricId } from '@/mocks/types'
 import { Callout, Drawer, useToast } from '@matriz/blocks'
 import { Button, Field, Fieldset, Select, Switch } from '@matriz/primitives'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import { CHART_OPTIONS, DEFAULT_DASHBOARD, METRICS, SECTION_LABELS } from './metrics'
 
 type Draft = Omit<DashboardPrefs, 'customizedAt'>

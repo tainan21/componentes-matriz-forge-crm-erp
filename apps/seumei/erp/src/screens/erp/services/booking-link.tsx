@@ -6,7 +6,7 @@ import { availableSlots, bookableServices, bookingSettings } from '@/domain/oper
 import { addDays, localDay } from '@/domain/operations/time'
 import { useErp, useErpActions, useNow } from '@/mocks/store'
 import type { BookingSettings } from '@/mocks/types'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import { Callout, Dialog, useToast } from '@matriz/blocks'
 import { Badge, Button, Checkbox, Field, Input, Select, Switch, Textarea } from '@matriz/primitives'
 

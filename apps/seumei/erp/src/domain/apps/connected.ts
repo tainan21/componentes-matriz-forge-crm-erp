@@ -12,6 +12,8 @@ export interface ConnectedApp {
   /** Sync switches by option id (missing = default on). */
   sync: Record<string, boolean>
   logs: { at: string; text: string; tone: 'info' | 'success' | 'warning' }[]
+  /** Last sync failure, cleared by the next successful sync. Optional for older saved states. */
+  lastError?: { at: string; message: string } | null
 }
 
 export interface SyncOption {
@@ -144,6 +146,7 @@ export function sanitizeConnectedApps(raw: unknown): ConnectedApp[] {
       connectedAt: typeof a.connectedAt === 'string' ? a.connectedAt : new Date(0).toISOString(),
       sync: a.sync && typeof a.sync === 'object' ? Object.fromEntries(Object.entries(a.sync).filter(([, v]) => typeof v === 'boolean')) : {},
       logs: Array.isArray(a.logs) ? a.logs.filter((l) => l && typeof l.text === 'string').slice(0, 30) : [],
+      lastError: a.lastError && typeof a.lastError.message === 'string' && typeof a.lastError.at === 'string' ? { at: a.lastError.at, message: a.lastError.message.slice(0, 200) } : null,
     })
   }
   return out

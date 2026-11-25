@@ -8,7 +8,7 @@ import { dayKey, fmtDate, fmtTime, fmtWeekday, greeting, integer, money, moneyCo
 import { type PeriodStats, deltaPct, metricValue, orderTotalOf, periodRange, periodStats } from '@/mocks/selectors'
 import { useErp, useErpActions, useNow } from '@/mocks/store'
 import type { DashboardPeriod, DashboardPrefs, ErpState, MetricId } from '@/mocks/types'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import { Callout, PageHeader, PageLayout, Panel } from '@matriz/blocks'
 import { AreaChart, ChartLegend, Sparkline } from '@matriz/blocks/charts'
 import { Button, SegmentedControl, Tooltip } from '@matriz/primitives'
@@ -34,7 +34,7 @@ export function DashboardScreen() {
   const pathname = usePathname()
   const params = useSearchParams()
   const now = useNow(60_000)
-  const { snapshot, experience } = useExperience()
+  const { experience } = useExperience()
   const [preview, setPreview] = useState<Prefs | null>(null)
   const customizeOpen = params.get('personalizar') === '1'
   const setCustomize = (open: boolean) => router.replace(open ? `${pathname}?personalizar=1` : pathname, { scroll: false })

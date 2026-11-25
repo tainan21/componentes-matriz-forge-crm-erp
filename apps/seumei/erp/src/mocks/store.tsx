@@ -8,6 +8,7 @@ import { createOpsActions, newDeliveryForOrder } from './actions-ops'
 import { SEED_VERSION, type SeedProfile } from '@/domain/experience/seed-profile'
 import { SCHEMA_VERSION, type SeedOptions, createSeed, resolveSeedProfile } from './seed'
 import { migrateV3 } from './seed-ops'
+import { upgradeErpState } from './upgrade'
 import { isSeedOutdated, refreshSeedKeepingUserData } from './seed-refresh'
 import { derive } from './selectors'
 import { type ComboInput, sanitizeCombo } from '@/domain/catalog/combos'
@@ -91,12 +92,13 @@ class ErpRepository {
       if (raw) {
         const parsed = JSON.parse(raw) as ErpState
         if (parsed.schema === SCHEMA_VERSION) {
-          this.state = parsed
+          this.state = upgradeErpState(parsed, nowIso())
+          if (this.state !== parsed) this.persist()
           this.emit()
           return
         }
         if (parsed.schema === 3) {
-          this.state = migrateV3(parsed, createSeed(Date.now(), this.seedOptions))
+          this.state = upgradeErpState(migrateV3(parsed, createSeed(Date.now(), this.seedOptions)), nowIso())
           this.persist()
           this.emit()
           return
@@ -105,7 +107,7 @@ class ErpRepository {
     } catch {
       // Corrupt or blocked storage: fall through to a fresh seed.
     }
-    this.state = createSeed(Date.now(), this.seedOptions)
+    this.state = upgradeErpState(createSeed(Date.now(), this.seedOptions), nowIso())
     this.persist()
     this.emit()
   }
@@ -229,7 +231,7 @@ class ErpRepository {
   reset() {
     this.previous = null
     this.rev++
-    this.state = createSeed(Date.now(), this.seedOptions)
+    this.state = upgradeErpState(createSeed(Date.now(), this.seedOptions), nowIso())
     this.persist()
     this.emit()
   }
@@ -238,7 +240,10 @@ class ErpRepository {
   refreshSeed(): number {
     if (!this.state) return 0
     const original = createSeed(Date.parse(this.state.seededAt), { ...this.seedOptions, profile: this.state.seed?.profile ?? 'cafe' })
-    const { state, kept } = refreshSeedKeepingUserData(this.state, createSeed(Date.now(), this.seedOptions), original)
+    const merged = refreshSeedKeepingUserData(this.state, createSeed(Date.now(), this.seedOptions), original)
+    const kept = merged.kept
+    // The installation registry belongs to the person, not to the demo pack: keep it and its marker.
+    const state = { ...merged.state, connectedApps: this.state.connectedApps, integrationsUnifiedAt: this.state.integrationsUnifiedAt ?? nowIso() }
     state.audit.unshift({ id: uid('aud'), at: nowIso(), actorId: state.currentMemberId, action: 'Atualizou dados de exemplo', entity: { type: 'Sistema', id: 'seed', label: 'Dados de exemplo' }, detail: `${kept} registro(s) seu(s) mantido(s)` })
     this.previous = this.state
     this.state = state
@@ -398,7 +403,17 @@ function createActions(repo: ErpRepository) {
     },
     simulateAppSync(id: string) {
       repo.prefer((st) => {
-        st.connectedApps = sanitizeConnectedApps(st.connectedApps).map((a) => (a.id === id ? { ...a, logs: [{ at: nowIso(), text: 'Sincronização manual concluída (demonstração)', tone: 'success' as const }, ...a.logs].slice(0, 30) } : a))
+        st.connectedApps = sanitizeConnectedApps(st.connectedApps).map((a) =>
+          a.id === id ? { ...a, lastError: null, logs: [{ at: nowIso(), text: a.lastError ? 'Nova tentativa concluída: sincronização normalizada' : 'Sincronização manual concluída (demonstração)', tone: 'success' as const }, ...a.logs].slice(0, 30) } : a,
+        )
+      })
+    },
+    /** Training aid: puts the connector in "Com erro" so the team sees the recovery flow. */
+    simulateAppSyncFailure(id: string) {
+      repo.prefer((st) => {
+        const t = nowIso()
+        const message = 'O serviço não respondeu. Nada foi perdido: a próxima tentativa reenvia o que faltou.'
+        st.connectedApps = sanitizeConnectedApps(st.connectedApps).map((a) => (a.id === id ? { ...a, lastError: { at: t, message }, logs: [{ at: t, text: 'Falha na sincronização (simulada)', tone: 'warning' as const }, ...a.logs].slice(0, 30) } : a))
       })
     },
 

@@ -14,7 +14,6 @@ import type {
   Delivery,
   DeliveryZone,
   ErpState,
-  IntegrationId,
   Order,
   OperationsSettings,
   PaymentMethod,
@@ -615,28 +614,6 @@ export function createOpsActions({ state: s, commit, uid, nowIso, notify }: Ctx)
         x.status = status
         if (station) x.station = station
         if (status === 'online') x.lastSeenAt = nowIso()
-      })
-    },
-    connectIntegration(id: IntegrationId): OpResult {
-      const i = s().integrations.find((x) => x.id === id)
-      if (!i) return { ok: false, error: 'Integração não encontrada.' }
-      if (i.status === 'coming_soon') return { ok: false, error: 'Ainda não disponível nesta versão.' }
-      commit('Ativou conexão demonstrativa', { type: 'Integração', id, label: id }, (st) => {
-        const x = st.integrations.find((v) => v.id === id)!
-        x.status = 'demo'
-        x.connectedAt = nowIso()
-        x.logs.unshift({ at: nowIso(), text: 'Conexão demonstrativa ativada · nenhuma credencial foi pedida ou enviada', tone: 'success' })
-        notify(st, { kind: 'integrations', severity: 'info', title: 'Integração em modo demonstração', body: 'Nada é enviado para serviços externos neste protótipo.', href: `/erp/settings/integrations` })
-      })
-      return { ok: true }
-    },
-    disconnectIntegration(id: IntegrationId) {
-      commit('Desconectou integração', { type: 'Integração', id, label: id }, (st) => {
-        const x = st.integrations.find((v) => v.id === id)
-        if (!x) return
-        x.status = 'not_connected'
-        x.connectedAt = null
-        x.logs.unshift({ at: nowIso(), text: 'Desconectada', tone: 'warning' })
       })
     },
     updateOperations(patch: Partial<OperationsSettings>) {

@@ -2,7 +2,7 @@
 
 import { Lightbulb, Sparkles } from 'lucide-react'
 import { insightsFrom } from '@/domain/ai/simulator'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import { Panel } from '@matriz/blocks'
 import { useAssistant } from './assistant-context'
 import { InsightList } from './insight-list'

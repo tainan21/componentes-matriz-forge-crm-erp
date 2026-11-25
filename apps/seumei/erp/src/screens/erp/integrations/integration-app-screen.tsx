@@ -1,13 +1,16 @@
 'use client'
 
-import { CircleCheck, Plug, RefreshCw, Unplug } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowDownToLine, ArrowUpFromLine, CircleCheck, Plug, RefreshCw, TriangleAlert, Unplug } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
 import { appMetrics, SYNC_OPTIONS, sanitizeConnectedApps, syncOn } from '@/domain/apps/connected'
+import { CONNECTOR_STATE_META, type ConnectorManifest, type EntityRef, manifestFor } from '@/domain/apps/connectors'
+import { explainUnavailable } from '@/domain/modules/explain'
 import { INTEGRATION_CATEGORIES, integrationById } from '@/domain/onboarding/integrations'
 import { useErp, useErpActions } from '@/mocks/store'
 import { DemoNotice } from '@/screens/erp/common/demo-notice'
 import { IntegrationMark } from '@/screens/onboarding/scenes/integrations-scene'
-import { ConfirmDialog, PageHeader, PageLayout, Panel, Tabs, useToast } from '@matriz/blocks'
+import { useConnectors } from '@/screens/suite/use-connectors'
+import { Callout, ConfirmDialog, PageHeader, PageLayout, Panel, Tabs, useToast } from '@matriz/blocks'
 import { Badge, Button, buttonVariants, Switch } from '@matriz/primitives'
 import { MzLink, useNow } from '@matriz/react-utils'
 import { EmptyState, StatCard, statGridClass } from '@matriz/ui'
@@ -31,6 +34,7 @@ export function IntegrationAppScreen({ id }: { id: string }) {
   const { toast } = useToast()
   const [tab, setTab] = useState<Tab>('overview')
   const [confirmOff, setConfirmOff] = useState(false)
+  const connectors = useConnectors()
   const item = integrationById(id)
   const app = sanitizeConnectedApps(state.connectedApps).find((a) => a.id === id)
 
@@ -54,6 +58,10 @@ export function IntegrationAppScreen({ id }: { id: string }) {
   const options = SYNC_OPTIONS[item.category]
   const active = options.filter((o) => syncOn(app, o.id)).length
   const metrics = appMetrics(id)
+  const status = connectors.of(id)
+  const meta = CONNECTOR_STATE_META[status.state]
+  const manifest = manifestFor(id)
+  const why = status.reason ? explainUnavailable(status.reason, item.name) : null
 
   return (
     <PageLayout width="wide">
@@ -63,8 +71,8 @@ export function IntegrationAppScreen({ id }: { id: string }) {
         description={`${item.description} · ${INTEGRATION_CATEGORIES[item.category]}`}
         meta={
           <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <Badge tone="success" icon={<CircleCheck aria-hidden="true" />}>
-              Conectado (demo)
+            <Badge tone={meta.tone} icon={status.state === 'operating' ? <CircleCheck aria-hidden="true" /> : undefined}>
+              {meta.label}
             </Badge>
             {app.account} · desde {new Date(app.connectedAt).toLocaleDateString('pt-BR')}
           </span>
@@ -72,12 +80,13 @@ export function IntegrationAppScreen({ id }: { id: string }) {
         actions={
           <Button
             icon={<RefreshCw aria-hidden="true" />}
+            disabled={status.state === 'paused'}
             onClick={() => {
               actions.simulateAppSync(id)
-              toast({ title: 'Sincronização concluída', description: 'Demonstração: nenhum dado saiu do navegador.', tone: 'success' })
+              toast({ title: status.state === 'error' ? 'Nova tentativa concluída' : 'Sincronização concluída', description: 'Demonstração: nenhum dado saiu do navegador.', tone: 'success' })
             }}
           >
-            Sincronizar agora
+            {status.state === 'error' ? 'Tentar de novo' : 'Sincronizar agora'}
           </Button>
         }
         tabs={
@@ -95,8 +104,30 @@ export function IntegrationAppScreen({ id }: { id: string }) {
       />
       <DemoNotice title="App demonstrativo">O fluxo e as telas são os mesmos da integração real, mas nenhuma conta do {item.name} é acessada e os números são de exemplo.</DemoNotice>
 
+      {status.state === 'paused' && why && (
+        <Callout tone="warning" title={`${item.name} está pausada`}>
+          <span className="flex flex-col gap-2">
+            <span>{`${why.short}. A sincronização parou e nada foi apagado: quando a área voltar, ela retoma de onde parou.`}</span>
+            <MzLink href={why.href} className="self-start font-semibold underline underline-offset-4">
+              {why.cta}
+            </MzLink>
+          </span>
+        </Callout>
+      )}
+      {status.state === 'error' && app.lastError && (
+        <Callout tone="danger" title="A última sincronização falhou">
+          {app.lastError.message}
+        </Callout>
+      )}
+      {status.state === 'needs-setup' && (
+        <Callout tone="info" title="Falta escolher o que sincroniza">
+          Todas as sincronizações estão pausadas. Ligue pelo menos uma na aba Sincronização.
+        </Callout>
+      )}
+
       {tab === 'overview' && (
         <>
+          {manifest && <ConnectorContract manifest={manifest} />}
           {metrics.length > 0 && (
             <section aria-label="Indicadores" className={statGridClass()}>
               {metrics.map((m) => (
@@ -153,9 +184,16 @@ export function IntegrationAppScreen({ id }: { id: string }) {
       )}
 
       <Panel title="Conexão" description="Desconectar tira o app do menu. Pedidos, clientes e lançamentos já criados ficam no ERP.">
-        <Button variant="danger-ghost" className="self-start" icon={<Unplug aria-hidden="true" />} onClick={() => setConfirmOff(true)}>
-          Desconectar {item.name}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="danger-ghost" icon={<Unplug aria-hidden="true" />} onClick={() => setConfirmOff(true)}>
+            Desconectar {item.name}
+          </Button>
+          {status.state === 'operating' && (
+            <Button variant="ghost" icon={<TriangleAlert aria-hidden="true" />} onClick={() => actions.simulateAppSyncFailure(id)}>
+              Simular falha (treinamento)
+            </Button>
+          )}
+        </div>
       </Panel>
 
       <ConfirmDialog
@@ -171,5 +209,61 @@ export function IntegrationAppScreen({ id }: { id: string }) {
         }}
       />
     </PageLayout>
+  )
+}
+
+const ENTITY_LABEL: Record<EntityRef, string> = {
+  company: 'Dados da empresa',
+  catalog: 'Catálogo',
+  stock: 'Estoque',
+  orders: 'Pedidos',
+  customers: 'Clientes',
+  finance: 'Financeiro',
+  appointments: 'Agenda',
+  messages: 'Mensagens',
+  campaigns: 'Campanhas',
+}
+
+/** "Qual sistema grava cada dado": what the connector reads from the ERP and what it delivers back. */
+function ConnectorContract({ manifest }: { manifest: ConnectorManifest }) {
+  const row = (icon: ReactNode, title: string, refs: EntityRef[]) =>
+    refs.length > 0 && (
+      <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-xl border border-border p-3">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground [&_svg]:size-3.5">
+          {icon}
+          {title}
+        </p>
+        <ul className="flex flex-wrap gap-1.5">
+          {refs.map((r) => (
+            <li key={r}>
+              <Badge tone="neutral">
+                {ENTITY_LABEL[r]}
+                {manifest.owner[r] === 'provider' ? ' · do parceiro' : manifest.owner[r] === 'erp' ? ' · do ERP' : ''}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  return (
+    <Panel title="Como os dados circulam" description={manifest.contract}>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        {row(<ArrowUpFromLine aria-hidden="true" />, 'Lê do ERP', manifest.reads)}
+        {row(<ArrowDownToLine aria-hidden="true" />, 'Entrega ao ERP', manifest.writes)}
+      </div>
+      {manifest.appearsIn.length > 0 && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {'Aparece em: '}
+          {manifest.appearsIn.map((a, i) => (
+            <span key={a.href}>
+              {i > 0 && ', '}
+              <MzLink href={a.href} className="font-medium text-foreground underline-offset-4 hover:underline">
+                {a.label}
+              </MzLink>
+            </span>
+          ))}
+        </p>
+      )}
+    </Panel>
   )
 }

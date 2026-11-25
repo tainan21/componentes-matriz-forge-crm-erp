@@ -1,3 +1,4 @@
+import { sanitizeConnectedApps } from '@/domain/apps/connected'
 import { APP_ORDER, installedApps } from '@/domain/apps/installed'
 import { Bell, Blocks, Briefcase, Building2, Building, CreditCard, Keyboard, LayoutGrid, PanelsTopLeft, Palette, Plug, Printer, ScrollText, Settings2, Store, UsersRound } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -7,7 +8,7 @@ import { modulesSummary } from '@/domain/modules/explain'
 import { EMPTY_APPEARANCE_STORE, companyLook, resolveLook, sanitizePolicy } from '@/domain/theme/policy'
 import { sanitizeShell, SHELL_PRESETS } from '@/domain/theme/shell'
 import type { ErpState } from '@/mocks/types'
-import type { useExperience } from '@/screens/erp/shell/experience'
+import type { useExperience } from '@/screens/suite/experience'
 import { PAYMENT_METHOD } from '@matriz/product-ui/seumei-erp'
 import { findTheme } from '@matriz/themes'
 
@@ -95,7 +96,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
       { id: 'apps', href: '/erp/settings/apps', label: 'Aplicativos', description: 'ERP, CRM e MatrizLib: o que aparece no menu de apps.', keywords: 'apps crm matrizlib instalar remover aplicativos', icon: <LayoutGrid aria-hidden="true" />, status: (_, x) => `${installedApps(x.snapshot.setup).length} de ${APP_ORDER.length} instalados` },
       { id: 'operations', href: '/erp/settings/operations', label: 'Padrões de operação', description: 'Venda, cozinha, agenda, salão e delivery.', keywords: 'padrão pagamento cozinha agenda', icon: <Settings2 aria-hidden="true" />, status: (s) => `Pagamento padrão: ${PAYMENT_METHOD[s.settings.defaults.paymentMethod]}` },
       { id: 'devices', href: '/erp/settings/devices', label: 'Dispositivos', description: 'Impressoras, displays, leitores e balança.', keywords: 'impressora display balança maquininha', icon: <Printer aria-hidden="true" />, status: (s) => { const off = s.devices.filter((d) => d.status === 'offline').length; return off ? `${off} sem resposta` : 'Tudo respondendo' } },
-      { id: 'integrations', href: '/erp/integrations', label: 'Integrações', description: 'WhatsApp, fiscal, marketplace e outros.', keywords: 'whatsapp nota fiscal marketplace', icon: <Plug aria-hidden="true" />, status: (s) => `${s.integrations.filter((i) => i.status === 'demo').length} em demonstração` },
+      { id: 'integrations', href: '/erp/integrations', label: 'Integrações', description: 'WhatsApp, fiscal, marketplace e outros.', keywords: 'whatsapp nota fiscal marketplace', icon: <Plug aria-hidden="true" />, status: (s) => `${sanitizeConnectedApps(s.connectedApps).length} conectada(s) · demonstração` },
       { id: 'store', href: '/erp/store', label: 'Loja online', description: 'Tem um hub próprio: editor, modelos, menu e pedidos.', keywords: 'vitrine loja catálogo', icon: <Store aria-hidden="true" />, status: (s) => (s.store.acceptingOrders ? 'Aceitando pedidos' : 'Pedidos pausados'), requires: 'storefront.online', external: true },
     ],
   },

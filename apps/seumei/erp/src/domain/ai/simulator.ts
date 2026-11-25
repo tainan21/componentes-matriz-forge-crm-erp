@@ -1,4 +1,4 @@
-import type { AiApproval, AiContextRef, AiResult, AiRun, AiStep, AiToolId } from './contracts'
+import type { AiApproval, AiContextRef, AiRun, AiStep, AiToolId } from './contracts'
 
 /**
  * Local simulator for the Assistente SeuMei. Reads a small, already-derived view of the demo

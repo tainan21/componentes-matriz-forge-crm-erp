@@ -2,6 +2,7 @@ import { evaluatePlatformCoupon, normalizePlatformCode } from '@/domain/billing/
 import { type PlanId, isPaidPlan } from '@/domain/billing/plans'
 import { DEFAULT_THEME, isRegisteredTheme, normalizeAppearance } from '@matriz/themes'
 import { modulesRequiredByApps, normalizeApps } from '@/domain/apps/installed'
+import { appendRevision, compositionOf, diffComposition, isEmptyDiff, undoableRevision } from './composition'
 import {
   type CompositionInput,
   CompositionInputSchema,
@@ -496,6 +497,30 @@ export function applyComposition(snapshot: OnboardingSnapshot, raw: unknown, now
   // Adding the store later still gets a publishable minimal draft (name/slug inherited).
   if (storeEnabled(s)) ensureMinimalStore(s)
   s.onboarding = bump(s.onboarding, now)
+  // After the onboarding, every effective change is versioned (the journey itself is not history).
+  const before = compositionOf(snapshot.setup)
+  const after = compositionOf(s.setup)
+  if (snapshot.onboarding.currentStep === 'COMPLETED' && !isEmptyDiff(diffComposition(before, after))) {
+    s.compositionLog = appendRevision(snapshot.compositionLog, { version: s.onboarding.version, at: now, kind: 'change', before, after, undoneAt: null })
+  }
+  return s
+}
+
+/**
+ * Undo of the newest composition change: restores its `before` as a NEW revision (history is
+ * append-only). Refuses when nothing is undoable or the composition drifted since that change.
+ */
+export function undoLastComposition(snapshot: OnboardingSnapshot, now: string): OnboardingSnapshot {
+  const target = undoableRevision(snapshot)
+  if (!target) throw new DomainError('VALIDATION', 'Não há mudança para desfazer.')
+  const s = structuredClone(snapshot)
+  s.setup.modules = MODULE_ORDER.filter((m) => target.before.modules.includes(m))
+  s.setup.apps = normalizeApps(target.before.apps)
+  s.setup.integrations = [...target.before.integrations]
+  s.setup.modulesSource = 'EXPLICIT'
+  s.onboarding = bump(s.onboarding, now)
+  const log = (snapshot.compositionLog ?? []).map((r) => (r.version === target.version ? { ...r, undoneAt: now } : r))
+  s.compositionLog = appendRevision(log, { version: s.onboarding.version, at: now, kind: 'undo', before: target.after, after: target.before, undoes: target.version, undoneAt: null })
   return s
 }
 

@@ -2,7 +2,10 @@
 
 import { useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
+import { sanitizeConnectedApps } from '@/domain/apps/connected'
+import { connectorsPausedBy, resolveConnectors } from '@/domain/apps/connectors'
 import type { OnboardingSnapshot } from '@/domain/onboarding/contracts'
+import { integrationById } from '@/domain/onboarding/integrations'
 import { groupModules } from '@/domain/onboarding/module-groups'
 import {
   CAPABILITY_RULES,
@@ -18,7 +21,7 @@ import { MODULE_STATE_LABEL } from '@/domain/modules/explain'
 import { type DeliveryStatus, MODULE_REGISTRY, type ModuleDefinition, type ModuleId, getModule, modulesByCore, ownerOfCapability } from '@/domain/modules/registry'
 import { useErp, useErpActions } from '@/mocks/store'
 import { useUndoToast } from '@/screens/erp/common/helpers'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import { SettingsFrame } from '@/screens/erp/system/settings-screen'
 import { Callout, ConfirmDialog, Panel, SaveBar } from '@matriz/blocks'
 import { Badge, Button, Switch } from '@matriz/primitives'
@@ -105,6 +108,18 @@ export function SettingsModules() {
   }
   const draft = useMemo(() => resolveExperience(draftProfile), [draftProfile])
   const impact = pendingOff ? impactOfDisablingModule(draftProfile, pendingOff) : null
+  const installations = useMemo(() => sanitizeConnectedApps(state.connectedApps), [state.connectedApps])
+  // Connectors are the third dimension of the same resolver: switching an area off pauses the ones that need it.
+  const pausingConnectors = useMemo(() => {
+    const key = pendingOff ? getModule(pendingOff).toggleKey : null
+    if (!key) return []
+    const after = resolveExperience({ ...draftProfile, modulesOff: [...draftProfile.modulesOff, key] })
+    return connectorsPausedBy(draft, after, installations).map((id) => integrationById(id)?.name ?? id)
+  }, [pendingOff, draftProfile, draft, installations])
+  const pausedInDraft = useMemo(
+    () => resolveConnectors({ experience: draft, installations, selected: [] }).installed.filter((c) => c.state === 'paused'),
+    [draft, installations],
+  )
   const recommended = new Set<string>(snapshot.setup.recommendedModules)
   const groups = modulesByCore()
   const suggestions = suggestedModules(draft, snapshot)
@@ -125,6 +140,20 @@ export function SettingsModules() {
       </Callout>
 
       <CompositionHealth draft={draft} />
+      {pausedInDraft.length > 0 && (
+        <Callout tone="warning" title="Integrações pausadas">
+          <ul className="flex flex-col gap-1">
+            {pausedInDraft.map((c) => (
+              <li key={c.id}>
+                <MzLink href={`/erp/apps/${c.id}`} className="font-semibold underline-offset-4 hover:underline">
+                  {integrationById(c.id)?.name ?? c.id}
+                </MzLink>
+                {c.missing ? ` precisa de ${capabilityLabel(c.missing)}. Reative a área para ela voltar a sincronizar.` : ''}
+              </li>
+            ))}
+          </ul>
+        </Callout>
+      )}
 
       {suggestions.length > 0 && (
         <Panel title="Sugeridos para você" description="Áreas que combinam com o seu negócio e ainda não estão na sua empresa." className={focusSuggested ? 'ring-2 ring-primary/40' : undefined}>
@@ -164,6 +193,7 @@ export function SettingsModules() {
         consequences={[
           impact && impact.capabilities.length ? `Saem do menu, da busca, do dashboard e do tour: ${impact.capabilities.map(capabilityLabel).join(', ')}.` : 'Nenhuma tela deixa de aparecer.',
           ...(impact && impact.modules.length ? [`Também param de funcionar, por dependerem dele: ${impact.modules.map((m) => getModule(m).name).join(', ')}.`] : []),
+          ...(pausingConnectors.length ? [`Integrações pausadas até você reativar: ${pausingConnectors.join(', ')}. Nada do que já entrou é apagado.`] : []),
           'Nenhum registro é apagado. Ao reativar, tudo volta como estava.',
           'Links antigos mostram uma tela explicando como reativar.',
         ]}

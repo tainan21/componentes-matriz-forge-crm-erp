@@ -8,7 +8,7 @@ import { SAMPLE_CATALOGS, type SampleId } from '@/domain/store/samples'
 import type { FulfillmentKind, OrderHandoff, PaymentChoice } from '@/domain/store/whatsapp'
 import { useErp, useErpActions } from '@/mocks/store'
 import type { Order, PaymentMethod } from '@/mocks/types'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 import type { ErpOrderBridge, StoreInfo } from './storefront/context'
 
 export type CatalogSource = 'erp' | SampleId

@@ -1,16 +1,21 @@
 'use client'
 
-import { CircleCheck, CircleX, Plug, Unplug, Wrench } from 'lucide-react'
+import { CircleCheck, CircleX, Plug, Wrench } from 'lucide-react'
 import { useState } from 'react'
+import { CONNECTOR_STATE_META } from '@/domain/apps/connectors'
 import type { Capability } from '@/domain/experience/capabilities'
+import { integrationById } from '@/domain/onboarding/integrations'
 import { relative } from '@/formatters'
 import { useErp, useErpActions } from '@/mocks/store'
-import type { DeviceKind, IntegrationId } from '@/mocks/types'
+import type { DeviceKind } from '@/mocks/types'
 import { useUndoToast } from '@/screens/erp/common/helpers'
-import { useExperience } from '@/screens/erp/shell/experience'
-import { Callout, ConfirmDialog, Panel, useToast } from '@matriz/blocks'
-import { Badge, Button, Input } from '@matriz/primitives'
-import { DEVICE_KIND, DEVICE_STATUS, INTEGRATION_STATUS, VocabBadge } from '@matriz/product-ui/seumei-erp'
+import { IntegrationMark } from '@/screens/onboarding/scenes/integrations-scene'
+import { useExperience } from '@/screens/suite/experience'
+import { connectorHint, useConnectors } from '@/screens/suite/use-connectors'
+import { Callout, Panel, useToast } from '@matriz/blocks'
+import { Badge, Button, buttonVariants, Input } from '@matriz/primitives'
+import { DEVICE_KIND, DEVICE_STATUS, VocabBadge } from '@matriz/product-ui/seumei-erp'
+import { MzLink } from '@matriz/react-utils'
 import { SettingsFrame } from './settings-screen'
 
 /** Which capability makes each device kind relevant. `null` = useful to everyone. */
@@ -108,100 +113,58 @@ export function DevicesScreen() {
   )
 }
 
-const INTEGRATIONS: Record<IntegrationId, { label: string; description: string; requires: Capability | null }> = {
-  whatsapp: { label: 'WhatsApp', description: 'Avisos de pedido pronto e confirmação de agenda. Só para clientes com consentimento.', requires: null },
-  payments: { label: 'Gateway de pagamento', description: 'Pix e cartão com captura automática no balcão e na loja.', requires: 'sales.orders' },
-  fiscal: { label: 'Emissão fiscal (NFC-e / NF-e)', description: 'Notas emitidas a partir das vendas.', requires: 'sales.orders' },
-  marketplace: { label: 'Marketplace de delivery', description: 'Receber pedidos de apps de entrega no mesmo painel.', requires: 'sales.orders' },
-  accounting: { label: 'Contabilidade', description: 'Exportação diária de lançamentos para o escritório contábil.', requires: 'finance.entries' },
-  /** Legacy record (pre-apps). Never listed; kept so persisted states still type-check. */
-  crm_app: { label: 'SeuMei CRM (aplicação)', description: 'Gerenciado em Configurações → Aplicativos.', requires: null },
-}
-
 export function IntegrationsScreen() {
   return (
-    <SettingsFrame active="integrations" title="Integrações" description="Conexões com serviços externos. Aqui tudo é demonstração: nenhuma credencial é pedida e nada sai do navegador.">
-      <SystemIntegrationsList />
+    <SettingsFrame active="integrations" title="Integrações" description="Saúde das conexões da empresa. Aqui tudo é demonstração: nenhuma credencial é pedida e nada sai do navegador.">
+      <ConnectorHealthList />
+      <MzLink href="/erp/integrations" className={buttonVariants({ variant: 'secondary', className: 'self-start' })}>
+        <Plug className="size-4" aria-hidden="true" />
+        Conectar outras integrações
+      </MzLink>
     </SettingsFrame>
   )
 }
 
-/** System connections (printer bridge, fiscal, marketplace...): demo-only, shared by Settings and the Integrations hub. */
-export function SystemIntegrationsList() {
+/**
+ * Every installed connector with ONE status, read from the single installation registry through
+ * `connectorStatus`. Shared by Configurações → Integrações and the Integrations hub.
+ */
+export function ConnectorHealthList() {
+  const connectors = useConnectors()
   const state = useErp()
-  const actions = useErpActions()
-  const undoToast = useUndoToast()
-  const { toast } = useToast()
-  const { experience } = useExperience()
-  const [disconnecting, setDisconnecting] = useState<IntegrationId | null>(null)
-  const list = state.integrations.filter((i) => {
-    // The CRM is an installed app now (Configurações → Aplicativos), not a system connection.
-    if (i.id === 'crm_app') return false
-    const req = INTEGRATIONS[i.id].requires
-    return req === null || experience.has(req)
-  })
+  if (connectors.installed.length === 0)
+    return (
+      <Callout tone="info" title="Nenhuma integração conectada">
+        Conecte iFood, WhatsApp, Pix ou outra plataforma e ela aparece aqui com o estado dela.
+      </Callout>
+    )
+  const attention = connectors.installed.filter((c) => c.state !== 'operating')
   return (
-    <>
-      <ul className="grid gap-3 md:grid-cols-2">
-        {list.map((i) => {
-          const meta = INTEGRATIONS[i.id]
+    <Panel
+      title="Saúde das conexões"
+      description={attention.length ? `${attention.length} de ${connectors.installed.length} precisa${attention.length > 1 ? 'm' : ''} de atenção.` : `Todas as ${connectors.installed.length} conexões estão operando.`}
+    >
+      <ul className="flex flex-col divide-y divide-border">
+        {connectors.installed.map((c) => {
+          const item = integrationById(c.id)
+          if (!item) return null
+          const meta = CONNECTOR_STATE_META[c.state]
+          const lastLog = state.connectedApps?.find((a) => a.id === c.id)?.logs[0]
           return (
-            <li key={i.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold">{meta.label}</p>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{meta.description}</p>
-                </div>
-                <VocabBadge meta={INTEGRATION_STATUS[i.status]} />
-              </div>
-              {i.logs.length > 0 && (
-                <ul className="flex flex-col gap-1 rounded-xl bg-sunken/70 px-3 py-2 text-xs">
-                  {i.logs.slice(0, 3).map((l, n) => (
-                    <li key={n} className="flex justify-between gap-3">
-                      <span>{l.text}</span>
-                      <span className="shrink-0 text-muted-foreground">{relative(l.at)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="mt-auto flex items-center justify-between gap-2">
-                {i.status === 'coming_soon' ? (
-                  <Badge tone="info">Depende de contrato com parceiro</Badge>
-                ) : i.status === 'demo' ? (
-                  <Button size="sm" variant="ghost" icon={<Unplug aria-hidden="true" />} onClick={() => setDisconnecting(i.id)}>
-                    Desconectar
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    icon={<Plug aria-hidden="true" />}
-                    onClick={() => {
-                      const r = actions.connectIntegration(i.id)
-                      if (!r.ok) return toast({ title: 'Não disponível', description: r.error, tone: 'warning' })
-                      undoToast('Conexão demonstrativa ativada', meta.label)
-                    }}
-                  >
-                    Ativar demonstração
-                  </Button>
-                )}
-              </div>
+            <li key={c.id} className="flex flex-wrap items-center gap-3 py-3">
+              <IntegrationMark item={item} size="md" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-semibold">{item.name}</span>
+                <span className="text-xs text-muted-foreground">{connectorHint(c) ?? (lastLog ? `${lastLog.text} · ${relative(lastLog.at)}` : item.description)}</span>
+              </span>
+              <Badge tone={meta.tone}>{meta.label}</Badge>
+              <MzLink href={`/erp/apps/${c.id}`} className="text-sm font-semibold underline-offset-4 hover:underline">
+                Abrir
+              </MzLink>
             </li>
           )
         })}
       </ul>
-      <ConfirmDialog
-        open={disconnecting !== null}
-        onOpenChange={(o) => !o && setDisconnecting(null)}
-        title={disconnecting ? `Desconectar ${INTEGRATIONS[disconnecting].label}?` : ''}
-        consequences={['A demonstração para de gerar registros.', 'O histórico de eventos continua visível.']}
-        confirmLabel="Desconectar"
-        onConfirm={() => {
-          if (disconnecting) actions.disconnectIntegration(disconnecting)
-          undoToast('Integração desconectada')
-          setDisconnecting(null)
-        }}
-      />
-    </>
+    </Panel>
   )
 }

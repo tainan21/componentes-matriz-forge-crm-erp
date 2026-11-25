@@ -8,8 +8,8 @@ import { derive } from '@/mocks/selectors'
 import { useErp } from '@/mocks/store'
 import { CommandPalette, type CommandItem } from '@matriz/blocks'
 import { useAssistant } from '@/screens/erp/ai/assistant-context'
-import { useAppearance } from './appearance'
-import { useExperience } from './experience'
+import { useAppearance } from '@/screens/suite/appearance'
+import { useExperience } from '@/screens/suite/experience'
 import { ALL_NAV_ENTRIES, isEntryAvailable } from './nav'
 
 /** ⌘K: pages, actions and records (orders, products, customers, ingredients, suppliers). */

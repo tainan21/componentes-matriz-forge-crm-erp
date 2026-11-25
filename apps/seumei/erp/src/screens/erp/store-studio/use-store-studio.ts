@@ -5,7 +5,7 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import { type StoreExperienceConfig, TEMPLATE_FOR_LEGACY_PRESET, experienceFromTemplate, sanitizeExperience } from '@/domain/store/experience'
 import type { StorePreset } from '@/domain/onboarding/contracts'
 import { TEMPLATE_IDS, type TemplateId, recommendTemplates } from '@/domain/store/templates'
-import { useExperience } from '@/screens/erp/shell/experience'
+import { useExperience } from '@/screens/suite/experience'
 
 /**
  * Store Studio persistence — same mock architecture as the ERP repository (localStorage per

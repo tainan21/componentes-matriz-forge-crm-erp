@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, use, useEffect, useState, useSyncExternalStore } from 'react'
 import { CRM_SCHEMA_VERSION, type CrmState, type DealInput, type DealStage, type InteractionInput, type TaskInput } from '@/domain/crm/contracts'
-import { customerRefsFromErp, erpTaskRefs } from '@/domain/crm/erp-port'
+import { customerRefsFromErp, erpTaskRefs } from '@/adapters/erp-crm-port'
 import { type CrmCtx, CrmError, addTask, createDeal, importErpTasks, logInteraction, markDelivered, moveDeal, pendingEvents, toggleTask } from '@/domain/crm/pipeline'
 import { createCrmSeed } from '@/domain/crm/seed'
 import type { BusinessType } from '@/domain/onboarding/contracts'

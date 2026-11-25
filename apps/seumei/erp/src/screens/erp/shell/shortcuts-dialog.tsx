@@ -5,8 +5,8 @@ import { GLOBAL_SHORTCUTS, GO_SHORTCUTS } from '@/domain/experience/shortcuts'
 import { Dialog } from '@matriz/blocks'
 import { MzLink, useHotkey } from '@matriz/react-utils'
 import { ShortcutList } from '@matriz/ui'
-import { useShellLook } from './appearance'
-import { useExperience } from './experience'
+import { useShellLook } from '@/screens/suite/appearance'
+import { useExperience } from '@/screens/suite/experience'
 
 export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const router = useRouter()

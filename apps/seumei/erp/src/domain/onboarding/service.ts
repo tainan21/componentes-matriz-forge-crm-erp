@@ -22,6 +22,7 @@ import {
   publishStore,
   setMode,
   setPreferences,
+  undoLastComposition,
   updateTraining,
 } from './domain'
 import type { OnboardingRepository } from './repository'
@@ -200,6 +201,11 @@ export function recordTraining(deps: ServiceDeps, ctx: CompanyContext, status: T
 /** Adds modules / installs apps / updates integrations after onboarding. Last-write-wins like preferences. */
 export function updateComposition(deps: ServiceDeps, ctx: CompanyContext, rawInput: unknown): ActionResult {
   return mutate(deps, ctx, null, undefined, (s) => applyComposition(s, rawInput, deps.now()))
+}
+
+/** Reverts the newest composition change (append-only: the undo is a revision too). */
+export function undoComposition(deps: ServiceDeps, ctx: CompanyContext): ActionResult {
+  return mutate(deps, ctx, null, undefined, (s) => undoLastComposition(s, deps.now()))
 }
 
 /* ---------- ERP home (Início) ---------- */

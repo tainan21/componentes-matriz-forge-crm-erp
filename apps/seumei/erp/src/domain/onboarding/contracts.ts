@@ -383,6 +383,29 @@ export interface CompanyOnboarding {
   completedAt: string | null
 }
 
+/** What the composition layer controls: modules chosen, apps installed, integrations selected. */
+export interface CompositionState {
+  modules: ModuleKey[]
+  apps: InstallableAppId[]
+  integrations: string[]
+}
+
+/**
+ * One entry of the versioned composition log. `version` is the snapshot version it produced, so
+ * every change is traceable and undo is a new revision (never a rewrite of history).
+ */
+export interface CompositionRevision {
+  version: number
+  at: string
+  kind: 'change' | 'undo'
+  before: CompositionState
+  after: CompositionState
+  /** For `undo`: the revision it reverted. */
+  undoes?: number
+  /** For `change`: when it was undone (it stays in the log). */
+  undoneAt: string | null
+}
+
 export interface OnboardingSnapshot {
   company: Company
   setup: CompanySetup
@@ -390,6 +413,8 @@ export interface OnboardingSnapshot {
   activation: Activation
   experience: Experience
   onboarding: CompanyOnboarding
+  /** v4.2 optional: composition changes after the onboarding, newest first (capped). */
+  compositionLog?: CompositionRevision[]
 }
 
 export type ActionResult =

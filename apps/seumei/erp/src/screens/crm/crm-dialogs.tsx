@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { type CustomerRef, DEAL_STAGES, type DealStage, INTERACTION_KINDS, INTERACTION_META, type InteractionKind, STAGE_META } from '@/domain/crm/contracts'
-import { customerRefsFromErp } from '@/domain/crm/erp-port'
+import { customerRefsFromErp } from '@/adapters/erp-crm-port'
 import { useCrmActions } from '@/mocks/crm-store'
 import { useErp } from '@/mocks/store'
 import { Dialog, useToast } from '@matriz/blocks'

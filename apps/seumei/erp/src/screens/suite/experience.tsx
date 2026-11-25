@@ -7,6 +7,7 @@ import {
   recordFirstEntryAction,
   recordTrainingAction,
   setHomeRetiredAction,
+  undoCompositionAction,
   updateCompositionAction,
   updatePreferencesAction,
 } from '@/actions/onboarding'
@@ -51,6 +52,8 @@ interface ExperienceApi {
    * Resolves `true` when saved; the whole shell (menu, apps, tour, Início) re-derives from the new snapshot.
    */
   compose: (input: CompositionInput, message?: { title: string; description?: string }) => Promise<boolean>
+  /** Reverts the newest composition change (versioned log; the undo is a revision too). */
+  undoComposition: () => Promise<boolean>
   /** Set when Início retires by completion, to celebrate once. */
   celebrate: boolean
   dismissCelebration: () => void
@@ -190,6 +193,17 @@ export function ExperienceProvider({ initial, children }: { initial: OnboardingS
       }
       setSnapshot(res.snapshot)
       if (message) toast({ title: message.title, description: message.description, tone: 'success' })
+      router.refresh()
+      return true
+    },
+    async undoComposition() {
+      const res = await undoCompositionAction()
+      if (!res.ok) {
+        toast({ title: 'Não deu para desfazer', description: res.message, tone: 'error' })
+        return false
+      }
+      setSnapshot(res.snapshot)
+      toast({ title: 'Mudança desfeita', description: 'A composição voltou ao que era. Nada foi apagado.', tone: 'success' })
       router.refresh()
       return true
     },

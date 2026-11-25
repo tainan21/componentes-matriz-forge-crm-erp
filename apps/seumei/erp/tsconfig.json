@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "target": "ES2022",
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@matriz/tokens": ["../../../packages/matrizlib/tokens/src/index.ts"],
+      "@matriz/themes": ["../../../packages/matrizlib/themes/src/index.ts"],
+      "@matriz/react-utils": ["../../../packages/matrizlib/react-utils/src/index.ts"],
+      "@matriz/primitives": ["../../../packages/matrizlib/primitives/src/index.ts"],
+      "@matriz/blocks": ["../../../packages/matrizlib/blocks/src/index.ts"],
+      "@matriz/blocks/charts": ["../../../packages/matrizlib/blocks/src/charts/index.ts"],
+      "@matriz/ui": ["../../../packages/matrizlib/ui/src/index.ts"],
+      "@matriz/shells": ["../../../packages/matrizlib/shells/src/index.ts"],
+      "@matriz/lib-app": ["../../matrizlib/src/index.ts"],
+      "@matriz/product-ui/seumei-erp": ["../../../packages/matrizlib/product-ui/src/seumei-erp/index.ts"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    "../../../packages/matrizlib/**/*.ts",
+    "../../../packages/matrizlib/**/*.tsx",
+    "../../matrizlib/src/**/*.ts",
+    "../../matrizlib/src/**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

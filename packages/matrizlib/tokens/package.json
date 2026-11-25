@@ -1,0 +1,9 @@
+{
+  "name": "@matriz/tokens",
+  "version": "0.2.0-seumei.lab",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts", "./css": "./css/seumei.css", "./css/utilities": "./css/utilities.css" },
+  "peerDependencies": { "react": "^19", "react-dom": "^19" }
+}

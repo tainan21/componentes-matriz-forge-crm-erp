@@ -1,0 +1,9 @@
+{
+  "name": "@matriz/intake",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contract and scanner to bring components, screens, themes and tokens from an existing system into MatrizLib (engenharia reversa).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/contract.ts" }
+}

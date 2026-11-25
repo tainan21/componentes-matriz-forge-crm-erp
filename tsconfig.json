@@ -1,0 +1,23 @@
+{
+  "files": [],
+  "references": [],
+  "compilerOptions": {
+    "strict": true,
+    "jsx": "react-jsx",
+    "moduleResolution": "bundler",
+    "module": "esnext",
+    "target": "ES2022",
+    "paths": {
+      "@/*": ["./apps/seumei/erp/src/*"],
+      "@matriz/tokens": ["./packages/matrizlib/tokens/src/index.ts"],
+      "@matriz/themes": ["./packages/matrizlib/themes/src/index.ts"],
+      "@matriz/react-utils": ["./packages/matrizlib/react-utils/src/index.ts"],
+      "@matriz/primitives": ["./packages/matrizlib/primitives/src/index.ts"],
+      "@matriz/blocks": ["./packages/matrizlib/blocks/src/index.ts"],
+      "@matriz/blocks/charts": ["./packages/matrizlib/blocks/src/charts/index.ts"],
+      "@matriz/ui": ["./packages/matrizlib/ui/src/index.ts"],
+      "@matriz/shells": ["./packages/matrizlib/shells/src/index.ts"],
+      "@matriz/product-ui/seumei-erp": ["./packages/matrizlib/product-ui/src/seumei-erp/index.ts"]
+    }
+  }
+}

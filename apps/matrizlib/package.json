@@ -1,0 +1,10 @@
+{
+  "name": "@matriz/lib-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MatrizLib — showcase app of the Matriz design library. Mounted by a host Next app (lab: SeuMei ERP at /matrizlib) so it previews in the same server; can be deployed on its own later.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "peerDependencies": { "react": "^19", "react-dom": "^19" }
+}

@@ -1,0 +1,321 @@
+/*
+ * @matriz/tokens/css/utilities — SeuMei visual utilities (Tailwind v4 @utility).
+ * Brand signatures: hard ink shadow, display face, provenance stripes, print.
+ */
+
+/* Signature depth is a theme token: Balcão stamps ink, other families go soft, flat or outlined. */
+@utility shadow-hard {
+  box-shadow: var(--hard-shadow, 3px 3px 0 0 var(--shadow-ink));
+}
+
+@utility shadow-hard-lg {
+  box-shadow: var(--hard-shadow-lg, 6px 6px 0 0 var(--shadow-ink));
+}
+
+@utility font-display {
+  font-family: var(--type-display, var(--font-display));
+  font-optical-sizing: auto;
+  letter-spacing: var(--type-display-tracking, normal);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Diagonal hatch: marks simulated / estimated surfaces without relying on color alone. */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, currentColor 9%, transparent) 0 1px,
+    transparent 1px 7px
+  );
+}
+
+/*
+ * Thin scrollbar: always visible at low contrast (never hover-only, so touch and keyboard users
+ * still see there is more), stronger while the pointer or focus is inside the scroller.
+ * Thumb colors derive from --foreground, so light/dark/brand themes stay legible.
+ */
+@utility scrollbar-thin {
+  /* Thumb follows the theme's brand color; mixed with ink so pale accents stay visible on paper. */
+  --mz-thumb: color-mix(in oklab, var(--primary) 55%, color-mix(in oklab, var(--foreground) 25%, transparent));
+  --mz-thumb-active: var(--primary);
+  scrollbar-width: thin;
+  scrollbar-color: var(--mz-thumb) transparent;
+  scrollbar-gutter: auto;
+  &:hover,
+  &:focus-within {
+    scrollbar-color: var(--mz-thumb-active) transparent;
+  }
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+    background-color: var(--mz-thumb);
+  }
+  &:hover::-webkit-scrollbar-thumb,
+  &:focus-within::-webkit-scrollbar-thumb {
+    background-color: var(--mz-thumb-active);
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* Keyboard-scrollable region (tabIndex=0): visible focus without a box around every panel. */
+@utility scroll-focus {
+  outline: none;
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ring);
+  }
+}
+
+/*
+ * Edge fades for a scroller whose bar is hidden: the host sets data-overflow="top|bottom|both"
+ * so the fade only appears on the side that still has content (a hint that it scrolls).
+ */
+@utility scroll-fade-y {
+  &[data-overflow='bottom'] {
+    mask-image: linear-gradient(to bottom, black calc(100% - 28px), transparent);
+  }
+  &[data-overflow='top'] {
+    mask-image: linear-gradient(to top, black calc(100% - 28px), transparent);
+  }
+  &[data-overflow='both'] {
+    mask-image: linear-gradient(to bottom, transparent, black 28px, black calc(100% - 28px), transparent);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes mz-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mz-shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes mz-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@utility animate-fade-up {
+  animation: mz-fade-up var(--dur-base) var(--ease-out) both;
+}
+
+/* Route enter: `backwards` fill leaves no transform behind, so fixed descendants keep the viewport as containing block. */
+@utility animate-page-in {
+  animation: mz-fade-up var(--dur-base) var(--ease-out) backwards;
+}
+
+@utility animate-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--foreground) 6%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: mz-shimmer 1.4s linear infinite;
+}
+
+@utility animate-pulse-ring {
+  animation: mz-pulse-ring 1.6s var(--ease-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Borda viva — a light travelling around the border of a selected / highlighted surface.
+ * Follows the theme (`--primary`) by default. Variants: data-glow="theme | aurora | rainbow |
+ * comet | pulse | mono"; status tones: data-glow-tone="success | warning | danger | info".
+ * Knobs: --glow-speed (s), --glow-width (px). The host element must be positioned.
+ * `.mz-rgb-border` is the original name, kept as an alias of the theme variant.
+ */
+@property --mz-glow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+:is(.mz-glow, .mz-rgb-border) {
+  --glow-base: var(--primary);
+  --glow-a: var(--glow-base);
+  --glow-b: color-mix(in oklab, var(--glow-base) 55%, white);
+  --glow-c: color-mix(in oklab, var(--glow-base) 72%, black);
+  --glow-halo: color-mix(in oklab, var(--glow-base) 65%, transparent);
+  box-shadow: 0 0 18px -6px var(--glow-halo);
+}
+:is(.mz-glow, .mz-rgb-border)::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: var(--glow-width, 2px);
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--mz-glow-angle), var(--glow-a), var(--glow-b), var(--glow-c), var(--glow-b), var(--glow-a));
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: mz-glow-spin var(--glow-speed, 3s) linear infinite;
+}
+.mz-glow[data-glow-tone='success'] { --glow-base: var(--success); }
+.mz-glow[data-glow-tone='warning'] { --glow-base: var(--warning); }
+.mz-glow[data-glow-tone='danger'] { --glow-base: var(--destructive); }
+.mz-glow[data-glow-tone='info'] { --glow-base: var(--info); }
+.mz-glow[data-glow='aurora'] {
+  --glow-a: var(--glow-base);
+  --glow-b: var(--chart-2);
+  --glow-c: var(--chart-3);
+}
+.mz-glow[data-glow='rainbow'] {
+  --glow-halo: color-mix(in oklab, var(--glow-base) 45%, transparent);
+}
+.mz-glow[data-glow='rainbow']::before {
+  background: conic-gradient(
+    from var(--mz-glow-angle),
+    oklch(0.72 0.2 25),
+    oklch(0.82 0.17 85),
+    oklch(0.75 0.2 150),
+    oklch(0.7 0.16 230),
+    oklch(0.65 0.22 300),
+    oklch(0.72 0.2 25)
+  );
+}
+/* Comet: a quiet static outline with one bright head running around it. */
+.mz-glow[data-glow='comet']::before {
+  background:
+    conic-gradient(from var(--mz-glow-angle), transparent 0 62%, color-mix(in oklab, var(--glow-base) 60%, transparent) 80%, var(--glow-b) 94%, transparent 96%),
+    linear-gradient(color-mix(in oklab, var(--glow-base) 22%, transparent) 0 0);
+  animation-duration: var(--glow-speed, 2.4s);
+}
+/* Pulse: no travel, the border breathes. Calmer for long-lived states (e.g. "ao vivo"). */
+.mz-glow[data-glow='pulse']::before {
+  background: var(--glow-base);
+  animation: mz-glow-breathe var(--glow-speed, 2.2s) ease-in-out infinite;
+}
+.mz-glow[data-glow='pulse'] {
+  animation: mz-glow-halo var(--glow-speed, 2.2s) ease-in-out infinite;
+}
+.mz-glow[data-glow='mono'] {
+  --glow-a: var(--foreground);
+  --glow-b: color-mix(in oklab, var(--foreground) 25%, transparent);
+  --glow-c: color-mix(in oklab, var(--foreground) 60%, transparent);
+  --glow-halo: transparent;
+}
+/*
+ * Shadowless family ("borda pura"): only the animated stroke, no halo. Use where many items can be
+ * selected at once (multi-select grids, plans, integrations): halos stack and muddy the layout.
+ */
+.mz-glow:is([data-glow='line'], [data-glow='trace'], [data-glow='duo'], [data-glow='shimmer']) {
+  box-shadow: none;
+  --glow-halo: transparent;
+}
+.mz-glow[data-glow='line'] {
+  --glow-b: color-mix(in oklab, var(--glow-base) 45%, var(--background));
+  --glow-c: color-mix(in oklab, var(--glow-base) 80%, var(--foreground));
+}
+.mz-glow:is([data-glow='line'], [data-glow='trace'], [data-glow='duo'], [data-glow='shimmer'])::before {
+  padding: var(--glow-width, 1.5px);
+}
+.mz-glow[data-glow='trace']::before {
+  background:
+    conic-gradient(from var(--mz-glow-angle), transparent 0 70%, var(--glow-base) 92%, transparent 94%),
+    linear-gradient(color-mix(in oklab, var(--glow-base) 35%, var(--border)) 0 0);
+  animation-duration: var(--glow-speed, 2.6s);
+}
+.mz-glow[data-glow='duo']::before {
+  background: conic-gradient(
+    from var(--mz-glow-angle),
+    var(--glow-base),
+    color-mix(in oklab, var(--glow-base) 30%, var(--background)) 25%,
+    var(--chart-2, var(--glow-base)) 50%,
+    color-mix(in oklab, var(--glow-base) 30%, var(--background)) 75%,
+    var(--glow-base)
+  );
+  animation-duration: var(--glow-speed, 4s);
+}
+.mz-glow[data-glow='shimmer']::before {
+  background:
+    conic-gradient(
+      from var(--mz-glow-angle),
+      transparent 0 40%,
+      color-mix(in oklab, var(--glow-base) 50%, var(--background)) 50%,
+      transparent 60% 90%,
+      color-mix(in oklab, var(--glow-base) 50%, var(--background)) 100%
+    ),
+    linear-gradient(var(--glow-base) 0 0);
+  animation-duration: var(--glow-speed, 3.4s);
+}
+@keyframes mz-glow-spin {
+  to {
+    --mz-glow-angle: 360deg;
+  }
+}
+@keyframes mz-glow-breathe {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+@keyframes mz-glow-halo {
+  0%, 100% { box-shadow: 0 0 10px -6px var(--glow-halo); }
+  50% { box-shadow: 0 0 22px -4px var(--glow-halo); }
+}
+:root[data-motion='reduced'] :is(.mz-glow, .mz-rgb-border),
+:root[data-motion='reduced'] :is(.mz-glow, .mz-rgb-border)::before {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.mz-glow, .mz-rgb-border),
+  :is(.mz-glow, .mz-rgb-border)::before {
+    animation: none !important;
+  }
+}
+
+@media print {
+  [data-print='hide'] {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}

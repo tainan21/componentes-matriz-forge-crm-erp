@@ -1,0 +1,208 @@
+'use client'
+
+import { Check, ChevronDown, Minus, RotateCcw, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import { type ArchetypeCapability, CAPABILITY_GROUPS, type CapabilityGroupId, businessArchetype, capabilitiesFor } from '@/domain/archetype/archetype'
+import type { Layout, ModuleKey } from '@/domain/onboarding/contracts'
+import { MODULES } from '@/domain/onboarding/copy'
+import { MODULE_ORDER } from '@/domain/onboarding/domain'
+import { BrandThemePicker } from '@/screens/erp/system/appearance/brand-theme-picker'
+import { ThemeGallery } from '@/screens/erp/system/appearance/theme-gallery'
+import { cn } from '@matriz/react-utils'
+import { THEME_SYSTEMS, findTheme, visibleThemes } from '@matriz/themes'
+import { ChoiceGrid, RequirementBadge } from '../fields'
+import { SuggestedTag } from '../choice-card'
+import { archetypeInput } from '../draft'
+import { MODULE_ICON } from '../intake-live-panel'
+import type { SceneProps } from './types'
+
+function CapabilityRow({ c }: { c: ArchetypeCapability }) {
+  return (
+    <li className="flex items-start gap-2.5 py-2">
+      <span
+        className={cn('mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border', c.on ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground')}
+        aria-hidden="true"
+      >
+        {c.on ? <Check className="size-3" /> : <Minus className="size-3" />}
+      </span>
+      <span className="flex flex-col">
+        <span className={cn('text-sm font-semibold', !c.on && 'text-muted-foreground')}>
+          {c.label}
+          <span className="sr-only">{c.on ? ' (ativa)' : ' (desligada)'}</span>
+        </span>
+        <span className="text-xs leading-relaxed text-muted-foreground">{c.why}</span>
+      </span>
+    </li>
+  )
+}
+
+/** What the chosen modules actually unlock: relevant first, the rest one click away. */
+function CapabilityMap({ caps, grouped }: { caps: ArchetypeCapability[]; grouped: boolean }) {
+  const [open, setOpen] = useState(false)
+  const top = caps.slice(0, 8)
+  const rest = caps.slice(8)
+  const onCount = caps.filter((c) => c.on).length
+
+  if (grouped) {
+    const groups = (Object.keys(CAPABILITY_GROUPS) as CapabilityGroupId[]).map((g) => ({ id: g, items: caps.filter((c) => c.group === g) })).filter((g) => g.items.length)
+    return (
+      <section aria-labelledby="cap-title" className="flex flex-col gap-3">
+        <h3 id="cap-title" className="font-display text-lg font-semibold">
+          O que você ganha <span className="text-muted-foreground">· {onCount} funções ativas</span>
+        </h3>
+        <div className="grid gap-x-6 sm:grid-cols-2">
+          {groups.map((g) => (
+            <div key={g.id} className="flex flex-col">
+              <p className="pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{CAPABILITY_GROUPS[g.id]}</p>
+              <ul className="divide-y divide-border">
+                {g.items.map((c) => (
+                  <CapabilityRow key={c.capability} c={c} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section aria-labelledby="cap-title" className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
+      <h3 id="cap-title" className="font-display text-lg font-semibold">
+        O que você ganha <span className="text-muted-foreground">· {onCount} funções ativas</span>
+      </h3>
+      <ul className="grid divide-y divide-border sm:grid-cols-2 sm:gap-x-6 sm:divide-y-0">
+        {top.map((c) => (
+          <CapabilityRow key={c.capability} c={c} />
+        ))}
+        {open && rest.map((c) => <CapabilityRow key={c.capability} c={c} />)}
+      </ul>
+      {rest.length > 0 && (
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex items-center gap-1.5 self-start text-sm font-medium underline-offset-4 hover:underline">
+          <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden="true" />
+          {open ? 'Mostrar menos' : `Ver mais ${rest.length} funções`}
+        </button>
+      )}
+    </section>
+  )
+}
+
+export function ModulesScene({ draft, mode, errors, onChange }: SceneProps) {
+  const recommended = new Set(draft.recommendedModules)
+  const isCustom = draft.modules.join() !== draft.recommendedModules.join()
+  const input = archetypeInput(draft)
+  const archetype = businessArchetype(input)
+  const caps = capabilitiesFor(input, draft.modules)
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
+        <p className="flex items-center gap-2 text-sm font-medium">
+          <Sparkles className="size-4 shrink-0" aria-hidden="true" />
+          {draft.niche || draft.businessType ? `Escolhido para ${archetype.label.toLowerCase()}.` : 'Escolhido pelo seu negócio.'}
+        </p>
+        {isCustom && (
+          <button type="button" onClick={() => onChange({ modules: draft.recommendedModules })} className="inline-flex items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            Voltar ao recomendado
+          </button>
+        )}
+      </div>
+      <ChoiceGrid<ModuleKey>
+        multiple
+        dense
+        name="modules"
+        legend="Módulos ativos"
+        requirement="required"
+        hint="Pelo menos um. Muda depois sem perder dados."
+        value={draft.modules}
+        onChange={(modules) => onChange({ modules: MODULE_ORDER.filter((m) => modules.includes(m)) })}
+        error={errors.modules}
+        options={[...archetype.featuredModules, ...MODULE_ORDER.filter((m) => !archetype.featuredModules.includes(m))].map((value) => ({
+          value,
+          label: MODULES[value].label,
+          icon: MODULE_ICON[value],
+          hint: recommended.has(value) ? (archetype.moduleWhy[value] ?? MODULES[value].hint) : MODULES[value].hint,
+          badge: archetype.featuredModules.includes(value) ? <SuggestedTag>Seu foco</SuggestedTag> : recommended.has(value) ? <RequirementBadge requirement="recommended" /> : undefined,
+        }))}
+      />
+      <CapabilityMap caps={caps} grouped={mode === 'ADVANCED'} />
+    </div>
+  )
+}
+
+/**
+ * The full theme package (palette, type, shape and depth together) as the brand choice:
+ * themes that suit the segment first, the whole collection one click away, a custom color last.
+ */
+export function ThemePackPicker({ draft, errors, onChange }: Pick<SceneProps, 'draft' | 'errors' | 'onChange'>) {
+  const system = THEME_SYSTEMS.find((s) => s.id === draft.themeSystem) ?? THEME_SYSTEMS[0]
+  const archetype = businessArchetype(archetypeInput(draft))
+  const [showAll, setShowAll] = useState(false)
+  const [custom, setCustom] = useState(false)
+  const pick = (theme: string) => onChange({ theme, themeSystem: system.id, themeTouched: true })
+  const current = findTheme(system.id, draft.theme)
+  return (
+    <div className="flex flex-col gap-4">
+      {/*
+        The suggested theme is preselected, so "Continuar" works without a tap. The cards can sit
+        below the fold on a phone, so the choice is stated up top: no silent advance.
+      */}
+      <p role="status" aria-live="polite" className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
+        <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
+        <span className="min-w-0">
+          {draft.themeTouched ? 'Você escolheu' : 'Já escolhemos para você'}: <span className="font-semibold">{current?.label ?? 'cor própria'}</span>
+          {!draft.themeTouched && <span className="text-muted-foreground">. Troque abaixo ou continue.</span>}
+        </span>
+      </p>
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <Sparkles className="size-4 text-primary" aria-hidden="true" />
+        <span className="font-display text-base font-semibold">Sugeridos para você</span>
+        <span className="text-sm text-muted-foreground">{archetype.theme.why}</span>
+      </p>
+      <ThemeGallery legend="Temas sugeridos" value={draft.theme} onChange={pick} allowed={archetype.theme.ids} badges={{ suggested: new Set(archetype.theme.ids) }} />
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          aria-expanded={showAll}
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+        >
+          <ChevronDown className={cn('size-4 transition-transform', showAll && 'rotate-180')} aria-hidden="true" />
+          {showAll ? 'Esconder os outros temas' : `Ver todos os ${visibleThemes().length} temas`}
+        </button>
+        <button
+          type="button"
+          onClick={() => setCustom((v) => !v)}
+          aria-expanded={custom}
+          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          Prefere uma cor própria?
+        </button>
+      </div>
+      {showAll && <ThemeGallery legend="Todos os temas" value={draft.theme} onChange={pick} />}
+      {custom && <BrandThemePicker value={draft.theme} onChange={pick} logoUrl={draft.logo?.url} seeds={archetype.theme.seeds} />}
+      {errors.theme && <p className="text-sm font-medium text-destructive">{errors.theme}</p>}
+    </div>
+  )
+}
+
+export function AppearanceScene({ draft, onChange }: SceneProps) {
+  const archetype = businessArchetype(archetypeInput(draft))
+  return (
+    <div className="flex flex-col gap-8">
+
+      <ChoiceGrid<Layout>
+        name="layout"
+        legend="Densidade"
+        requirement="recommended"
+        
+        value={draft.layout}
+        onChange={(layout) => onChange({ layout })}
+        options={[
+          { value: 'standard', label: 'Confortável', hint: 'Respiro e leitura tranquila' },
+          { value: 'compact', label: 'Compacta', hint: archetype.layout === 'compact' ? 'Recomendado: muitos itens por tela' : 'Mais informação por tela' },
+        ]}
+      />
+    </div>
+  )
+}

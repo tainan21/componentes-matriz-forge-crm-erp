@@ -1,0 +1,21 @@
+{
+  "name": "@seumei/erp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SeuMei ERP — visual lab. Dependencies are hoisted to the lab root; in Matriz2027 they resolve through the monorepo workspace.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@matriz/blocks": "workspace:*",
+    "@matriz/primitives": "workspace:*",
+    "@matriz/product-ui": "workspace:*",
+    "@matriz/react-utils": "workspace:*",
+    "@matriz/shells": "workspace:*",
+    "@matriz/themes": "workspace:*",
+    "@matriz/tokens": "workspace:*",
+    "@matriz/ui": "workspace:*"
+  }
+}

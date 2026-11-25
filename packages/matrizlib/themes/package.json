@@ -1,0 +1,9 @@
+{
+  "name": "@matriz/themes",
+  "version": "0.2.0-seumei.lab",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts" },
+  "peerDependencies": { "react": "^19", "react-dom": "^19" }
+}

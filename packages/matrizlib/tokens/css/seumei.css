@@ -1,0 +1,543 @@
+/*
+ * @matriz/tokens/css — SeuMei preset
+ *
+ * One token contract, many theme families, two modes.
+ *   [data-theme]  balcao (SeuMei default) | feira | contraste   (legacy: madrugada = balcao + dark)
+ *                 grafite | sobrado | linho | barro | algodao | revista | bloco | onix | usina | circuito
+ *   [data-motion] reduced (optional personal preference; the OS setting is honored without it)
+ *   [data-mode]   light | dark | system
+ * Every color is declared once with light-dark(), so the mode is just `color-scheme`.
+ * Consumers (Tailwind @theme inline) map these variables to utilities; components never hardcode colors.
+ *
+ * Scoped previews: any element with [data-theme-scope="<theme>"] + [data-mode-scope="light|dark|system"]
+ * re-declares the full contract locally, so a theme can be previewed inside a page without applying it.
+ */
+
+:root,
+[data-theme-scope] {
+  color-scheme: light;
+
+  /* Brand constants */
+  --brand-green: light-dark(#5ccf8e, #86e6b0);
+  --brand-ink: #15161a;
+
+  /* Surfaces */
+  --paper: light-dark(#f4f3ee, #0e1014);
+  --ink: light-dark(#15161a, #eceef2);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: light-dark(#fcfbf8, #161920);
+  --card-foreground: var(--ink);
+  --popover: light-dark(#ffffff, #1c2028);
+  --popover-foreground: var(--ink);
+  --sunken: light-dark(#ebeae3, #0a0b0e);
+  --secondary: light-dark(#e9e8e0, #232730);
+  --secondary-foreground: var(--ink);
+  --muted: light-dark(#ecebe4, #20242c);
+  --muted-foreground: light-dark(#5c5d63, #a2a6b1);
+  --accent: light-dark(#efeee7, #252a33);
+  --accent-foreground: var(--ink);
+
+  /* Lines */
+  --border: light-dark(#dddcd3, #2a2f39);
+  --border-strong: var(--ink);
+  --input: light-dark(#d3d2c8, #343a46);
+  --ring: var(--ink);
+
+  /* Brand action */
+  --primary: var(--brand-green);
+  --primary-foreground: var(--brand-ink);
+  --primary-strong: light-dark(#34ad6b, #b3f0cd);
+
+  /* Status — always paired with icon/label, never color alone */
+  --success: light-dark(#0b7a4b, #3ccf8e);
+  --warning: light-dark(#a35a00, #f5b43c);
+  --destructive: light-dark(#c4321b, #ff7a62);
+  --info: light-dark(#1f56c9, #7ea6ff);
+  --simulation: light-dark(#7a3fc2, #c39bff);
+
+  /* Data viz */
+  --chart-1: light-dark(#3fbf77, #86e6b0);
+  --chart-2: light-dark(#0e7a6f, #3cc9b4);
+  --chart-3: light-dark(#2f5bd3, #7aa2ff);
+  --chart-4: light-dark(#d4583b, #ff8a70);
+  --chart-5: light-dark(#8a8b91, #6f7480);
+
+  /* Sidebar */
+  --sidebar: light-dark(#efeee8, #12141a);
+  --sidebar-foreground: var(--ink);
+  --sidebar-border: var(--border);
+
+  /* Shape & depth */
+  --radius: 0.75rem;
+  --shadow-ink: light-dark(#15161a, #000000);
+  --elev-1: 0 1px 0 0 light-dark(rgb(21 22 26 / 0.04), rgb(0 0 0 / 0.3));
+  --elev-2: 0 1px 2px light-dark(rgb(21 22 26 / 0.06), rgb(0 0 0 / 0.35)), 0 8px 24px -12px light-dark(rgb(21 22 26 / 0.16), rgb(0 0 0 / 0.6));
+  --elev-3: 0 2px 4px light-dark(rgb(21 22 26 / 0.06), rgb(0 0 0 / 0.4)), 0 24px 48px -16px light-dark(rgb(21 22 26 / 0.28), rgb(0 0 0 / 0.7));
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-quick: 160ms;
+  --dur-base: 260ms;
+
+  /*
+   * v3 additions (additive — every v2 consumer keeps working).
+   * Elevated/navigation surfaces, extra chart slot, typography roles and the "signature" depth.
+   */
+  --surface-elevated: var(--popover);
+  --topbar: var(--background);
+  --nav-mobile: var(--card);
+  --primary-hover: var(--primary-strong);
+  --text-inverse: var(--background);
+  --chart-6: light-dark(#6d4fb8, #b9a0ff);
+  --sidebar-active: var(--card);
+
+  /* Typography roles. Families come only from fonts already loaded by the app or the OS. */
+  --type-sans: var(--font-geist), 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --type-display: var(--font-bricolage), 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --type-display-weight: 700;
+  --type-display-tracking: -0.015em;
+
+  /* Signature depth: Balcão stamps a hard ink shadow; other families swap it for soft or flat depth. */
+  --hard-shadow: 3px 3px 0 0 var(--shadow-ink);
+  --hard-shadow-lg: 6px 6px 0 0 var(--shadow-ink);
+}
+
+/* Motion: the OS setting and the personal "reduzir animações" preference both zero the theme durations. */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme-scope] {
+    /* !important beats the inline durations of generated (recipe) themes. */
+    --dur-quick: 0ms !important;
+    --dur-base: 0ms !important;
+  }
+}
+:root[data-motion='reduced'] {
+  --dur-quick: 0ms !important;
+  --dur-base: 0ms !important;
+}
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-mode='dark'],
+:root[data-theme='madrugada'] {
+  color-scheme: dark;
+}
+:root[data-mode='system'] {
+  color-scheme: light dark;
+}
+[data-theme-scope][data-mode-scope='dark'] {
+  color-scheme: dark;
+}
+[data-theme-scope][data-mode-scope='system'] {
+  color-scheme: light dark;
+}
+
+/* Feira — verde de feira livre, alto contraste */
+:root[data-theme='feira'],
+[data-theme-scope='feira'] {
+  --paper: light-dark(#eef4ef, #0b1410);
+  --ink: light-dark(#0f2a1d, #e4f1e8);
+  --card: light-dark(#fbfdfb, #111d17);
+  --popover: light-dark(#ffffff, #16251d);
+  --sunken: light-dark(#e2ece4, #070d0a);
+  --secondary: light-dark(#dceadf, #1b2c23);
+  --muted: light-dark(#e0ece3, #18271f);
+  --muted-foreground: light-dark(#456453, #9fbcab);
+  --accent: light-dark(#e3eee6, #1d3026);
+  --border: light-dark(#c9dccf, #23392d);
+  --input: light-dark(#bcd3c3, #2c4537);
+  --primary: light-dark(#0e7a4f, #3ccf8e);
+  --primary-foreground: light-dark(#f4fbf6, #06140d);
+  --primary-strong: light-dark(#0a5f3d, #6fe0ac);
+  --sidebar: light-dark(#e6efe8, #0d1813);
+  --chart-1: light-dark(#0e7a4f, #3ccf8e);
+}
+
+/* Alto contraste — máxima legibilidade */
+:root[data-theme='contraste'],
+[data-theme-scope='contraste'] {
+  --paper: light-dark(#ffffff, #000000);
+  --ink: light-dark(#000000, #ffffff);
+  --card: light-dark(#ffffff, #000000);
+  --popover: light-dark(#ffffff, #0a0a0a);
+  --sunken: light-dark(#f2f2f2, #111111);
+  --secondary: light-dark(#ededed, #1a1a1a);
+  --muted: light-dark(#ededed, #1a1a1a);
+  --muted-foreground: light-dark(#262626, #e0e0e0);
+  --accent: light-dark(#e6e6e6, #222222);
+  --border: light-dark(#6b6b6b, #9a9a9a);
+  --input: light-dark(#4a4a4a, #bdbdbd);
+  --primary: light-dark(#1a3cff, #ffd60a);
+  --primary-foreground: light-dark(#ffffff, #000000);
+  --primary-strong: light-dark(#0022cc, #ffe55c);
+  --success: light-dark(#006b3c, #4dff9e);
+  --destructive: light-dark(#b00020, #ff8a8a);
+  --warning: light-dark(#7a4100, #ffc04d);
+  --info: light-dark(#0033aa, #9bbcff);
+  --sidebar: light-dark(#f5f5f5, #050505);
+}
+
+/* =====================================================================
+ * Biblioteca v3 — each family is a full personality: palette (light AND dark,
+ * designed separately), type roles, geometry, depth and motion. Status hues
+ * are re-tuned only where the base ones lose contrast on the family surfaces.
+ * ===================================================================== */
+
+/* Grafite — corporativo e sofisticado: grafite frio, azul-aço, profundidade suave */
+:root[data-theme='grafite'],
+[data-theme-scope='grafite'] {
+  --paper: light-dark(#f3f4f6, #0d1117);
+  --ink: light-dark(#111827, #e6e9ef);
+  --card: light-dark(#ffffff, #151a23);
+  --popover: light-dark(#ffffff, #1b212c);
+  --sunken: light-dark(#e9ebef, #090c11);
+  --secondary: light-dark(#e5e7eb, #1f2631);
+  --muted: light-dark(#eceef1, #1b222c);
+  --muted-foreground: light-dark(#4b5563, #9aa4b2);
+  --accent: light-dark(#e8ebf0, #222a36);
+  --border: light-dark(#d8dce3, #283141);
+  --border-strong: light-dark(#1f2937, #c9d1dd);
+  --input: light-dark(#c9ced8, #344054);
+  --ring: light-dark(#2451c7, #8fb0ff);
+  --primary: light-dark(#2451c7, #8fb0ff);
+  --primary-foreground: light-dark(#ffffff, #0b1530);
+  --primary-strong: light-dark(#1b3f9e, #b3c9ff);
+  --chart-1: light-dark(#2451c7, #8fb0ff);
+  --chart-2: light-dark(#0f766e, #4fd1c5);
+  --chart-3: light-dark(#b45309, #fbbf24);
+  --chart-4: light-dark(#be123c, #fb7185);
+  --chart-5: light-dark(#64748b, #94a3b8);
+  --sidebar: light-dark(#eef0f3, #10151d);
+  --shadow-ink: light-dark(#111827, #000000);
+  --radius: 0.5rem;
+  --type-display: var(--font-geist), 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --type-display-weight: 650;
+  --type-display-tracking: -0.02em;
+  --hard-shadow: 0 1px 2px light-dark(rgb(17 24 39 / 0.08), rgb(0 0 0 / 0.45)), 0 4px 12px -6px light-dark(rgb(17 24 39 / 0.22), rgb(0 0 0 / 0.6));
+  --hard-shadow-lg: 0 2px 4px light-dark(rgb(17 24 39 / 0.08), rgb(0 0 0 / 0.45)), 0 16px 32px -12px light-dark(rgb(17 24 39 / 0.28), rgb(0 0 0 / 0.7));
+  --dur-quick: 140ms;
+  --dur-base: 220ms;
+}
+
+/* Sobrado — clássico e conservador: azul-marinho, bordô, serifa nos títulos */
+:root[data-theme='sobrado'],
+[data-theme-scope='sobrado'] {
+  --paper: light-dark(#f4f3ef, #10141c);
+  --ink: light-dark(#1b2333, #ebe7dd);
+  --card: light-dark(#fdfcf9, #171c26);
+  --popover: light-dark(#ffffff, #1d2330);
+  --sunken: light-dark(#eae8e1, #0a0d13);
+  --secondary: light-dark(#e8e5dd, #222a38);
+  --muted: light-dark(#ecebe5, #1e2532);
+  --muted-foreground: light-dark(#545b68, #a7aab2);
+  --accent: light-dark(#e9e6de, #252d3c);
+  --border: light-dark(#d9d5ca, #2c3444);
+  --border-strong: light-dark(#1f3557, #c0d0ea);
+  --input: light-dark(#c6c1b4, #3a4456);
+  --ring: light-dark(#1f3557, #c0d0ea);
+  --primary: light-dark(#1f3557, #9fb6dd);
+  --primary-foreground: light-dark(#fdfcf9, #10141c);
+  --primary-strong: light-dark(#15253f, #c0d0ea);
+  --chart-1: light-dark(#1f3557, #9fb6dd);
+  --chart-2: light-dark(#7a2335, #e58a9b);
+  --chart-3: light-dark(#8a6d2b, #d9b96a);
+  --chart-4: light-dark(#3b6b56, #7fc4a5);
+  --chart-5: light-dark(#7d7d7d, #8e939c);
+  --sidebar: light-dark(#ecebe5, #0e121a);
+  --shadow-ink: light-dark(#1b2333, #000000);
+  --radius: 0.375rem;
+  --type-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, ui-serif, serif;
+  --type-display-weight: 700;
+  --type-display-tracking: 0;
+  --hard-shadow: 0 1px 0 light-dark(rgb(27 35 51 / 0.12), rgb(0 0 0 / 0.5)), 0 2px 6px -2px light-dark(rgb(27 35 51 / 0.16), rgb(0 0 0 / 0.55));
+  --hard-shadow-lg: 0 1px 0 light-dark(rgb(27 35 51 / 0.12), rgb(0 0 0 / 0.5)), 0 12px 24px -10px light-dark(rgb(27 35 51 / 0.24), rgb(0 0 0 / 0.65));
+  --dur-quick: 150ms;
+  --dur-base: 240ms;
+}
+
+/* Linho — minimalista e clean: branco, tinta, linhas finas, quase sem sombra */
+:root[data-theme='linho'],
+[data-theme-scope='linho'] {
+  --paper: light-dark(#fafafa, #0a0a0a);
+  --ink: light-dark(#0a0a0a, #ededed);
+  --card: light-dark(#ffffff, #121212);
+  --popover: light-dark(#ffffff, #171717);
+  --sunken: light-dark(#f2f2f2, #050505);
+  --secondary: light-dark(#f0f0f0, #1c1c1c);
+  --muted: light-dark(#f3f3f3, #181818);
+  --muted-foreground: light-dark(#5e5e5e, #a1a1a1);
+  --accent: light-dark(#f0f0f0, #1f1f1f);
+  --border: light-dark(#e6e6e6, #262626);
+  --border-strong: light-dark(#0a0a0a, #ededed);
+  --input: light-dark(#d9d9d9, #333333);
+  --primary: light-dark(#0a0a0a, #ededed);
+  --primary-foreground: light-dark(#fafafa, #0a0a0a);
+  --primary-strong: light-dark(#333333, #ffffff);
+  --chart-1: light-dark(#0a0a0a, #ededed);
+  --chart-2: light-dark(#2563eb, #60a5fa);
+  --chart-3: light-dark(#16a34a, #4ade80);
+  --chart-4: light-dark(#d97706, #fbbf24);
+  --chart-5: light-dark(#a3a3a3, #737373);
+  --sidebar: light-dark(#fafafa, #0a0a0a);
+  --radius: 0.375rem;
+  --type-display: var(--font-geist), 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --type-display-weight: 600;
+  --type-display-tracking: -0.025em;
+  --hard-shadow: 0 0 0 1px var(--border);
+  --hard-shadow-lg: 0 0 0 1px var(--border), 0 8px 24px -16px light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.7));
+  --elev-1: none;
+  --dur-quick: 120ms;
+  --dur-base: 200ms;
+}
+
+/* Barro — orgânico e acolhedor: areia, musgo, argila; cantos macios */
+:root[data-theme='barro'],
+[data-theme-scope='barro'] {
+  --paper: light-dark(#f2efe6, #17140f);
+  --ink: light-dark(#2a241c, #efe9dd);
+  --card: light-dark(#fbf9f3, #201c16);
+  --popover: light-dark(#fffdf8, #27221b);
+  --sunken: light-dark(#e8e3d6, #110f0b);
+  --secondary: light-dark(#e6e0d0, #2c271f);
+  --muted: light-dark(#ebe6d9, #28231c);
+  --muted-foreground: light-dark(#6b6152, #b3a892);
+  --accent: light-dark(#e9e3d3, #2f2a21);
+  --border: light-dark(#ddd5c3, #3a3328);
+  --border-strong: light-dark(#3f3a22, #cfdc9c);
+  --input: light-dark(#cfc6b1, #4a4234);
+  --ring: light-dark(#5b6b2f, #cfdc9c);
+  --primary: light-dark(#5b6b2f, #b7c77a);
+  --primary-foreground: light-dark(#fbf9f3, #1a1d0c);
+  --primary-strong: light-dark(#475425, #cfdc9c);
+  --warning: light-dark(#8f4f00, #f0b75a);
+  --chart-1: light-dark(#5b6b2f, #b7c77a);
+  --chart-2: light-dark(#b5562c, #f0946a);
+  --chart-3: light-dark(#a87a1f, #e6bf5c);
+  --chart-4: light-dark(#4f7a78, #8cc6c2);
+  --chart-5: light-dark(#8b7d6b, #8a7f6e);
+  --sidebar: light-dark(#ece7da, #14110d);
+  --shadow-ink: light-dark(#2a241c, #000000);
+  --radius: 1rem;
+  --hard-shadow: 0 2px 0 0 light-dark(rgb(42 36 28 / 0.18), rgb(0 0 0 / 0.5)), 0 6px 16px -8px light-dark(rgb(42 36 28 / 0.3), rgb(0 0 0 / 0.6));
+  --hard-shadow-lg: 0 3px 0 0 light-dark(rgb(42 36 28 / 0.18), rgb(0 0 0 / 0.5)), 0 18px 36px -14px light-dark(rgb(42 36 28 / 0.35), rgb(0 0 0 / 0.7));
+  --dur-quick: 180ms;
+  --dur-base: 300ms;
+}
+
+/* Algodão — suave, leve e amigável: azul-céu pastel, superfícies arejadas, muito arredondado */
+:root[data-theme='algodao'],
+[data-theme-scope='algodao'] {
+  --paper: light-dark(#f7f8fc, #151826);
+  --ink: light-dark(#232946, #e8eaf6);
+  --card: light-dark(#ffffff, #1c2033);
+  --popover: light-dark(#ffffff, #22273d);
+  --sunken: light-dark(#eef0f8, #0f111b);
+  --secondary: light-dark(#eceff8, #262b42);
+  --muted: light-dark(#f0f2f9, #22263b);
+  --muted-foreground: light-dark(#5b6383, #a3a9c6);
+  --accent: light-dark(#eef1fa, #282d46);
+  --border: light-dark(#e0e4f0, #2f3550);
+  --border-strong: light-dark(#4a5380, #c6daff);
+  --input: light-dark(#d1d7e8, #3d4463);
+  --ring: light-dark(#4a6fd1, #c6daff);
+  --primary: light-dark(#9cc0ff, #a9c8ff);
+  --primary-foreground: light-dark(#18204a, #151826);
+  --primary-strong: light-dark(#6f9ff5, #c6daff);
+  --chart-1: light-dark(#5b8def, #a9c8ff);
+  --chart-2: light-dark(#e8836b, #f4a996);
+  --chart-3: light-dark(#3fa58b, #7fd8bf);
+  --chart-4: light-dark(#d9a42b, #f1cf73);
+  --chart-5: light-dark(#9aa1bd, #6f7696);
+  --sidebar: light-dark(#f1f3fa, #131622);
+  --shadow-ink: light-dark(#5b6383, #000000);
+  --radius: 1.25rem;
+  --hard-shadow: 0 2px 8px -2px light-dark(rgb(35 41 70 / 0.14), rgb(0 0 0 / 0.5));
+  --hard-shadow-lg: 0 12px 32px -12px light-dark(rgb(35 41 70 / 0.24), rgb(0 0 0 / 0.65));
+  --dur-quick: 200ms;
+  --dur-base: 320ms;
+}
+
+/* Revista — editorial e elegante: papel frio, tinta, carmim, títulos em serifa */
+:root[data-theme='revista'],
+[data-theme-scope='revista'] {
+  --paper: light-dark(#f7f7f5, #121212);
+  --ink: light-dark(#141414, #f2f0ea);
+  --card: light-dark(#ffffff, #1a1a1a);
+  --popover: light-dark(#ffffff, #202020);
+  --sunken: light-dark(#efefec, #0b0b0b);
+  --secondary: light-dark(#ececea, #252525);
+  --muted: light-dark(#f0f0ed, #1f1f1f);
+  --muted-foreground: light-dark(#57575a, #a8a6a0);
+  --accent: light-dark(#f0efeb, #262626);
+  --border: light-dark(#e0e0dc, #2e2e2e);
+  --border-strong: light-dark(#141414, #f2f0ea);
+  --input: light-dark(#cfcfca, #3d3d3d);
+  --primary: light-dark(#9f1239, #fb7185);
+  --primary-foreground: light-dark(#ffffff, #1a0509);
+  --primary-strong: light-dark(#7f0e2d, #fda4af);
+  --destructive: light-dark(#b42318, #ff8a7a);
+  --chart-1: light-dark(#9f1239, #fb7185);
+  --chart-2: light-dark(#1e3a8a, #93b4ff);
+  --chart-3: light-dark(#a16207, #facc15);
+  --chart-4: light-dark(#166534, #6ee7a0);
+  --chart-5: light-dark(#6b7280, #8b8f98);
+  --sidebar: light-dark(#f7f7f5, #121212);
+  --radius: 0.25rem;
+  --type-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, ui-serif, serif;
+  --type-display-weight: 600;
+  --type-display-tracking: -0.01em;
+  --hard-shadow: 0 0 0 1px var(--border-strong);
+  --hard-shadow-lg: 0 0 0 1px var(--border-strong), 0 10px 30px -18px light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.8));
+  --dur-quick: 160ms;
+  --dur-base: 280ms;
+}
+
+/* Bloco — vibrante e contemporâneo: cobalto elétrico, coral, carimbo colorido */
+:root[data-theme='bloco'],
+[data-theme-scope='bloco'] {
+  --paper: light-dark(#f4f6ff, #0a0c24);
+  --ink: light-dark(#0d1033, #eef0ff);
+  --card: light-dark(#ffffff, #12153a);
+  --popover: light-dark(#ffffff, #181c47);
+  --sunken: light-dark(#e8ebfb, #06071a);
+  --secondary: light-dark(#e3e7fb, #1c2150);
+  --muted: light-dark(#eaedfc, #181c45);
+  --muted-foreground: light-dark(#4a5079, #a5abd8);
+  --accent: light-dark(#e6e9fc, #1f2456);
+  --border: light-dark(#d3d8f5, #2a3068);
+  --border-strong: light-dark(#0d1033, #eef0ff);
+  --input: light-dark(#bec5ee, #3a4185);
+  --ring: light-dark(#2747ff, #a3b0ff);
+  --primary: light-dark(#2747ff, #7d8fff);
+  --primary-foreground: light-dark(#ffffff, #0a0c24);
+  --primary-strong: light-dark(#1830d6, #a3b0ff);
+  --chart-1: light-dark(#2747ff, #7d8fff);
+  --chart-2: light-dark(#e2483c, #ff8a80);
+  --chart-3: light-dark(#00866f, #3fe0c0);
+  --chart-4: light-dark(#c98a00, #ffc94d);
+  --chart-5: light-dark(#c42f86, #ff7cc6);
+  --sidebar: light-dark(#eceffe, #080a1f);
+  --shadow-ink: light-dark(#2747ff, #7d8fff);
+  --radius: 1rem;
+  --hard-shadow: 3px 3px 0 0 var(--shadow-ink);
+  --hard-shadow-lg: 6px 6px 0 0 var(--shadow-ink);
+  --dur-quick: 140ms;
+  --dur-base: 240ms;
+  --ease-out: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* Ônix — dark premium: carvão profundo e champanhe; no claro, marfim e bronze */
+:root[data-theme='onix'],
+[data-theme-scope='onix'] {
+  --paper: light-dark(#f4f2ee, #0b0b0d);
+  --ink: light-dark(#16151a, #efe9dd);
+  --card: light-dark(#fdfcfa, #141417);
+  --popover: light-dark(#ffffff, #1a1a1e);
+  --sunken: light-dark(#ebe8e2, #060607);
+  --secondary: light-dark(#e7e4dd, #1e1e23);
+  --muted: light-dark(#ece9e3, #1a1a1f);
+  --muted-foreground: light-dark(#5a564e, #a39e93);
+  --accent: light-dark(#e9e5dc, #222228);
+  --border: light-dark(#dcd7cc, #2a2a30);
+  --border-strong: light-dark(#7a5a1e, #d4af6a);
+  --input: light-dark(#cbc5b8, #3a3a42);
+  --ring: light-dark(#7a5a1e, #d4af6a);
+  --primary: light-dark(#7a5a1e, #d4af6a);
+  --primary-foreground: light-dark(#fdfcfa, #14110a);
+  --primary-strong: light-dark(#5e4415, #e6c78c);
+  --chart-1: light-dark(#7a5a1e, #d4af6a);
+  --chart-2: light-dark(#2f5f73, #7fb6cc);
+  --chart-3: light-dark(#7a3b3b, #d99393);
+  --chart-4: light-dark(#4d6b3c, #9cc487);
+  --chart-5: light-dark(#7d7a74, #6c6a66);
+  --sidebar: light-dark(#efece6, #09090b);
+  --shadow-ink: light-dark(#16151a, #000000);
+  --radius: 0.625rem;
+  --hard-shadow: 0 1px 0 light-dark(rgb(122 90 30 / 0.25), rgb(212 175 106 / 0.18)), 0 8px 20px -10px light-dark(rgb(22 21 26 / 0.28), rgb(0 0 0 / 0.8));
+  --hard-shadow-lg: 0 1px 0 light-dark(rgb(122 90 30 / 0.25), rgb(212 175 106 / 0.18)), 0 24px 48px -18px light-dark(rgb(22 21 26 / 0.35), rgb(0 0 0 / 0.85));
+  --dur-quick: 180ms;
+  --dur-base: 320ms;
+}
+
+/* Usina — industrial e funcional: concreto, laranja de segurança, cantos retos, carimbo pesado */
+:root[data-theme='usina'],
+[data-theme-scope='usina'] {
+  --paper: light-dark(#e7e6e2, #141516);
+  --ink: light-dark(#1a1b1d, #ecebe7);
+  --card: light-dark(#f4f3f0, #1d1f21);
+  --popover: light-dark(#fafaf8, #232628);
+  --sunken: light-dark(#dcdbd6, #0e0f10);
+  --secondary: light-dark(#d9d8d3, #2a2d30);
+  --muted: light-dark(#dedcd7, #25282b);
+  --muted-foreground: light-dark(#4f5257, #a3a6aa);
+  --accent: light-dark(#d8d6d0, #2c2f33);
+  --border: light-dark(#bebcb5, #383c40);
+  --border-strong: light-dark(#1a1b1d, #ecebe7);
+  --input: light-dark(#a9a79f, #4a4f54);
+  --primary: light-dark(#f26a1b, #ff7a2e);
+  --primary-foreground: light-dark(#1a1b1d, #141516);
+  --primary-strong: light-dark(#c9520f, #ff9a5c);
+  --chart-1: light-dark(#e05a0c, #ff7a2e);
+  --chart-2: light-dark(#2f6f9f, #6fb0e0);
+  --chart-3: light-dark(#3f7d4f, #7cc38f);
+  --chart-4: light-dark(#a88a00, #e6c63a);
+  --chart-5: light-dark(#6b6e73, #7f8389);
+  --sidebar: light-dark(#dfdeda, #101112);
+  --shadow-ink: light-dark(#1a1b1d, #000000);
+  --radius: 0.125rem;
+  --hard-shadow: 4px 4px 0 0 var(--shadow-ink);
+  --hard-shadow-lg: 7px 7px 0 0 var(--shadow-ink);
+  --type-display-tracking: 0;
+  --dur-quick: 100ms;
+  --dur-base: 180ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Circuito — high-tech legível: ardósia fria, ciano, títulos monoespaçados */
+:root[data-theme='circuito'],
+[data-theme-scope='circuito'] {
+  --paper: light-dark(#f1f5f8, #071018);
+  --ink: light-dark(#0b1a24, #d9f1f7);
+  --card: light-dark(#ffffff, #0d1923);
+  --popover: light-dark(#ffffff, #12212d);
+  --sunken: light-dark(#e5ecf1, #040a0f);
+  --secondary: light-dark(#e2e9ef, #152633);
+  --muted: light-dark(#e8eef3, #12212c);
+  --muted-foreground: light-dark(#46606f, #8fb0be);
+  --accent: light-dark(#e4ecf2, #172a37);
+  --border: light-dark(#cfdbe3, #1e3442);
+  --border-strong: light-dark(#0b1a24, #7ae6f2);
+  --input: light-dark(#b9c9d4, #2a4555);
+  --ring: light-dark(#007c91, #2ad4e8);
+  --primary: light-dark(#007c91, #2ad4e8);
+  --primary-foreground: light-dark(#ffffff, #04141a);
+  --primary-strong: light-dark(#00606f, #7ae6f2);
+  --chart-1: light-dark(#007c91, #2ad4e8);
+  --chart-2: light-dark(#4f5bd5, #9aa3ff);
+  --chart-3: light-dark(#c26a00, #ffb347);
+  --chart-4: light-dark(#13804a, #4ee08f);
+  --chart-5: light-dark(#64748b, #6b8494);
+  --sidebar: light-dark(#e9eff4, #050d13);
+  --shadow-ink: light-dark(#0b1a24, #000000);
+  --radius: 0.25rem;
+  --type-display: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --type-display-weight: 600;
+  --type-display-tracking: -0.01em;
+  --hard-shadow: 0 0 0 1px var(--border-strong);
+  --hard-shadow-lg: 0 0 0 1px var(--border-strong), 0 12px 28px -14px light-dark(rgb(0 124 145 / 0.35), rgb(42 212 232 / 0.25));
+  --dur-quick: 120ms;
+  --dur-base: 200ms;
+}
+
+/* Density: Tailwind v4 derives spacing utilities from --spacing. */
+:root[data-density='compact'],
+[data-density-scope='compact'] {
+  --spacing: 0.2rem;
+}

@@ -1,0 +1,88 @@
+import { CATEGORIES, INGREDIENTS, PRODUCTS, RECIPES, SUPPLIERS } from '../catalog'
+import type { SeedPack } from './types'
+
+/** The original Fornalha café + rotisseria. Kept byte-for-byte so existing demos stay stable. */
+export const CAFE_PACK: SeedPack = {
+  profile: 'cafe',
+  categories: CATEGORIES,
+  suppliers: SUPPLIERS,
+  ingredients: INGREDIENTS,
+  products: PRODUCTS,
+  recipes: RECIPES,
+  weights: {
+    prd_cappuccino: 9, prd_coado: 7, prd_paodequeijo: 8, prd_espresso: 5, prd_latte: 5, prd_croissant: 5, prd_misto: 4, prd_chapa: 4,
+    prd_frango: 4, prd_suco: 4, prd_coxinha: 4, prd_bolo_fatia: 3, prd_combo_manha: 3, prd_batata: 2, prd_farofa: 2, prd_brigadeiro: 2,
+  },
+  purchases: [
+    { id: 'pur_2401', sup: 'sup_graos', status: 'received', day: -26, expect: -23, items: [['ing_cafe', 8]] },
+    { id: 'pur_2402', sup: 'sup_laticinios', status: 'received', day: -21, expect: -20, items: [['ing_leite', 60], ['ing_manteiga', 4], ['ing_queijo', 6], ['ing_creme', 6]] },
+    { id: 'pur_2403', sup: 'sup_aves', status: 'received', day: -18, expect: -16, items: [['ing_frango', 40]] },
+    { id: 'pur_2404', sup: 'sup_atacado', status: 'received', day: -14, expect: -12, items: [['ing_farinha', 25], ['ing_acucar', 10], ['ing_condensado', 24], ['ing_presunto', 4], ['ing_pao_forma', 12]] },
+    { id: 'pur_2405', sup: 'sup_hortifruti', status: 'received', day: -9, expect: -8, items: [['ing_laranja', 30], ['ing_tomate', 5], ['ing_alface', 10], ['ing_batata', 20], ['ing_cenoura', 6]] },
+    { id: 'pur_2406', sup: 'sup_aves', status: 'partial', day: -4, expect: -2, items: [['ing_frango', 36], ['ing_emb_frango', 0]], recv: 0.5, note: 'Fornecedor entregou 18 kg. Restante amanhã.' },
+    { id: 'pur_2407', sup: 'sup_embalagens', status: 'ordered', day: -3, expect: 2, items: [['ing_copo', 1000], ['ing_emb_frango', 60], ['ing_laranja_garrafa', 200]] },
+    { id: 'pur_2408', sup: 'sup_graos', status: 'planned', day: -1, expect: 3, items: [['ing_cafe', 10]] },
+    { id: 'pur_2409', sup: 'sup_atacado', status: 'draft', day: 0, expect: 4, items: [['ing_polvilho', 15], ['ing_chocolate', 3]] },
+    { id: 'pur_2410', sup: 'sup_hortifruti', status: 'canceled', day: -11, expect: -10, items: [['ing_palmito', 3]] },
+    { id: 'pur_2411', sup: 'sup_laticinios', status: 'received', day: -2, expect: -1, items: [['ing_leite', 48], ['ing_queijo', 4]] },
+  ],
+  losses: [
+    ['ing_leite', 4, 'Vencido na geladeira', -6],
+    ['ing_alface', 3, 'Murchou antes do uso', -3],
+    ['ing_frango', 2.2, 'Queda no transporte interno', -10],
+  ],
+  count: {
+    applied: [
+      { ingredientId: 'ing_acucar', expected: 9.6, counted: 8.8, lot: null },
+      { ingredientId: 'ing_ovos', expected: 84, counted: 90, lot: 'L-1029' },
+      { ingredientId: 'ing_farinha', expected: 22, counted: 22, lot: null },
+    ],
+    openName: 'Câmara fria · sexta',
+    open: ['ing_leite', 'ing_queijo', 'ing_manteiga', 'ing_creme', 'ing_frango', 'ing_presunto'],
+  },
+  stockRules: {
+    alert: ['Alerta crítico de café em grãos', 'ing_cafe'],
+    forecast: ['Previsão de domingo para frango', 'ing_frango'],
+    packaging: ['Alerta de embalagens', 'ing_copo'],
+  },
+  production: [
+    { productId: 'prd_paodequeijo', variantId: 'var_pdq_un', quantity: 48, status: 'done', stage: 'done', assigneeId: 'mbr_diego', scheduled: [0, 6], started: [0, 6, 5], finished: [0, 7, 35], notes: 'Fornada da manhã' },
+    { productId: 'prd_croissant', variantId: 'var_croissant', quantity: 24, status: 'done', stage: 'done', assigneeId: 'mbr_diego', scheduled: [0, 6], started: [0, 6], finished: [0, 7, 40], notes: '' },
+    { productId: 'prd_frango', variantId: 'var_frango_int', quantity: 18, status: 'in_progress', stage: 'cooking', assigneeId: 'mbr_diego', scheduled: [0, 9], started: 70, finished: null, notes: 'Brasa 2' },
+    { productId: 'prd_coxinha', variantId: 'var_coxinha', quantity: 60, status: 'in_progress', stage: 'prep', assigneeId: 'mbr_bia', scheduled: [0, 10], started: 40, finished: null, notes: '' },
+    { productId: 'prd_paodequeijo', variantId: 'var_pdq_un', quantity: 60, status: 'planned', stage: 'prep', assigneeId: 'mbr_diego', scheduled: [0, 15, 30], started: null, finished: null, notes: 'Fornada das 16h — depende de polvilho' },
+    { productId: 'prd_bolo_fatia', variantId: 'var_bolo_fatia', quantity: 24, status: 'planned', stage: 'prep', assigneeId: 'mbr_bia', scheduled: [0, 14], started: null, finished: null, notes: '2 formas' },
+    { productId: 'prd_frango', variantId: 'var_frango_int', quantity: 30, status: 'planned', stage: 'prep', assigneeId: 'mbr_diego', scheduled: [1, 8], started: null, finished: null, notes: 'Previsão de domingo' },
+  ],
+  notifications: ({ at, minsAgo }) => [
+    { id: 'ntf_1', kind: 'stock', severity: 'critical', title: 'Polvilho azedo zerado', body: 'Pão de queijo pode faltar na fornada das 16h. Há uma compra em rascunho.', at: minsAgo(35), read: false, href: '/erp/stock/ing_polvilho' },
+    { id: 'ntf_4', kind: 'stock', severity: 'warning', title: 'Queijo muçarela abaixo do limite', body: 'Saldo cobre cerca de 2 dias de vendas (estimativa).', at: at(-1, 19), read: false, href: '/erp/stock/ing_queijo' },
+    { id: 'ntf_8', kind: 'production', severity: 'success', title: 'Fornada da manhã concluída', body: '48 pães de queijo e 24 croissants prontos.', at: at(0, 7, 40), read: true, href: '/erp/production' },
+    { id: 'ntf_10', kind: 'stock', severity: 'warning', title: 'Refrigerante lata: restam 4 unidades', body: 'Revenda com estoque por variante.', at: at(-1, 16), read: false, href: '/erp/products/prd_refri' },
+  ],
+  fixedExpenses: [
+    ['Aluguel do ponto', 'Ocupação', 480000, -25, 'confirmed'],
+    ['Energia elétrica', 'Utilidades', 86340, -12, 'confirmed'],
+    ['Água e esgoto', 'Utilidades', 21480, -10, 'confirmed'],
+    ['Internet e telefone', 'Utilidades', 14990, -8, 'confirmed'],
+    ['Manutenção da máquina de espresso', 'Manutenção', 38000, -5, 'confirmed'],
+    ['Aluguel do ponto', 'Ocupação', 480000, 5, 'scheduled'],
+    ['Contador', 'Serviços', 65000, 8, 'scheduled'],
+    ['Gás de cozinha', 'Utilidades', 31000, 2, 'pending'],
+  ],
+  priceChange: { productId: 'prd_latte', label: 'Latte', detail: 'Grande: R$ 14,50 → R$ 15,00' },
+  recipeEdit: { id: 'rcp_cap_m', label: 'Cappuccino · Médio', detail: 'Leite 0,20 L → 0,18 L' },
+  archived: { id: 'prd_torta_limao', label: 'Torta de limão' },
+  draftProductName: 'Kombucha de gengibre',
+  orderNotes: ['Sem açúcar', 'Leite sem lactose se tiver', 'Bem passado', 'Retirada às 12h'],
+  customerNotes: ['Prefere leite vegetal quando tem. Pede sempre o cappuccino médio.', 'Reclamou do tempo de espera no domingo. Ofereci prioridade no próximo pedido.'],
+  tasks: { daniel: 'Confirmar encomenda de bolo para sábado', felipe: 'Ligar para convidar para o combo domingo', leo: 'Enviar mensagem de retorno', paulo: 'Agradecer pela encomenda grande' },
+  campaigns: [
+    ['Fornada das 16h', 'Aumentar vendas no fim da tarde', 'Clientes com consentimento · café diário'],
+    ['Combo domingo em família', 'Recuperar clientes da rotisseria', 'Seguidores + clientes rotisseria com consentimento'],
+    ['Volta às aulas', 'Café da manhã para pais', 'Clientes do balcão'],
+    ['Encomendas de fim de ano', 'Antecipar pedidos de bolos inteiros', 'Clientes com e-mail e consentimento'],
+    ['Loja online sem fila', 'Migrar pedidos do balcão para retirada online', 'Todos os visitantes da loja'],
+  ],
+  legalName: 'Fornalha Café e Rotisseria Ltda. (fictícia)',
+}

@@ -111,9 +111,9 @@ export const CRM_NAV: readonly CrmNavItem[] = [
   { id: 'crm-customers', href: '/crm/customers', label: 'Contatos', waLabel: 'Clientes', icon: 'customers', section: 'operacao', owner: 'crm', ready: true, waPrimary: true, keywords: 'clientes contatos histórico empresas' },
   { id: 'crm-pipeline', href: '/crm/pipeline', label: 'Funil', waLabel: 'Negócios', icon: 'pipeline', section: 'operacao', owner: 'crm', ready: true, waPrimary: true, roles: SALES, keywords: 'oportunidades negócios vendas' },
   { id: 'crm-tasks', href: '/crm/tasks', label: 'Tarefas', icon: 'tasks', section: 'operacao', badge: 'tasks', owner: 'crm', ready: true, waPrimary: true, keywords: 'lembretes follow-up agenda' },
-  { id: 'crm-support', href: '/crm/support', label: 'Suporte', waLabel: 'Atendimentos', icon: 'support', section: 'operacao', badge: 'tickets', owner: 'crm', ready: false, keywords: 'tickets chamados sla' },
+  { id: 'crm-support', href: '/crm/support', label: 'Suporte', waLabel: 'Atendimentos', icon: 'support', section: 'operacao', badge: 'tickets', owner: 'crm', ready: true, keywords: 'tickets chamados sla' },
 
-  { id: 'crm-knowledge', href: '/crm/knowledge', label: 'Conhecimento', waLabel: 'Base de conhecimento', icon: 'knowledge', section: 'crescimento', owner: 'crm', ready: false, keywords: 'artigos respostas prontas' },
+  { id: 'crm-knowledge', href: '/crm/knowledge', label: 'Conhecimento', waLabel: 'Base de conhecimento', icon: 'knowledge', section: 'crescimento', owner: 'crm', ready: true, keywords: 'artigos respostas prontas' },
   { id: 'crm-ai', href: '/crm/ai', label: 'IA', waLabel: 'Atendimento IA', icon: 'ai', section: 'crescimento', owner: 'crm', ready: false, waPrimary: true, roles: MANAGERS, keywords: 'inteligência assistente' },
   { id: 'crm-automations', href: '/crm/automations', label: 'Automações de vendas', waLabel: 'Automações', icon: 'automations', section: 'crescimento', owner: 'crm', ready: false, roles: MANAGERS, keywords: 'fluxos sla regras' },
   { id: 'crm-analytics', href: '/crm/analytics', label: 'Analytics', waLabel: 'Relatórios', icon: 'analytics', section: 'crescimento', owner: 'crm', ready: false, roles: MANAGERS, keywords: 'métricas relatórios desempenho' },

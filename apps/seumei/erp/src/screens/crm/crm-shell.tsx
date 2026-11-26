@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { CRM_EXPERIENCE_META, CRM_NAV, CRM_SECTION_TITLE, type CrmExperience, type CrmNavBadge, type CrmNavItem, type CrmNavSection, bottomNavItems, crmHome, crmNavLabel, isCrmNavActive, railSplit, visibleNav } from '@/domain/crm/experience'
 import { crmMetrics, pendingEvents } from '@/domain/crm/pipeline'
 import { unreadConversations } from '@/domain/crm/conversations'
+import { ticketsAtRisk } from '@/domain/crm/support'
 import { useCrmMaybe } from '@/mocks/crm-store'
 import { useErp, useNow } from '@/mocks/store'
 import { useChrome } from '@/screens/suite/appearance'
@@ -30,7 +31,7 @@ const badgeLabelOf = (i: CrmNavItem) => (i.badge ? BADGE_LABEL[i.badge] : '')
 function useBadges(): Record<CrmNavBadge, number> {
   const crm = useCrmMaybe()
   const now = useNow(60_000)
-  return { tasks: crm ? crmMetrics(crm, now).overdueTasks : 0, inbox: crm ? unreadConversations(crm) : 0, tickets: 0 }
+  return { tasks: crm ? crmMetrics(crm, now).overdueTasks : 0, inbox: crm ? unreadConversations(crm) : 0, tickets: crm ? ticketsAtRisk(crm, now).length : 0 }
 }
 
 /**
@@ -168,7 +169,8 @@ function CrmTopbar({ onOpenMenu, onOpenPalette }: { onOpenMenu: () => void; onOp
     const rest = pathname.slice(section.href.length + 1)
     crumbs.push({ label: crmNavLabel(section, experience), href: rest ? section.href : undefined })
     const customerId = section.id === 'crm-inbox' ? crm?.conversations?.find((c) => c.id === rest)?.customerId : rest
-    const detail = section.id === 'crm-leads' ? crm?.leads?.find((l) => l.id === rest)?.name : state.customers.find((c) => c.id === customerId)?.name
+    const ticket = section.id === 'crm-support' ? crm?.tickets?.find((t) => t.id === rest) : undefined
+    const detail = section.id === 'crm-leads' ? crm?.leads?.find((l) => l.id === rest)?.name : ticket ? `#${ticket.number}` : state.customers.find((c) => c.id === customerId)?.name
     if (rest) crumbs.push({ label: detail ?? 'Detalhe' })
   }
 

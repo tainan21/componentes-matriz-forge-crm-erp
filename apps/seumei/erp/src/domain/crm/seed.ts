@@ -1,6 +1,7 @@
 import type { BusinessType } from '@/domain/onboarding/contracts'
 import { seedConversations } from './conversations'
 import { seedLeads } from './leads'
+import { seedSupport } from './support'
 import { CRM_SCHEMA_VERSION, type CrmState, type CustomerRef, type Deal, type DealStage, type Interaction, type InteractionKind } from './contracts'
 
 /**
@@ -109,5 +110,6 @@ export function createCrmSeed(o: CrmSeedOptions): CrmState {
     importedErpTaskIds: [],
     ...seedConversations({ customers: o.customers, memberIds: o.memberIds, now: o.now }),
     leads: seedLeads({ memberIds: o.memberIds, now: o.now }),
+    ...seedSupport({ customers: o.customers, memberIds: o.memberIds, now: o.now }),
   }
 }

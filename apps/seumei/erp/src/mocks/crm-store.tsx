@@ -22,7 +22,8 @@ import {
   setConversationStatus,
   togglePin,
 } from '@/domain/crm/conversations'
-import type { ConversationStatus, LeadInput } from '@/domain/crm/contracts'
+import type { ConversationStatus, LeadInput, TicketPriority } from '@/domain/crm/contracts'
+import { type ArticleInput, assignTicket, ensureSupport, markHelpful, openTicket, reopenTicket, replyTicket, saveArticle, setTicketPriority, solveTicket, type TicketInput } from '@/domain/crm/support'
 import { assignLead, convertLead, createLead, discardLead, ensureLeads, setLeadStatus } from '@/domain/crm/leads'
 import type { BusinessType } from '@/domain/onboarding/contracts'
 import { useErpActions, useErpMaybe } from './store'
@@ -154,6 +155,23 @@ function createCrmActions(repo: CrmRepository, actorId: () => string, seed: () =
       })
       return r.ok ? { ...r, id } : r
     },
+    openTicket: (input: TicketInput): CrmResult & { id?: string } => {
+      const customers = repo.seedSource ? customerRefsFromErp(repo.seedSource) : []
+      let id: string | undefined
+      const r = repo.apply((s) => {
+        const out = openTicket(s, input, customers, ctx())
+        id = out.ticket.id
+        return out.state
+      })
+      return r.ok ? { ...r, id } : r
+    },
+    replyTicket: (id: string, kind: 'agent' | 'note' | 'customer', text: string) => repo.apply((s) => replyTicket(s, id, { kind, text, authorId: kind === 'customer' ? null : actorId() }, ctx())),
+    solveTicket: (id: string) => repo.apply((s) => solveTicket(s, id, ctx())),
+    reopenTicket: (id: string) => repo.apply((s) => reopenTicket(s, id)),
+    assignTicket: (id: string, assigneeId: string | null) => repo.apply((s) => assignTicket(s, id, assigneeId)),
+    setTicketPriority: (id: string, p: TicketPriority) => repo.apply((s) => setTicketPriority(s, id, p)),
+    saveArticle: (input: ArticleInput, id?: string) => repo.apply((s) => saveArticle(s, input, ctx(), id).state),
+    markHelpful: (id: string) => repo.apply((s) => markHelpful(s, id)),
     setLeadStatus: (id: string, status: 'new' | 'contacted' | 'qualified') => repo.apply((s) => setLeadStatus(s, id, status, ctx())),
     assignLead: (id: string, ownerId: string | null) => repo.apply((s) => assignLead(s, id, ownerId, ctx())),
     discardLead: (id: string, reason: string) => repo.apply((s) => discardLead(s, id, reason, ctx())),
@@ -225,6 +243,7 @@ export function CrmStoreProvider({ companyId, businessType, enabled, children }:
     const memberIds = erp.members.filter((m) => m.status === 'active').map((m) => m.id)
     value.repo.apply((s) => ensureConversations(s, { customers: customerRefsFromErp(erp), memberIds, now: Date.now() }))
     value.repo.apply((s) => ensureLeads(s, { memberIds, now: Date.now() }))
+    value.repo.apply((s) => ensureSupport(s, { customers: customerRefsFromErp(erp), memberIds, now: Date.now() }))
   }, [enabled, erp, value, companyId, businessType])
 
   useEffect(() => {

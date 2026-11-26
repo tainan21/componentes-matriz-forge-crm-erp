@@ -3,6 +3,7 @@
 import { Check, ChevronsUpDown, type LucideIcon, Undo2, X } from 'lucide-react'
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react'
 import { cn } from '@matriz/react-utils'
+import { useVoice } from '@matriz/themes'
 
 /* ---------- Stepper ---------- */
 export function Stepper({ steps, current, className }: { steps: string[]; current: number; className?: string }) {
@@ -89,14 +90,15 @@ export function EmptyState({ icon: Icon, title, description, action, className }
 /* ---------- UndoToast ---------- */
 /** Inline toast with "Desfazer". Parent owns visibility; `onUndo` restores, `onClose` dismisses. */
 export function UndoToast({ message, onUndo, onClose, className }: { message: string; onUndo: () => void; onClose: () => void; className?: string }) {
+  const voice = useVoice()
   return (
     <div role="status" className={cn('flex items-center gap-3 rounded-xl border border-border bg-popover px-4 py-2.5 text-sm text-popover-foreground shadow-elev-2', className)}>
       <span className="flex-1">{message}</span>
       <button type="button" onClick={onUndo} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-primary transition-colors hover:bg-primary/10">
         <Undo2 className="size-4" aria-hidden="true" />
-        Desfazer
+        {voice.undo}
       </button>
-      <button type="button" onClick={onClose} aria-label="Fechar aviso" className="grid size-7 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted">
+      <button type="button" onClick={onClose} aria-label={voice.dismiss} className="grid size-7 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted">
         <X className="size-4" aria-hidden="true" />
       </button>
     </div>

@@ -7,7 +7,7 @@
  * Three levels. Components read only level 3 (or level 2 when there is no component token):
  *   1. primitives  raw scales (--space-*, --radius-0..6, --font-size-*, --border-*, --dur-1..5, --ease-*)
  *   2. semantic    defined by the grammar (type, shape, depth, motion, density, focus, data)
- *   3. component   --button-*, --control-*, --panel-*, --badge-*, --overlay-*, --table-*, --title-*, --chart-*
+ *   3. component   --button-*, --control-*, --panel-*, --badge-*, --overlay-*, --table-*, --title-*, --chart-*, --nav-*
  *
  * Tints (data-theme / recipes) own color. Balcão lets the tint finish the shape exactly as before
  * (zero visual change for every legacy theme); every other grammar overrides shape, type, depth and
@@ -128,6 +128,7 @@
   --title-tracking: -0.025em;
   --chart-stroke: 2.25px;
   --chart-radius: calc(var(--radius) * 0.75);
+  --nav-item-h: calc(var(--spacing) * 9);
   --radius-swatch: var(--radius-2);
   --radius-check: 5px;
   --radius-chip: 10px;
@@ -207,6 +208,7 @@
  * ==================================================================== */
 :root[data-grammar='painel'],
 [data-grammar-scope='painel'] {
+  --nav-item-h: calc(var(--spacing) * 7.5);
   --type-display: var(--font-archivo-narrow), 'Archivo Narrow', ui-sans-serif, system-ui, sans-serif !important;
   --type-display-weight: 600 !important;
   --type-display-tracking: 0 !important;
@@ -257,6 +259,7 @@
  * ==================================================================== */
 :root[data-grammar='vitrine'],
 [data-grammar-scope='vitrine'] {
+  --nav-item-h: calc(var(--spacing) * 10);
   --type-display: var(--font-syne), 'Syne', ui-sans-serif, system-ui, sans-serif !important;
   --type-display-weight: 800 !important;
   --type-display-tracking: -0.03em !important;
@@ -303,6 +306,7 @@
 }
 :root[data-grammar='calmo'],
 [data-grammar-scope='calmo'] {
+  --nav-item-h: 3rem;
   --type-sans: var(--font-atkinson), 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif !important;
   --type-display: var(--font-atkinson), 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif !important;
   --type-display-weight: 700 !important;
@@ -395,6 +399,7 @@
  * ==================================================================== */
 :root[data-grammar='cupom'],
 [data-grammar-scope='cupom'] {
+  --nav-item-h: calc(var(--spacing) * 7.5);
   --type-sans: var(--font-geist-mono), 'Geist Mono', ui-monospace, monospace !important;
   --type-display: var(--font-geist-mono), 'Geist Mono', ui-monospace, monospace !important;
   --type-display-weight: 600 !important;
@@ -442,6 +447,7 @@
  * ==================================================================== */
 :root[data-grammar='whatsapp'],
 [data-grammar-scope='whatsapp'] {
+  --nav-item-h: calc(var(--spacing) * 9);
   --type-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif !important;
   --type-display: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif !important;
   --type-display-weight: 600 !important;

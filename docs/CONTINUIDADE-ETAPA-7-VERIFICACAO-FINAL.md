@@ -1,118 +1,159 @@
 # SeuMei — Continuidade da Etapa 7 e verificação final
 
-**Estado desta entrega:** documentação de continuidade. A implementação foi explicitamente congelada neste turno: nenhum código de produto foi alterado, nenhum teste foi executado e nenhum arquivo de aplicação foi tocado.
+**Estado:** Etapa 7 (G1–G5) implementada e verificada. **Implementação travada** a partir daqui: os itens restantes (seção 5) só devem ser feitos com autorização explícita, porque mexem no shell ou na persistência.
 
 ## 1. Resumo executivo
 
-- **Etapas 0–6:** consideradas concluídas conforme o histórico de execução e os checkpoints anteriores. O trabalho cobriu o fechamento das pendências da absorção, fundação, conversas, registros, vendas/atendimento, crescimento no ERP e analytics/surpresas.
-- **Etapa 7 — Design Systems:** em andamento. O histórico confirma trabalho já feito na camada CSS de gramáticas/tokens, adaptação inicial de componentes MatrizLib, hooks `data-slot`, inclusão da gramática no contexto de preferências/layout e integração inicial com `AppearanceSync`/aparência do CRM. Isso é evidência de implementação parcial, não comprova critérios de aceite.
-- **Estimativa de progresso:** aproximadamente **90% do escopo total** (7 etapas anteriores concluídas de 8 marcos, mais Etapa 7 parcialmente implementada). Logo, estamos a cerca de **10 pontos percentuais de 100%**. É uma estimativa de planejamento, não uma medição baseada em checklist completo. Não declarar 100% até rodar e registrar as verificações abaixo.
-- **Estado técnico agora:** o `git status --short` e `git diff --stat` do checkout consultado não retornaram alterações pendentes. Isso não prova que o trabalho histórico esteja completo ou que os checks estejam verdes; exige confirmar o branch/commit e executar a validação em uma retomada autorizada.
+| Marco | Situação | Como foi comprovado |
+|---|---|---|
+| Etapas 0–6 (absorção, fundação, conversas, registros, vendas/atendimento, crescimento, analytics/surpresas) | Concluídas | Histórico + suíte atual verde (40 arquivos, 360 testes, incluindo `architecture.test.ts`). O `RELATORIO-SPRINT-M1-M2.md` detalha até a Etapa 1 e agora a Etapa 7; as Etapas 2–6 não têm seção própria no relatório (ver 5.6) |
+| Etapa 7 — G1 a G5 | **27,5 de 29 critérios comprovados (≈ 95%)** | Tabela da seção 3 |
+| Programa inteiro (8 marcos, peso igual) | **≈ 99%** | (7 + 0,95) ÷ 8 |
 
-## 2. Limite de segurança solicitado
+**Os "90%" do histórico estavam otimistas.** Na retomada, o `pnpm verify` **não estava verde** (1 erro de lint e 1 teste de arquitetura falhando), não havia teste de gramáticas nem de literais, os voice packs só estavam no diálogo de confirmação e o Laboratório não existia na interface. Tudo isso foi fechado nesta rodada.
 
-**Não continuar nem aplicar mudanças de implementação sem autorização explícita posterior.** Neste momento, apenas preparar a continuidade. Preservar código e dados; não remover temas legados, não executar migrações, não substituir arquivos, não publicar e não fazer push.
+## 2. O que foi feito nesta rodada
 
-Na retomada autorizada, trabalhar de forma incremental, com escopo front-end no monorepo `SeuMei` (`apps/seumei/erp` + `packages/matrizlib`), e conferir o diff após cada grupo de mudanças sensíveis.
+| Arquivo | Mudança |
+|---|---|
+| `apps/seumei/erp/src/screens/erp/relationship/broadcast-panel.tsx` | `Date.now()` no render trocado por `useNow()` (erro de lint `react-hooks/purity`) |
+| `apps/seumei/erp/src/screens/suite/today-queue.tsx` | Movido de `screens/crm/` para a suíte: o Início do ERP e o Hoje do CRM usam o mesmo componente sem violar a fronteira ERP ↛ CRM |
+| `screens/erp/home/home-screen.tsx`, `screens/crm/crm-today.tsx` | Importam de `@/screens/suite/today-queue` |
+| `packages/matrizlib/themes/src/grammar.ts` | `VoicePack` ganhou `dismiss` e `loadError`; concordância de gênero (corrigiu "Venda registrado."); `contrastPairsFor()` — mesma fonte de pares para o teste puro e o Laboratório |
+| `packages/matrizlib/themes/src/scope.tsx` + `index.ts` | `<Voice line="…" />`: fala de sistema da gramática ativa, usável a partir de componentes de servidor |
+| `packages/matrizlib/blocks/src/toast.tsx` | Rótulo de dispensar vem do pack |
+| `packages/matrizlib/blocks/src/overlay.tsx` | `ConfirmDialog.confirmLabel` opcional, padrão = `voice.confirm` |
+| `packages/matrizlib/primitives/src/flow.tsx` | `UndoToast`: "Desfazer" e dispensar vêm do pack |
+| `packages/matrizlib/ui/src/components.tsx` | `SystemState` (falha) usa `voice.loadError` (texto do Balcão idêntico ao anterior) |
+| `packages/matrizlib/shells/src/smart-sidebar.tsx` + `tokens/css/grammar.css` | Item do menu lê `--nav-item-h` (`data-slot="nav-item"`): Balcão 36 px (igual ao anterior), Painel e Cupom 30 px, Vitrine 40 px, Calmo 48 px (51 px com a base de 17 px) |
+| `apps/seumei/erp/src/screens/erp/system/appearance/grammar-lab.tsx` | **Laboratório** (nova aba "Gramática") |
+| `apps/seumei/erp/src/screens/erp/system/appearance/grammar-preview.tsx` | Prévias reais em `ThemeScope`: Início, Tabela (`DataTable` + vazio), Formulário, Conversa, toast com a voz da gramática |
+| `apps/seumei/erp/src/screens/erp/system/appearance/appearance-screen.tsx` | Aba `grammar` (`?aba=grammar`) |
+| `packages/matrizlib/themes/src/grammar.test.ts` (novo) | Registro, leitura tolerante, blocos CSS, movimento reduzido, voice packs, AA/AAA, snapshot do WhatsApp (30 testes) |
+| `packages/matrizlib/literals.test.ts` (novo) | Lint de literais da Regra 1 |
+| `docs/RELATORIO-SPRINT-M1-M2.md` | Seção 7 (Etapa 7) |
 
-## 3. Fontes e documentos que devem acompanhar a retomada
+## 3. Checklist da Etapa 7 com evidência
 
-Ler, nesta ordem, os documentos do repositório e os anexos originais da conversa:
+Legenda: ✅ comprovado · ◐ parcial (meio critério) · ⬜ pendente
 
-1. `docs/SEUMEI-ABSORCAO-CRM.md` — separação ERP/CRM, mapa de telas, contratos, decisões, riscos e requisitos das Etapas 0–7.
-2. `docs/RELATORIO-SPRINT-M1-M2.md` — auditoria das missões, critérios anteriores e progresso histórico.
-3. `docs/SEUMEI-CONTRATOS-API.md` — ports, eventos e desenho de SSO, se presente no checkout; o histórico diz que foi criado, mas confirmar existência e estado.
-4. Anexo **PLANO-FASE-FINAL** (histórico: F1/F2/F3 e lacunas das missões).
-5. Anexo **SEUMEI-GRAMATICAS-DS** (histórico: conceito Gramática × Tinta × Modo × Densidade, níveis de tokens, seis gramáticas, regras e G1–G5).
-6. Anexo **SEUMEI-PROMPT-GRAMATICAS-DS** (histórico: prompt e aceite detalhado para a biblioteca de DS).
-7. Anexo **SEUMEI-ABSORCAO-CRM** (histórico: arquitetura, escopo, eventos, LGPD, mobile, desempenho, surpresas e plano das etapas).
-8. Prompt original completo do usuário (registrado na conversa inicial, incluindo contrato de onboarding, fronteiras ERP/CRM, etapas e entregáveis).
-9. Referência CRM `matriz-crm-3-upUvE.zip`, se ainda necessária para conferir tokens WhatsApp; no histórico, a cópia de trabalho foi extraída em `/tmp/crm`. Confirmar que está disponível antes de depender dela.
+### G1 — Gramática e tokens (5 de 6)
+- ✅ `Grammar` tipado, ids registrados, `DEFAULT_GRAMMAR = 'balcao'`.
+- ✅ Leitura tolerante: ausente, desconhecido ou travado → Balcão (teste + HTML do servidor conferido no navegador).
+- ✅ `data-grammar` e `data-density` no `<html>`; `data-grammar-scope` / `data-density-scope` nas prévias, sem tocar no documento.
+- ✅ Temas antigos continuam como tintas; nada removido.
+- ◐ Balcão sem regressão: comprovado por tokens (o Balcão não tem bloco próprio) e por medida (menu com 36 px). **Falta o diff de pixels antes × depois** pedido no aceite.
+- ◐ Densidade: 2 níveis (`standard`, `compact`). A tabela da especificação cita também "operacional" e "espaçosa", e o padrão de densidade de cada gramática (`defaults.density`) ainda não é aplicado sozinho.
 
-Os anexos acima são fontes de requisito; não inventar conteúdo que não esteja no checkout/anexos. Caso um arquivo referido não exista no clone, registrar isso como bloqueio de acesso e usar a cópia da conversa quando disponível.
+### G2 — MatrizLib (3,75 de 4)
+- ◐ Button, Input, Select, Card/Panel, StatCard, Badge, Tabs, Dialog/Sheet, Toast, DataTable e Charts em tokens. Sidebar/Nav: só a densidade do item; as variantes **estruturais** (`topbar-large`, `rail`, `sidebar-labeled`) não trocam o shell.
+- ✅ Nenhum `if (grammar === …)`: as variantes vêm de CSS `[data-grammar]` + `data-slot`.
+- ✅ `literals.test.ts`: zero ocorrências (allowlist só dos arquivos que **são** a fonte das tintas).
+- ✅ Foco (`--focus-width/offset`, 3 px no Calmo) e `prefers-reduced-motion` / `data-motion=reduced` zerando duração e deslocamento (teste).
 
-## 4. O que já há de evidência para a Etapa 7
+### G3 — Gramáticas (5 de 5)
+- ✅ Balcão, Caderno, Painel, Vitrine, Calmo, WhatsApp.
+- ✅ Surpresas Lambe-lambe e Cupom com identidade própria; Balcão continua sendo o primeiro e o padrão.
+- ✅ WhatsApp `locked`, fora de `selectableGrammars()`, recusado em cookie e preferência, pintado só pelo CRM com `wppcrm`; snapshot dos tokens.
+- ✅ AA nas 12 combinações (+ 4 das surpresas); AAA (7:1) no Calmo em todos os pares.
+- ✅ Verde WhatsApp em texto pequeno via `--whatsapp-strong` (teste existente `crm-design-systems.test.ts`).
 
-Pelo histórico, já foram iniciados/registrados:
+### G4 — Voice packs (3 de 3)
+- ✅ Packs tipados: sucesso, criação, remoção, erro, tentar de novo, vazio, dica de vazio, confirmação, confirmar, cancelar, desfazer, dispensar, falha de carga.
+- ✅ Integrados em ConfirmDialog, Toast, UndoToast e SystemState; títulos de vazio continuam vindo das telas (são texto de domínio).
+- ✅ Testes: completude, Balcão idêntico ao texto atual, tom da tabela, gênero, fallback.
 
-- CSS de gramática com três níveis (primitivos, semânticos, componente), variações para Balcão, Caderno, Painel, Vitrine, Calmo, WhatsApp e duas gramáticas-surpresa (Lambe e Cupom), suporte a movimento reduzido e escopos de preview.
-- Migração inicial de estilos de Button, controles de formulário, painéis/cards, badges, overlays/toasts e DataTable para tokens.
-- Inclusão inicial de `data-slot` em componentes relevantes.
-- Tipo/registro de gramática e integração preliminar com preferência, cookie, primeiro paint e `AppearanceSync`.
-- Fontes para as gramáticas adicionadas com intenção de não pré-carregar todas.
+### G5 — Laboratório (6 de 6)
+- ✅ Prévias reais lado a lado (atual × candidata) em escopo isolado.
+- ✅ Tinta, modo, densidade e tela ao vivo; contraste medido nos tokens reais renderizados (alvo AA, AAA no Calmo).
+- ✅ "Aplicar só para mim" (respeita `policy.allowPersonal`) e "Aplicar para a empresa" (só com `settings.manage`).
+- ✅ Desfazer por 10 s no aviso (testado: Painel → Desfazer → Balcão, mesma rota).
+- ✅ Persistência tolerante: empresa + override pessoal; o WhatsApp do CRM só pinta o DOM e não sobrescreve o cookie.
+- ✅ Sem flash: script inline no `<head>` aplica a gramática do cookie antes do primeiro paint.
 
-**Não comprovado ainda:** a lista completa de arquivos migrados; aplicação consistente de variantes nos componentes requeridos; equivalência visual do Balcão; contrato/tokens congelados do WhatsApp; snapshots; AA/AAA em todas as combinações; voice packs; Laboratório de DS funcional; persistência e desfazer; ausência de flash; lint sem literais; compatibilidade de rotas/dados/funções; build e testes finais.
+### Verificação final (4,75 de 5)
+- ✅ `pnpm verify`: typecheck ok · lint 0 erros e 0 avisos · 40 arquivos, 360 testes.
+- ✅ `pnpm build:check`: ok, 99 páginas.
+- ◐ Navegador: 1280 e 360 px, claro e escuro, Início, Clientes (tabela), Laboratório (Início, Tabela, Formulário, Conversa) e inbox do CRM. Não foi feita a matriz completa "cada gramática × cada tela real do app" (o Laboratório cobre as quatro telas em cada gramática).
+- ✅ Trocar gramática não mudou rota, dados nem permissões.
+- ✅ Relatório atualizado.
 
-## 5. Pendências da Etapa 7 — checklist de retomada
+**Método:** critérios comprovados ÷ critérios totais = 27,5 ÷ 29 = **94,8%** na Etapa 7. Programa: (7 marcos + 0,948) ÷ 8 = **99,3%**.
 
-### G1 — Gramática e tokens
-- [ ] Auditar `packages/matrizlib/tokens`, `themes` e estilos globais contra o doc de gramáticas.
-- [ ] Confirmar `Grammar` tipado, registro de IDs, defaults compatíveis e tolerância a valor ausente/desconhecido (Balcão).
-- [ ] Garantir `data-grammar` e `data-density` no documento e escopos de preview sem alterar tinta/modo.
-- [ ] Confirmar que Balcão continua identidade principal e não sofre regressão visual; refinamento não pode descaracterizar.
-- [ ] Preservar temas/IDs antigos como tintas compatíveis; nenhuma remoção destrutiva.
+## 4. Limite de segurança (trava)
 
-### G2 — MatrizLib
-- [ ] Completar auditoria/migração de Button, Input, Select, Card, Badge, Tabs, Dialog/Sheet, DataTable, EmptyState, StatCard, Charts, Sidebar/Nav e Toast para tokens semânticos/de componente.
-- [ ] Substituir estilos hard-coded só onde seguro, sem mudanças acidentais de layout nem dependência de `if (grammar === ...)` espalhada.
-- [ ] Adicionar teste/lint focado para literais proibidos (`rounded-[`, `shadow-[`, hex de cor e durações), com allowlist explícita apenas se necessária e justificada.
-- [ ] Confirmar estados de foco, teclado e `prefers-reduced-motion`.
+Não fazer sem autorização explícita: trocar a estrutura do shell (topo/trilho), criar níveis novos de densidade, migrar dados de preferência, publicar, fazer push ou remover temas legados. Backend e SSO continuam fora do escopo do front-end.
 
-### G3 — Gramáticas
-- [ ] Validar seis gramáticas-base: Balcão, Caderno, Painel, Vitrine, Calmo e WhatsApp travada.
-- [ ] Conferir as duas surpresas (Lambe e Cupom) como gramáticas distintas, com identidade real e sem deslocar Balcão da posição padrão.
-- [ ] Confirmar WhatsApp `locked`, excluída de edição/aplicação indevida, e snapshot estável dos tokens relevantes.
-- [ ] Confirmar AA nas combinações de gramática × modo claro/escuro (12 pares para seis gramáticas) e AAA para Calmo, com teste puro sobre tokens.
-- [ ] Confirmar contraste do verde WhatsApp em texto pequeno pela variante forte apropriada.
+## 5. Próximos passos (para chegar a 100%)
 
-### G4 — Voice packs
-- [ ] Adicionar packs tipados para sucesso, erro, vazio e confirmação.
-- [ ] Integrar em toast, EmptyState e confirmações sem reescrever textos de domínio indevidamente.
-- [ ] Testar seleção por gramática e fallback para português/Balcão.
+1. **Diff visual do Balcão (G1).** Gerar capturas do commit `1fb4c8b` (antes desta rodada) e do atual em Início, Clientes, um formulário e o inbox, a 360 e 1280 px, no claro e no escuro, e comparar pixel a pixel. Aceite: diferença zero (ou só o que for intencional, documentado).
+2. **Densidade em 4 níveis (G1).** Adicionar `operational` e `spacious` a `Density` (`domain/theme/policy.ts`) e ao CSS (`seumei.css` `[data-density=…]`), com leitura tolerante (valor desconhecido → `standard`). Opção "Usar a densidade da gramática" que aplica `defaults.density`. Exige ajustar o `SegmentedControl` em Para você, Empresa e no Laboratório.
+3. **Variantes estruturais de navegação (G2).** `nav: 'topbar-large'` (Vitrine), `'rail'` (WhatsApp, já existe `ExperienceRail`), `'sidebar-labeled'` (Calmo: rótulos sempre visíveis, sem modo trilho) e `'sidebar-ruled'` (Caderno: divisores tracejados). Ler a variante de `findGrammar(useGrammarId()).variants.nav` **em um só lugar** (`WorkspaceShell`), nunca espalhado.
+4. **Matriz completa no navegador.** As 8 gramáticas × claro/escuro × 360/1280 em Início, Clientes, Novo cliente e `/crm/inbox`. Registrar só os problemas.
+5. **Fontes.** As fontes das gramáticas já são declaradas com `preload: false` (só baixam quando usadas). Opcional: mover Fraunces também para `preload: false` se nenhum tema da tinta a usar.
+6. **Relatório das Etapas 2–6.** O `RELATORIO-SPRINT-M1-M2.md` não tem seções próprias para elas. Escrever um resumo a partir do código e dos testes (`domain/crm/*`, `domain/relationship/*`, `screens/crm/*`) — sem mudar código.
+7. **Backend (fora do escopo do front-end).** Persistir `grammar` na empresa e o override por membro na API real; transporte da outbox; SSO pelo Hub (ver `SEUMEI-CONTRATOS-API.md`).
 
-### G5 — Laboratório de DS em Aparência
-- [ ] Comparar prévias reais, lado a lado, em escopo isolado (`ThemeScope` ou equivalente), sem interferir na tela ativa.
-- [ ] Incluir tinta, modo e densidade em tempo real e verificador de contraste legível.
-- [ ] Implementar “Aplicar só para mim” e “Aplicar para a empresa” de acordo com a política/permissão existente.
-- [ ] Incluir desfazer de 10 segundos e estados de sucesso/erro acessíveis.
-- [ ] Persistência tolerante: gramática da empresa + override do membro; a experiência WhatsApp do CRM não deve sobrescrever a preferência persistida global.
-- [ ] Evitar flash de tema/gramática no primeiro paint; comprovar a estratégia existente do script de `<head>`.
+## 6. Documentos de referência (anexar na próxima conversa)
 
-## 6. Verificação final necessária (não executada neste turno)
+1. Prompt original completo do usuário (conversa inicial: contrato de onboarding, fronteiras ERP/CRM, etapas, entregáveis).
+2. `SEUMEI-PROMPT-GRAMATICAS-DS.md` — prompt e aceite da biblioteca de DS (G1–G5, regras, verificação por etapa).
+3. `SEUMEI-GRAMATICAS-DS.md` — doc auxiliar: Gramática × Tinta × Modo × Densidade, 3 níveis de tokens, tabela das 6 gramáticas, interface `Grammar`, Laboratório, 6 regras, aceite G1–G5.
+4. Este documento (`docs/CONTINUIDADE-ETAPA-7-VERIFICACAO-FINAL.md`).
+5. `docs/RELATORIO-SPRINT-M1-M2.md` — seções 5–7.
+6. `docs/SEUMEI-CONTRATOS-API.md` — ports, eventos, SSO (presente no repositório).
+7. Anexos históricos, se ainda existirem: **PLANO-FASE-FINAL** (F1/F2/F3), **SEUMEI-ABSORCAO-CRM** (arquitetura, LGPD, mobile, plano das etapas) e o zip `matriz-crm-3` (tokens originais do WhatsApp). `docs/SEUMEI-ABSORCAO-CRM.md` **não está** no repositório; usar o anexo.
 
-Fazer na retomada aprovada; usar scripts realmente definidos no `package.json` do monorepo e não presumir comandos inexistentes.
+Mapa rápido do código da Etapa 7:
 
-1. **Antes de alterar:** confirmar branch/commit, `git status`, existência dos documentos e dependências do workspace; ler `package.json`, config de lint e scripts de validação.
-2. **Verificação técnica:** executar o conjunto exigido pelo repositório (incluindo `pnpm verify` e `pnpm build:check`, conforme disponíveis), testes de tokens/gramáticas/contraste/snapshot, typecheck e lint. Registrar contagens, avisos e falhas reais.
-3. **Acessibilidade:** teclado/foco, nomes acessíveis, zoom/reflow e reduced motion. Cobrir AA/AAA automatizado e uma verificação manual breve dos pontos de maior risco.
-4. **Navegador:** smoke test responsivo em 360 e 1280 px, modo claro e escuro, nas telas reais pedidas nos docs — Início, uma tabela, um formulário e inbox/CRM — nas gramáticas disponíveis. O usuário dispensou rodada visual extensa e screenshots; não produzir prints em massa. Registrar apenas resultados e problemas.
-5. **Regressão funcional:** confirmar que trocar gramática não altera rotas, dados, permissões nem ações; CRM WhatsApp usa a aparência travada; instalação/conector e outbox permanecem com fonte única.
-6. **Fechamento:** atualizar `docs/RELATORIO-SPRINT-M1-M2.md` (ou renomear somente com cuidado e referências ajustadas), incluir Etapa 7, evidências, pendências e limitações de backend; revisar o diff integral e confirmar nenhum segredo/dado pessoal.
-7. **Aceite 100%:** todas as caixas do checklist e etapas 0–7 com evidência, verificações verdes e relatório atualizado. Dependências de backend/SSO devem permanecer explicitamente fora do escopo, sem serem contadas como falha do front-end.
+- Tokens: `packages/matrizlib/tokens/css/grammar.css` (gramáticas) e `seumei.css` (tintas, modo, densidade)
+- Registro e voz: `packages/matrizlib/themes/src/grammar.ts`; hooks `useGrammarId`, `useVoice` e `<Voice>` em `scope.tsx`
+- Sincronização e persistência: `apps/seumei/erp/src/screens/suite/appearance.tsx` (`useGrammar`, `AppearanceSync`), `domain/theme/shell.ts` (`GRAMMAR_COOKIE`), `domain/theme/preferences.ts`, `app/layout.tsx` (`firstPaintScript`), `mocks/store.tsx` (`setGrammar`)
+- Laboratório: `screens/erp/system/appearance/grammar-lab.tsx` e `grammar-preview.tsx`
+- Testes: `themes/src/grammar.test.ts`, `packages/matrizlib/literals.test.ts`, `domain/theme/crm-design-systems.test.ts`, `architecture.test.ts`
 
-## 7. Composição para continuar em uma nova conversa
-
-Anexar/colar na nova conversa: **(a)** o prompt original completo do usuário; **(b)** este documento; **(c)** os documentos de referência listados na seção 3, especialmente os dois anexos novos de gramáticas; **(d)** se possível, o ZIP CRM original. Assim o contexto de requisitos é preservado sem depender do histórico da conversa.
-
-### Prompt novo de retomada (usar somente após liberar a implementação)
+## 7. Prompt novo (prompt antigo + doc auxiliar + o que falta da Etapa 7 + verificação final)
 
 ```text
-Estamos continuando o monorepo SeuMei. Leia integralmente o prompt original anexado e este documento `docs/CONTINUIDADE-ETAPA-7-VERIFICACAO-FINAL.md`, além dos documentos de referência listados nele: absorção CRM, relatório de sprint, plano de fase final, especificação de gramáticas e prompt de gramáticas. Leia também os arquivos atuais do checkout; o histórico não substitui a inspeção do estado real.
+Trabalhe no monorepo SeuMei (packages/matrizlib + apps/seumei/erp). Escopo 100% front-end.
+Textos de interface em português.
 
-Escopo: concluir a Etapa 7 (G1–G5) e a verificação final, front-end apenas. O usuário pediu para manter a implementação congelada até uma autorização explícita; não altere código antes dessa autorização. Quando autorizada, faça mudanças pequenas, auditáveis e reversíveis, preservando dados e temas legados. Balcão permanece o padrão principal e deve continuar reconhecivelmente SeuMei; preserve WhatsApp travada. As duas gramáticas-surpresa Lambe e Cupom já aparecem no histórico como iniciadas: confirme sua presença e identidades no código antes de editar.
+LEIA PRIMEIRO, nesta ordem:
+1. docs/CONTINUIDADE-ETAPA-7-VERIFICACAO-FINAL.md (estado real, checklist com evidência, próximos passos)
+2. SEUMEI-GRAMATICAS-DS.md (anexo: conceito, tokens, as 6 gramáticas, variantes, laboratório, regras, etapas)
+3. SEUMEI-PROMPT-GRAMATICAS-DS.md (anexo: prompt e aceite G1–G5)
+4. docs/RELATORIO-SPRINT-M1-M2.md (seções 5–7) e docs/SEUMEI-CONTRATOS-API.md
+5. O prompt original completo e os anexos PLANO-FASE-FINAL e SEUMEI-ABSORCAO-CRM, se enviados
+Depois leia o código citado na seção 6 da continuidade. O histórico não substitui a inspeção do checkout.
 
-Primeiro, faça auditoria dos arquivos, do branch/diff, dos scripts e de cada critério G1–G5. Não assuma que o trabalho histórico está válido: rode checks após a autorização e registre evidências. Feche apenas lacunas confirmadas. Não introduza backend nem altere contratos fora do escopo. Preserve separação ERP/CRM, persistência tolerante, acessibilidade e compatibilidade com IDs antigos.
+CONTEXTO: Design System = Gramática (data-grammar) × Tinta (data-theme) × Modo (data-mode) ×
+Densidade (data-density). G1–G5 estão implementados e verificados (Etapa 7 ≈ 95%, programa ≈ 99%).
+Balcão é o padrão e não pode mudar; WhatsApp é travada (locked, snapshot); Lambe-lambe e Cupom são
+as surpresas. pnpm verify e pnpm build:check estavam verdes no fim da última rodada.
 
-Critérios: tokens em três níveis; `data-grammar`/`data-density`; componentes MatrizLib adotando tokens/variantes; snapshots do WhatsApp; contraste AA em todas as gramáticas × modos e AAA no Calmo; voice packs; Laboratório de DS com preview real, aplicação pessoal/empresa e desfazer; ausência de flash; lint/teste para literais; reduced motion; Balcão padrão sem descaracterização; duas gramáticas-surpresa distintas. Complete o smoke test enxuto em 360/1280, claro/escuro nas telas relevantes, execute `pnpm verify` e `pnpm build:check` (ou os scripts equivalentes confirmados no monorepo), e atualize o relatório de sprint.
+ANTES DE MUDAR QUALQUER COISA: confirme branch/commit, git status, e rode pnpm verify. Se não estiver
+verde, corrija isso primeiro e registre a causa.
 
-No final, entregue: status por G1–G5 e por etapas 0–7; percentual com método explícito; testes e resultados concretos; arquivos alterados; riscos e itens de backend ainda pendentes. Não declare 100% sem evidência de aceite para cada critério. Se surgir decisão sensível ou risco de perda de dados, pare e pergunte antes de agir.
+ENTREGAS que faltam, em ordem (seção 5 da continuidade):
+P1 Diff visual do Balcão: capturas do commit 1fb4c8b × atual em Início, Clientes, Novo cliente e
+   /crm/inbox, 360 e 1280 px, claro e escuro. Aceite: diferença zero ou só mudança intencional documentada.
+P2 Densidade em 4 níveis (standard, compact, operational, spacious) com leitura tolerante e a opção
+   "Usar a densidade da gramática" (defaults.density). Sem migração destrutiva.
+P3 Variantes estruturais de navegação (topbar-large, rail, sidebar-labeled, sidebar-ruled) lidas em um
+   só lugar (WorkspaceShell) a partir de findGrammar(id).variants.nav. Nada de if (grammar === …)
+   espalhado. Balcão continua com a sidebar atual.
+P4 Matriz no navegador: 8 gramáticas × claro/escuro × 360/1280 em Início, Clientes, Novo cliente e
+   inbox. Registrar só problemas, sem prints em massa.
+P5 Resumo das Etapas 2–6 no relatório, a partir do código e dos testes, sem mudar código.
+
+REGRAS (iguais às do doc auxiliar): só tokens nos componentes (literals.test.ts tem de continuar
+zerado); next/font só da gramática ativa; trocar gramática não muda rotas, dados nem funções; AA em
+toda gramática × modo e AAA no Calmo (grammar.test.ts); prefers-reduced-motion respeitado;
+persistência tolerante (padrão balcao) com override por usuário; sem flash (script inline no head).
+Não introduza backend nem mexa em contratos de API. Se surgir risco de perda de dados ou decisão
+sensível, pare e pergunte.
+
+VERIFICAÇÃO FINAL: pnpm verify, pnpm build:check e o smoke test de P4. Atualize o relatório e a
+continuidade com o checklist (✅/◐/⬜), o percentual com método explícito (critérios comprovados ÷
+total), os arquivos alterados e as pendências de backend. Não declare 100% sem evidência de cada critério.
 ```
-
-## 8. Como calcular a conclusão ao final
-
-Usar checklist ponderado e evidência:
-
-- Etapas 0–6: validar no relatório/histórico e marcar apenas critérios comprovados.
-- Etapa 7: contar G1–G5 por critérios de aceite comprovados, não por quantidade de código escrito.
-- Percentual = critérios comprovados ÷ critérios totais × 100, com critérios bloqueados declarados separadamente.
-- Considerar 100% somente quando todos os critérios de front-end e verificação final estiverem comprovados. SSO/backend e integrações reais seguem como pendências fora do escopo, se assim confirmarem os documentos.

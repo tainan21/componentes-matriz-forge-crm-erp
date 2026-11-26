@@ -13,12 +13,13 @@ import { MzLink } from '@matriz/react-utils'
 import { useUrlTab } from '@/screens/erp/common/use-url-tab'
 import { type ColorMode, findTheme } from '@matriz/themes'
 import { DesignSystemPanel } from './design-system-panel'
+import { GrammarLab } from './grammar-lab'
 import { LookPreview, type PreviewLook } from './look-preview'
 import { SuggestionsPanel } from './suggestions'
 import { ThemeAllowList, ThemeGallery, traitsLabel } from './theme-gallery'
 
-type Tab = 'me' | 'company' | 'suggest' | 'system'
-const TABS: readonly Tab[] = ['me', 'company', 'suggest', 'system']
+type Tab = 'me' | 'company' | 'grammar' | 'suggest' | 'system'
+const TABS: readonly Tab[] = ['me', 'company', 'grammar', 'suggest', 'system']
 
 const MODE_OPTIONS: { value: ColorMode; label: string; icon: ReactNode }[] = [
   { value: 'light', label: 'Claro', icon: <Sun aria-hidden="true" /> },
@@ -376,6 +377,7 @@ export function DesignScreen() {
             items={[
               { value: 'me', label: 'Para você' },
               { value: 'company', label: 'Empresa' },
+              { value: 'grammar', label: 'Gramática' },
               { value: 'suggest', label: 'Sugestões' },
               { value: 'system', label: 'Design system' },
             ]}
@@ -395,6 +397,7 @@ export function DesignScreen() {
           setPolicy={setPolicy}
         />
       )}
+      {tab === 'grammar' && <GrammarLab />}
       {tab === 'suggest' && (
         <SuggestionsPanel
           niche={snapshot.setup.businessNiche}

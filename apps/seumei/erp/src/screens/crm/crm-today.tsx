@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { PageHeader, PageLayout, Panel } from '@matriz/blocks'
 import { Checkbox } from '@matriz/primitives'
 import { useMembers } from './crm-dialogs'
-import { TodayQueueList, useTodayActions } from './today-queue'
+import { TodayQueueList, useTodayActions } from '@/screens/suite/today-queue'
 
 export function CrmToday() {
   const all = useTodayActions()

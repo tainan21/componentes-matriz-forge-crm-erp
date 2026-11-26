@@ -156,14 +156,15 @@ export function SmartSidebar({
       <MzLink
         href={it.href}
         aria-current={active ? 'page' : undefined}
+        data-slot="nav-item"
         data-tour={scope === 'pinned' ? undefined : it['data-tour']}
         onClick={() => {
           setQuery('')
           onNavigate?.()
         }}
         className={cn(
-          'relative isolate flex h-9 items-center gap-2.5 rounded-xl text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px] [&_svg]:shrink-0',
-          rail ? 'w-9 justify-center' : 'px-2.5',
+          'relative isolate flex h-(--nav-item-h) items-center gap-2.5 rounded-xl text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px] [&_svg]:shrink-0',
+          rail ? 'w-(--nav-item-h) justify-center' : 'px-2.5',
           active ? 'text-primary-foreground' : 'text-foreground/75 hover:bg-foreground/[0.06] hover:text-foreground',
         )}
       >

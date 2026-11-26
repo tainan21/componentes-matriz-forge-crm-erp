@@ -51,3 +51,10 @@ export function useGrammarId(): GrammarId {
 export function useVoice(): VoicePack {
   return voiceOf(useGrammarId())
 }
+
+type VoiceLine = { [K in keyof VoicePack]: VoicePack[K] extends string ? K : never }[keyof VoicePack]
+
+/** A fixed system line of the active grammar, usable from server components (client island). */
+export function Voice({ line }: { line: VoiceLine }) {
+  return useVoice()[line]
+}

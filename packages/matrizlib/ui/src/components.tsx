@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, CircleDashed, CloudOff, FlaskConical, LineChart, Lock, Minus, ShieldCheck, Sparkles, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Badge } from '@matriz/primitives'
+import { Voice } from '@matriz/themes'
 import { cn } from '@matriz/react-utils'
 import { TONE_CLASSES, type Provenance, type Tone } from '@matriz/tokens'
 
@@ -180,7 +181,7 @@ export function EmptyState({
 export function SystemState({ kind, title, description, action }: { kind: 'no-access' | 'error' | 'offline' | 'not-installed'; title?: string; description?: ReactNode; action?: ReactNode }) {
   const map = {
     'no-access': { icon: <Lock aria-hidden="true" />, title: 'Seu papel não permite esta área', description: 'Peça a quem administra a empresa para revisar suas capacidades. Nenhum dado foi exibido.' },
-    error: { icon: <TriangleAlert aria-hidden="true" />, title: 'Não conseguimos carregar agora', description: 'Falha técnica temporária. Seus dados não foram alterados. Tente novamente.' },
+    error: { icon: <TriangleAlert aria-hidden="true" />, title: <Voice line="loadError" />, description: 'Falha técnica temporária. Seus dados não foram alterados. Tente novamente.' },
     offline: { icon: <CloudOff aria-hidden="true" />, title: 'Você está sem conexão', description: 'Mostrando a última leitura. Ações ficam pausadas até a conexão voltar.' },
     'not-installed': { icon: <CircleDashed aria-hidden="true" />, title: 'Módulo não ativado nesta empresa', description: 'Ative em Configurações → Módulos. Nada é apagado ao desativar.' },
   }[kind]

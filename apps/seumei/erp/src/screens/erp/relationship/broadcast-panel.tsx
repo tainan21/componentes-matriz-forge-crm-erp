@@ -6,7 +6,7 @@ import { messageTemplatesFromErp, recipientsFromErp, suppressedPhones } from '@/
 import { approvedTemplates, TEMPLATE_CATEGORY_META, WHATSAPP_LIMITS } from '@/domain/messaging/templates'
 import { BLOCK_META, broadcastTotals, COST_PER_MESSAGE_CENTS, DEFAULT_RULES, EMPTY_SEGMENT, planBroadcast, rehearseBroadcast, type SegmentRule } from '@/domain/relationship/broadcast'
 import { fmtDateTime, integer, money } from '@/formatters'
-import { useErp, useErpActions } from '@/mocks/store'
+import { useErp, useErpActions, useNow } from '@/mocks/store'
 import type { Campaign, CustomerStage } from '@/mocks/types'
 import { useExperience } from '@/screens/suite/experience'
 import { Callout, Dialog, Panel, PhoneMessagePreview, useToast } from '@matriz/blocks'
@@ -93,7 +93,7 @@ function BroadcastDialog({ campaign, onClose }: { campaign: Campaign; onClose: (
   const [when, setWhen] = useState<string>('')
   const template = templates.find((t) => t.id === templateId) ?? null
   const recipients = useMemo(() => recipientsFromErp(state), [state])
-  const nowMs = Date.now()
+  const nowMs = useNow()
   const scheduledAtMs = when ? Date.parse(when) : null
   const plan = planBroadcast({ recipients, rule, template, suppressed: suppressedPhones(state), nowMs, scheduledAtMs })
   const blockedTotal = plan.blocked.reduce((a, b) => a + b.count, 0)

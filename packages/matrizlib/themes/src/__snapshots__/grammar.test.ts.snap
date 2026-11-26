@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`WhatsApp (travada) > tokens de gramática congelados em snapshot 1`] = `
+{
+  "--button-lift": "0px",
+  "--button-press": "0px",
+  "--button-primary-border-width": "var(--border-0)",
+  "--chart-radius": "var(--radius-2)",
+  "--chart-stroke": "2px",
+  "--control-h": "calc(var(--spacing) * 9)",
+  "--dur-base": "200ms",
+  "--dur-quick": "140ms",
+  "--elev-1": "none",
+  "--elev-2": "none",
+  "--hard-shadow": "none",
+  "--hard-shadow-lg": "none",
+  "--icon-stroke": "2",
+  "--motion-base": "180ms",
+  "--motion-fast": "140ms",
+  "--nav-item-h": "calc(var(--spacing) * 9)",
+  "--panel-border-width": "var(--border-0)",
+  "--panel-shadow": "none",
+  "--radius": "0.5rem",
+  "--row-py": "calc(var(--spacing) * 2)",
+  "--table-zebra": "transparent",
+  "--title-size": "var(--font-size-6)",
+  "--title-size-md": "var(--font-size-7)",
+  "--title-tracking": "-0.01em",
+  "--title-weight": "600",
+  "--type-display": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif",
+  "--type-display-tracking": "-0.01em",
+  "--type-display-weight": "600",
+  "--type-sans": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif",
+  "--type-scale": "1.15",
+}
+`;

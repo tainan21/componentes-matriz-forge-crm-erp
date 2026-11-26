@@ -3,6 +3,7 @@
 import { AlertCircle, CheckCircle2, Info, TriangleAlert, X } from 'lucide-react'
 import { createContext, type ReactNode, use, useCallback, useMemo, useRef, useState } from 'react'
 import { cn } from '@matriz/react-utils'
+import { useVoice } from '@matriz/themes'
 
 export type ToastTone = 'success' | 'error' | 'info' | 'warning'
 
@@ -76,6 +77,7 @@ const ICONS: Record<ToastTone, ReactNode> = {
 
 function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
   const tone = item.tone ?? 'success'
+  const voice = useVoice()
   return (
     <div
       data-slot="toast"
@@ -102,7 +104,7 @@ function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) 
           {item.action.label}
         </button>
       )}
-      <button type="button" onClick={onDismiss} className="shrink-0 rounded-lg p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Dispensar">
+      <button type="button" onClick={onDismiss} className="shrink-0 rounded-lg p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label={voice.dismiss}>
         <X className="size-4" aria-hidden="true" />
       </button>
     </div>

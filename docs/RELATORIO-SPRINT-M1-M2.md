@@ -97,3 +97,23 @@ Decisões da seção 10: 1, 3 e 4 resolvidas no pedido; **2 = por papel** (atend
 **Validação:** typecheck ok · lint 0 erros, 0 avisos · 32 arquivos, 282 testes · `build:check` ok · navegador: `/crm` e `/crm/settings` em 1280 (claro e escuro) nas duas experiências, `/crm/tasks` em 360 escuro sem rolagem horizontal, `?nova=1` abre e limpa a URL, ⌘K do ERP lista as páginas do CRM com o vocabulário da pessoa, tema do ERP continua `balcao` depois de usar o `wppcrm`.
 
 **Pendências:** papéis reais vêm do Hub (hoje do mock de membros); o primeiro paint do CRM no WhatsApp ainda sai com o tema do ERP e troca na hidratação (o servidor não conhece a experiência; resolver com um cookie próprio do CRM na Etapa 7). O início da experiência WhatsApp passa a ser `/crm/inbox` quando a Etapa 2 marcar a rota como pronta.
+
+## 7. Etapa 7 — Design systems por gramática (G1–G5)
+
+Referências: `SEUMEI-GRAMATICAS-DS.md` (conceito, tabela das 6 gramáticas, regras, G1–G5) e `SEUMEI-PROMPT-GRAMATICAS-DS.md` (aceite). Continuidade e próximos passos: `docs/CONTINUIDADE-ETAPA-7-VERIFICACAO-FINAL.md`.
+
+**Estado encontrado na retomada:** `typecheck` ok, mas `lint` com 1 erro (`Date.now()` no render de `broadcast-panel.tsx`) e 1 teste de arquitetura quebrado (`screens/erp/home` importava `@/screens/crm/today-queue`). Não havia teste de gramática, teste de literais nem Laboratório na UI.
+
+| Etapa | O que existe agora | Evidência |
+|---|---|---|
+| G1 Tokens + Grammar | `tokens/css/grammar.css` com 3 níveis (primitivos, semânticos, de componente), `[data-grammar]` / `[data-grammar-scope]`, `data-density` (`standard`/`compact`). `themes/src/grammar.ts`: `GrammarDefinition`, `GRAMMARS`, `normalizeGrammar` tolerante, `selectableGrammars`. Balcão não tem bloco próprio: herda os valores anteriores da tinta | teste "leitura tolerante"; altura do item de menu no Balcão = 36 px (igual ao `h-9` anterior) |
+| G2 Primitivos/blocos | Button, Input/Select (`data-slot=control`), Panel/Card, StatCard, Badge, Dialog/Sheet, Toast, DataTable, Charts (`--chart-stroke/--chart-radius`) e item do menu lateral (`--nav-item-h`) lendo tokens; variantes por CSS `[data-grammar]`, sem `if (grammar === …)` | `packages/matrizlib/literals.test.ts`: 0 ocorrências de `rounded-[`, `shadow-[`, `duration-` ou `#hex` (allowlist só `themes/registry.ts` e `themes/recipe.ts`, que são a fonte das tintas) |
+| G3 Gramáticas | Balcão, Caderno, Painel, Vitrine, Calmo, WhatsApp (`locked`, só com a tinta `wppcrm`) + surpresas Lambe-lambe e Cupom | `themes/src/grammar.test.ts`: 16 combinações gramática × claro/escuro (12 da especificação + 4 das surpresas) passam AA; Calmo passa AAA (7:1) em todos os pares; snapshot dos tokens do WhatsApp |
+| G4 Voice packs | `VoicePack` com sucesso, erro, vazio, confirmação, desfazer, dispensar e falha de carga, com concordância de gênero. Ligado em ConfirmDialog (cancelar/confirmar), Toast (dispensar), UndoToast (desfazer/dispensar) e SystemState (falha). `Voice` = ilha client para componentes de servidor | testes de voz: falas completas, Balcão idêntico ao texto atual, tom da tabela da especificação, gênero |
+| G5 Laboratório | Aba **Aparência → Gramática** (`?aba=grammar`): escolha com prévias reais (Início, Tabela, Formulário, Conversa) em `ThemeScope`, atual × candidata lado a lado, tinta/modo/densidade ao vivo, contraste medido nos tokens reais da prévia, "Aplicar só para mim" / "Aplicar para a empresa" e desfazer por 10 s. Sem flash: script inline no `<head>` lê o cookie `seumei_grammar` | navegador (abaixo) |
+
+**Correções colaterais:** `today-queue.tsx` movido para `screens/suite/` (usado pelo Início do ERP e pelo Hoje do CRM, fronteira respeitada); `broadcast-panel.tsx` usa `useNow()`.
+
+**Validação:** `pnpm verify` ok (typecheck · lint 0 erros, 0 avisos · 40 arquivos, 360 testes) · `pnpm build:check` ok (99 páginas). Navegador, 1280 e 360 px: Início e Clientes carregam; Laboratório com Caderno (claro) e Painel (escuro, tabela em grade + mono); "Aplicar só para mim" pinta `html[data-grammar=painel]` e grava o cookie; "Desfazer" volta ao Balcão sem trocar de rota; HTML do servidor já sai com a gramática do cookie (válida → mantida; desconhecida ou `whatsapp` → `balcao`); 360 px sem rolagem horizontal.
+
+**Limites conhecidos (não bloqueiam o aceite do front-end, ver continuidade):** densidade tem 2 níveis (a tabela pede também "operacional" e "espaçosa"); variantes estruturais de navegação (`topbar-large` da Vitrine, `rail` do WhatsApp, `sidebar-labeled` do Calmo) estão no registro, mas o shell ainda não troca de estrutura; a comparação Balcão antes × depois foi feita por tokens e medidas, não por diff de pixels; persistência da gramática é do repositório mock (backend real pendente).

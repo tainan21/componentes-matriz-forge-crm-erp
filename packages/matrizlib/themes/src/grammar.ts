@@ -21,6 +21,10 @@ export interface VoicePack {
   confirm: string
   cancel: string
   undo: string
+  /** Accessible name of the close button of toasts and notices. */
+  dismiss: string
+  /** Title of the technical-failure state (data could not be loaded). */
+  loadError: string
 }
 
 export interface GrammarVariants {
@@ -52,6 +56,12 @@ export interface GrammarDefinition {
 }
 
 const firstUpper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+/** Portuguese agreement for the noun passed to the voice ("venda" → feminine, "cliente" → masculine). */
+const FEMININE = /(a|agem|ção|são|dade|ez)$/i
+const isFem = (w: string) => FEMININE.test(w.trim())
+/** `ag('venda', 'salvo')` → "salva". Works for -o adjectives/participles. */
+const ag = (w: string, masc: string) => (isFem(w) ? masc.replace(/o$/, 'a').replace(/O$/, 'A') : masc)
+const art = (w: string, m: string, f: string) => (isFem(w) ? f : m)
 
 export const GRAMMARS: GrammarDefinition[] = [
   {
@@ -65,17 +75,19 @@ export const GRAMMARS: GrammarDefinition[] = [
     contrastTarget: 'AA',
     variants: { button: 'solid', card: 'elevated', table: 'zebra', empty: 'illustrated', nav: 'sidebar' },
     voice: {
-      saved: (w) => `${firstUpper(w)} salvo.`,
-      created: (w) => `${firstUpper(w)} registrado.`,
-      removed: (w) => `${firstUpper(w)} removido.`,
+      saved: (w) => `${firstUpper(w)} ${ag(w, 'salvo')}.`,
+      created: (w) => `${firstUpper(w)} ${ag(w, 'registrado')}.`,
+      removed: (w) => `${firstUpper(w)} ${ag(w, 'removido')}.`,
       error: 'Não deu certo. Nada foi perdido.',
       retry: 'Tentar de novo',
-      emptyTitle: (w) => `Nenhum ${w} ainda`,
+      emptyTitle: (w) => `${art(w, 'Nenhum', 'Nenhuma')} ${w} ainda`,
       emptyHint: 'Quando houver, aparece aqui.',
       confirmTitle: (w) => `Remover ${w}?`,
       confirm: 'Confirmar',
       cancel: 'Cancelar',
       undo: 'Desfazer',
+      dismiss: 'Dispensar',
+      loadError: 'Não conseguimos carregar agora',
     },
     defaults: { density: 'standard', mode: 'light' },
   },
@@ -90,17 +102,19 @@ export const GRAMMARS: GrammarDefinition[] = [
     contrastTarget: 'AA',
     variants: { button: 'outline-underline', card: 'ruled', table: 'typographic', empty: 'quote', nav: 'sidebar-ruled' },
     voice: {
-      saved: (w) => `Pronto, anotamos ${w === 'venda' ? 'sua venda' : `o ${w}`}.`,
-      created: (w) => `Pronto, ${w} anotado no caderno.`,
+      saved: (w) => `Pronto, anotamos ${art(w, 'seu', 'sua')} ${w}.`,
+      created: (w) => `Pronto, ${w} ${ag(w, 'anotado')} no caderno.`,
       removed: (w) => `Riscamos ${w} da lista.`,
       error: 'Algo não saiu como esperado. Vamos tentar de novo?',
       retry: 'Tentar outra vez',
-      emptyTitle: (w) => `Página em branco: nenhum ${w} por aqui`,
+      emptyTitle: (w) => `Página em branco: ${art(w, 'nenhum', 'nenhuma')} ${w} por aqui`,
       emptyHint: '“Todo caderno começa vazio.” Registre o primeiro quando quiser.',
       confirmTitle: (w) => `Quer mesmo riscar ${w}?`,
       confirm: 'Sim, riscar',
       cancel: 'Deixar como está',
       undo: 'Desfazer',
+      dismiss: 'Fechar',
+      loadError: 'Essa página não abriu agora',
     },
     defaults: { density: 'standard', mode: 'light' },
   },
@@ -115,9 +129,9 @@ export const GRAMMARS: GrammarDefinition[] = [
     contrastTarget: 'AA',
     variants: { button: 'rect-shortcut', card: 'boxed-header', table: 'grid', empty: 'terse', nav: 'sidebar-dense' },
     voice: {
-      saved: (w) => `OK · ${w.toUpperCase()} SALVO`,
-      created: (w) => `OK · ${w.toUpperCase()} REGISTRADO`,
-      removed: (w) => `OK · ${w.toUpperCase()} REMOVIDO`,
+      saved: (w) => `OK · ${w.toUpperCase()} ${ag(w, 'SALVO')}`,
+      created: (w) => `OK · ${w.toUpperCase()} ${ag(w, 'REGISTRADO')}`,
+      removed: (w) => `OK · ${w.toUpperCase()} ${ag(w, 'REMOVIDO')}`,
       error: 'ERRO · OPERAÇÃO NÃO CONCLUÍDA',
       retry: 'REPETIR',
       emptyTitle: (w) => `0 ${w.toUpperCase()}`,
@@ -126,6 +140,8 @@ export const GRAMMARS: GrammarDefinition[] = [
       confirm: 'EXECUTAR',
       cancel: 'ESC',
       undo: 'DESFAZER',
+      dismiss: 'FECHAR',
+      loadError: 'ERRO · FALHA AO CARREGAR',
     },
     defaults: { density: 'compact', mode: 'dark' },
   },
@@ -141,7 +157,7 @@ export const GRAMMARS: GrammarDefinition[] = [
     variants: { button: 'pill', card: 'media-first', table: 'cards-mobile', empty: 'hero', nav: 'topbar-large' },
     voice: {
       saved: () => 'Tudo certo, ficou lindo!',
-      created: (w) => `Mais ${w === 'venda' ? 'uma venda' : `um ${w}`}!`,
+      created: (w) => `Mais ${art(w, 'um', 'uma')} ${w}!`,
       removed: (w) => `${firstUpper(w)} saiu de cena.`,
       error: 'Opa, travou aqui. Bora de novo?',
       retry: 'Bora de novo',
@@ -151,6 +167,8 @@ export const GRAMMARS: GrammarDefinition[] = [
       confirm: 'Pode tirar',
       cancel: 'Melhor não',
       undo: 'Voltar',
+      dismiss: 'Fechar',
+      loadError: 'Ops, essa vitrine não abriu',
     },
     defaults: { density: 'standard', mode: 'light' },
   },
@@ -165,17 +183,19 @@ export const GRAMMARS: GrammarDefinition[] = [
     contrastTarget: 'AAA',
     variants: { button: 'large-label', card: 'tonal', table: 'roomy', empty: 'guided', nav: 'sidebar-labeled' },
     voice: {
-      saved: (w) => `Seu ${w} foi salvo com sucesso.`,
-      created: (w) => `${w === 'venda' ? 'Sua venda foi salva' : `O ${w} foi criado`} com sucesso.`,
-      removed: (w) => `O ${w} foi removido. Você pode desfazer agora.`,
+      saved: (w) => `${art(w, 'Seu', 'Sua')} ${w} foi ${ag(w, 'salvo')} com sucesso.`,
+      created: (w) => `${art(w, 'Seu', 'Sua')} ${w} foi ${ag(w, 'salvo')} com sucesso.`,
+      removed: (w) => `${art(w, 'O', 'A')} ${w} foi ${ag(w, 'removido')}. Você pode desfazer agora.`,
       error: 'Não foi possível concluir. Seus dados continuam como estavam. Você pode tentar de novo.',
       retry: 'Tentar de novo',
       emptyTitle: (w) => `Você ainda não tem ${w}`,
       emptyHint: 'Use o botão abaixo para criar o primeiro. Leva menos de um minuto.',
-      confirmTitle: (w) => `Você quer remover este ${w}?`,
+      confirmTitle: (w) => `Você quer remover ${art(w, 'este', 'esta')} ${w}?`,
       confirm: 'Sim, remover',
       cancel: 'Não, voltar',
       undo: 'Desfazer remoção',
+      dismiss: 'Fechar este aviso',
+      loadError: 'Não foi possível carregar esta página agora',
     },
     defaults: { density: 'standard', mode: 'light' },
   },
@@ -193,7 +213,7 @@ export const GRAMMARS: GrammarDefinition[] = [
     voice: {
       saved: () => 'SALVO. NA PAREDE.',
       created: (w) => `${w.toUpperCase()} NA RUA!`,
-      removed: (w) => `${w.toUpperCase()} ARRANCADO.`,
+      removed: (w) => `${w.toUpperCase()} ${ag(w, 'ARRANCADO')}.`,
       error: 'DEU RUIM. NADA SE PERDEU.',
       retry: 'COLAR DE NOVO',
       emptyTitle: (w) => `PAREDE VAZIA: SEM ${w.toUpperCase()}`,
@@ -202,6 +222,8 @@ export const GRAMMARS: GrammarDefinition[] = [
       confirm: 'ARRANCAR',
       cancel: 'DEIXA',
       undo: 'COLAR DE VOLTA',
+      dismiss: 'TIRAR',
+      loadError: 'NÃO CARREGOU',
     },
     defaults: { density: 'standard', mode: 'light' },
   },
@@ -217,9 +239,9 @@ export const GRAMMARS: GrammarDefinition[] = [
     contrastTarget: 'AA',
     variants: { button: 'receipt', card: 'perforated', table: 'receipt', empty: 'terse', nav: 'sidebar-dense' },
     voice: {
-      saved: (w) => `*** ${w.toUpperCase()} SALVO ***`,
-      created: (w) => `*** ${w.toUpperCase()} IMPRESSO ***`,
-      removed: (w) => `--- ${w.toUpperCase()} CANCELADO ---`,
+      saved: (w) => `*** ${w.toUpperCase()} ${ag(w, 'SALVO')} ***`,
+      created: (w) => `*** ${w.toUpperCase()} ${ag(w, 'IMPRESSO')} ***`,
+      removed: (w) => `--- ${w.toUpperCase()} ${ag(w, 'CANCELADO')} ---`,
       error: '!!! FALHA NA IMPRESSÃO. NADA FOI PERDIDO.',
       retry: 'REIMPRIMIR',
       emptyTitle: (w) => `SEM ${w.toUpperCase()} NO ROLO`,
@@ -228,6 +250,8 @@ export const GRAMMARS: GrammarDefinition[] = [
       confirm: 'CANCELAR ITEM',
       cancel: 'MANTER',
       undo: 'ESTORNAR',
+      dismiss: 'FECHAR',
+      loadError: '!!! FALHA AO CARREGAR',
     },
     defaults: { density: 'compact', mode: 'light' },
   },
@@ -244,8 +268,8 @@ export const GRAMMARS: GrammarDefinition[] = [
     variants: { button: 'solid', card: 'list', table: 'list', empty: 'terse', nav: 'rail' },
     voice: {
       saved: () => 'Salvo ✓',
-      created: (w) => `${firstUpper(w)} enviada ✓`,
-      removed: (w) => `${firstUpper(w)} apagada`,
+      created: (w) => `${firstUpper(w)} ${ag(w, 'enviado')} ✓`,
+      removed: (w) => `${firstUpper(w)} ${ag(w, 'apagado')}`,
       error: 'Não enviado. Toque para tentar de novo.',
       retry: 'Reenviar',
       emptyTitle: () => 'Nenhuma conversa',
@@ -254,6 +278,8 @@ export const GRAMMARS: GrammarDefinition[] = [
       confirm: 'Apagar',
       cancel: 'Cancelar',
       undo: 'Desfazer',
+      dismiss: 'Fechar',
+      loadError: 'Não foi possível carregar',
     },
     defaults: { density: 'compact', mode: 'light', tint: 'wppcrm' },
   },
@@ -279,6 +305,34 @@ export function normalizeGrammar(id: unknown, o: { allowLocked?: boolean } = {})
 
 export function voiceOf(id: string | null | undefined): VoicePack {
   return (findGrammar(id) ?? GRAMMARS[0]).voice
+}
+
+export interface ContrastPair {
+  id: 'text' | 'text-card' | 'muted' | 'action'
+  label: string
+  /** CSS custom property names (without `var()`), resolved against the tint + grammar in use. */
+  fg: string
+  bg: string
+  min: number
+}
+
+/**
+ * Text/background pairs every grammar must pass, given how it applies the tint's accent.
+ * Single source for the pure test (grammar.test.ts) and the live checker of the Laboratório.
+ */
+export function contrastPairsFor(g: Pick<GrammarDefinition, 'accentUsage' | 'contrastTarget'>): ContrastPair[] {
+  const min = g.contrastTarget === 'AAA' ? 7 : 4.5
+  const action: Record<GrammarDefinition['accentUsage'], Pick<ContrastPair, 'fg' | 'bg'>> = {
+    fill: { fg: '--primary-foreground', bg: '--primary' },
+    outline: { fg: '--foreground', bg: '--background' },
+    ink: { fg: '--background', bg: '--foreground' },
+  }
+  return [
+    { id: 'text', label: 'Texto sobre o fundo', fg: '--foreground', bg: '--background', min },
+    { id: 'text-card', label: 'Texto sobre cartões', fg: '--foreground', bg: '--card', min },
+    { id: 'muted', label: 'Texto de apoio', fg: '--muted-foreground', bg: '--background', min },
+    { id: 'action', label: 'Botão principal', ...action[g.accentUsage], min },
+  ]
 }
 
 /** Paints a grammar on <html>. AppearanceSync is the only caller at runtime. */

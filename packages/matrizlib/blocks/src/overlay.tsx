@@ -158,7 +158,8 @@ export interface ConfirmDialogProps {
   description?: ReactNode
   /** What will happen, listed explicitly (scope + consequence). */
   consequences?: ReactNode[]
-  confirmLabel: string
+  /** Omitted = the confirmation line of the active grammar. */
+  confirmLabel?: string
   cancelLabel?: string
   tone?: 'default' | 'danger'
   loading?: boolean
@@ -199,7 +200,7 @@ export function ConfirmDialog({
             {cancelLabel ?? voice.cancel}
           </Button>
           <Button variant={tone === 'danger' ? 'danger' : 'ink'} onClick={onConfirm} loading={loading} autoFocus>
-            {confirmLabel}
+            {confirmLabel ?? voice.confirm}
           </Button>
         </>
       }

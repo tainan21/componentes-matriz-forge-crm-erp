@@ -1173,6 +1173,16 @@ function createActions(repo: ErpRepository) {
         st.ui = { ...st.ui, shell }
       }, true)
     },
+    /** Grammar: `company` for everyone, `personal` only for this member. `null` clears the choice. */
+    setGrammar(scope: 'company' | 'personal', memberId: string, id: string | null) {
+      repo.prefer((st) => {
+        const g = { company: st.ui.grammar?.company, personal: { ...(st.ui.grammar?.personal ?? {}) } }
+        if (scope === 'company') g.company = id ?? undefined
+        else if (id) g.personal[memberId] = id
+        else delete g.personal[memberId]
+        st.ui = { ...st.ui, grammar: g }
+      }, true)
+    },
     /** Menu pins, collapsed groups and custom groups are personal: they only touch the current member. */
     togglePin(id: string) {
       repo.prefer((st) => writeNav(st, (p) => togglePinned(p, id)))

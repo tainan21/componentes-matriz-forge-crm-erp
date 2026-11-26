@@ -117,12 +117,12 @@ export function DataTable<T>({
     <div className={cn('flex min-w-0 flex-col', className)}>
       {/* Desktop table */}
       <div className="hidden overflow-x-auto md:block scrollbar-thin">
-        <table className="w-full border-separate border-spacing-0 text-sm">
+        <table data-slot="table" className="w-full border-separate border-spacing-0 text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
               {selectable && (
-                <th scope="col" className="sticky top-0 w-10 border-b border-border bg-card px-3 py-2.5">
+                <th scope="col" className="sticky top-0 w-10 border-b border-border bg-card px-3 py-(--head-py)">
                   <Checkbox checked={allVisibleSelected} indeterminate={!allVisibleSelected && someVisibleSelected} onCheckedChange={toggleAll} aria-label="Selecionar todos desta página" />
                 </th>
               )}
@@ -134,7 +134,7 @@ export function DataTable<T>({
                     scope="col"
                     style={c.width ? { width: c.width } : undefined}
                     aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                    className={cn('sticky top-0 whitespace-nowrap border-b border-border bg-card px-3 py-2.5 text-xs font-medium text-muted-foreground', alignCls(c), hideCls(c), c.headerClassName)}
+                    className={cn('sticky top-0 whitespace-nowrap border-b border-border bg-(--table-head-bg) px-3 py-(--head-py) text-xs font-medium text-muted-foreground', alignCls(c), hideCls(c), c.headerClassName)}
                   >
                     {c.sortValue ? (
                       <button
@@ -185,12 +185,12 @@ export function DataTable<T>({
                       )}
                     >
                       {selectable && (
-                        <td className="relative z-10 border-b border-border px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
+                        <td className="relative z-10 border-b border-border px-3 py-(--cell-py)" onClick={(e) => e.stopPropagation()}>
                           <Checkbox checked={isSel} onCheckedChange={() => toggle(id)} aria-label="Selecionar linha" />
                         </td>
                       )}
                       {columns.map((c, ci) => (
-                        <td key={c.id} className={cn('border-b border-border px-3 py-2.5 align-middle', alignCls(c), hideCls(c), c.className)}>
+                        <td key={c.id} className={cn('border-b border-border px-3 py-(--cell-py) align-middle', alignCls(c), hideCls(c), c.className)}>
                           {ci === 0 && href ? (
                             <MzLink href={href} className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-md focus-visible:after:outline-2 focus-visible:after:outline-offset-[-2px] focus-visible:after:outline-ring">
                               {c.cell(row)}

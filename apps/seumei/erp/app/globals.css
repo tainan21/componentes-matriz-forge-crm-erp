@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '../../../../packages/matrizlib/tokens/css/seumei.css';
 @import '../../../../packages/matrizlib/tokens/css/utilities.css';
+@import '../../../../packages/matrizlib/tokens/css/grammar.css';
 
 @source '../../../../packages/matrizlib';
 @source '../src';

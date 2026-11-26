@@ -151,6 +151,7 @@ export function AreaChart({
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
+        data-slot="chart"
         className="block w-full overflow-visible"
         style={{ height }}
         role="img"
@@ -183,7 +184,7 @@ export function AreaChart({
                 d={line(s.values)}
                 fill="none"
                 stroke={color}
-                strokeWidth={s.dashed ? 1.5 : 2.25}
+                style={{ strokeWidth: s.dashed ? 'calc(var(--chart-stroke) * 0.67)' : 'var(--chart-stroke)' }}
                 strokeDasharray={s.dashed ? '5 5' : undefined}
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -263,7 +264,7 @@ export function BarChart({
         {labels.map((l, i) => (
           <div key={l + i} className="relative flex h-full flex-1 items-end justify-center gap-0.5" onPointerEnter={() => setHover(i)}>
             {stacked ? (
-              <div className="flex w-full max-w-10 flex-col-reverse overflow-hidden rounded-t-md" style={{ height: `${(sums[i] / max) * 100}%` }}>
+              <div className="flex w-full max-w-10 flex-col-reverse overflow-hidden rounded-t-(--chart-radius)" style={{ height: `${(sums[i] / max) * 100}%` }}>
                 {series.map((s, si) => (
                   <div key={s.id} style={{ height: `${sums[i] ? ((s.values[i] ?? 0) / sums[i]) * 100 : 0}%`, backgroundColor: s.color ?? CHART_COLORS[si % 5] }} />
                 ))}
@@ -272,7 +273,7 @@ export function BarChart({
               series.map((s, si) => (
                 <div
                   key={s.id}
-                  className={cn('w-full max-w-8 rounded-t-md transition-opacity', hover !== null && hover !== i && 'opacity-50', s.dashed && 'bg-hatch')}
+                  className={cn('w-full max-w-8 rounded-t-(--chart-radius) transition-opacity', hover !== null && hover !== i && 'opacity-50', s.dashed && 'bg-hatch')}
                   style={{ height: `${((s.values[i] ?? 0) / max) * 100}%`, backgroundColor: s.dashed ? undefined : (s.color ?? CHART_COLORS[si % 5]), color: s.color ?? CHART_COLORS[si % 5], border: s.dashed ? '1.5px dashed currentColor' : undefined }}
                 />
               ))
@@ -460,7 +461,7 @@ export function Heatmap({
                 <span
                   key={c}
                   title={`${r} ${c}: ${format(v)}`}
-                  className="aspect-square rounded-[4px] border border-border/60"
+                  className="aspect-square rounded-(--radius-swatch) border border-border/60"
                   style={{ backgroundColor: v ? `color-mix(in oklab, ${color} ${Math.round(12 + (v / max) * 88)}%, transparent)` : undefined }}
                   aria-hidden="true"
                 />

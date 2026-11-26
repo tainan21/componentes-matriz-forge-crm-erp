@@ -22,6 +22,7 @@ export { BulkActionBar, DataTable, type DataColumn, type DataTableProps, type So
 export { Breadcrumbs, Callout, DescriptionList, InfoHint, PageHeader, PageLayout, Panel, SectionTabs, Stepper, Tabs, type Crumb, type PageHeaderProps, type PanelProps, type TabItem } from './layout'
 export { Menu, Popover, type MenuItem, type MenuProps } from './menu'
 export { ConfirmDialog, Dialog, Drawer, type ConfirmDialogProps } from './overlay'
+export { PhoneMessagePreview, type PhoneMessagePreviewProps } from './phone-preview'
 export { ToastProvider, useToast, type ToastInput, type ToastTone } from './toast'
 export { ActivityTimeline, filterActivity, RecordDetail, type ActivityItem, type ActivitySource, type ActivityTimelineProps } from './record'
 export { TourRunner } from './tour'

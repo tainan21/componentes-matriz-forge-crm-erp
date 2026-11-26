@@ -174,7 +174,7 @@ export function PageHeader({ title, description, eyebrow, actions, meta, tabs, l
           {/* Title and primary actions share one row, so the action sits at the title's eye line. */}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <div className="flex min-w-0 items-center gap-1.5">
-              <h1 className="text-balance font-display text-3xl font-bold leading-[1.05] tracking-tight md:text-[2.5rem]">{title}</h1>
+              <h1 data-slot="page-title" className="text-balance font-display text-[length:var(--title-size)] leading-[1.05] md:text-[length:var(--title-size-md)]">{title}</h1>
               {description && <InfoHint label="Sobre esta página">{description}</InfoHint>}
             </div>
             {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -212,7 +212,7 @@ export function Panel({ title, description, actions, footer, children, className
       data-tour={rest['data-tour']}
       data-surface="panel"
       aria-labelledby={title ? headingId : undefined}
-      className={cn('flex min-w-0 flex-col rounded-2xl border border-border bg-card text-card-foreground shadow-elev-1', className)}
+      className={cn('flex min-w-0 flex-col rounded-(--panel-radius) border-(length:--panel-border-width) border-(--panel-border) border-t-(length:--panel-rule-width) border-t-(--panel-rule) bg-(--panel-bg) text-card-foreground shadow-(--panel-shadow)', className)}
     >
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-1 pt-4">
@@ -291,7 +291,7 @@ export function Tabs<T extends string>({
     requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus())
   }
   return (
-    <div ref={ref} role="tablist" aria-label={label} onKeyDown={onKey} className={cn('flex max-w-full gap-1 overflow-x-auto border-b border-border no-scrollbar', className)}>
+    <div ref={ref} role="tablist" data-slot="tabs" aria-label={label} onKeyDown={onKey} className={cn('flex max-w-full gap-1 overflow-x-auto border-b border-border no-scrollbar', className)}>
       {items.map((it) => {
         const selected = it.value === value
         return (

@@ -42,7 +42,8 @@ function CrmAppearance() {
   const { experience, installed } = useCrmIdentity()
   const { mine } = useAppearance()
   const override = installed ? crmThemeFor(experience, mine.look.theme) : undefined
-  return <AppearanceSync themeOverride={override === mine.look.theme ? undefined : override} />
+  const themeOverride = override === mine.look.theme ? undefined : override
+  return <AppearanceSync themeOverride={themeOverride} grammarOverride={override === 'wppcrm' ? 'whatsapp' : undefined} />
 }
 
 /** Reads the optimistic composition: removing the CRM in Configurações applies here at once. */

@@ -133,7 +133,7 @@ export function BlobUploader({ label = 'Arquivos', hint, accept = 'image/*,appli
                 </span>
                 <span className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(item.progress)} aria-valuemin={0} aria-valuemax={100} aria-label={`Envio de ${item.name}`}>
                   <span
-                    className={cn('block h-full rounded-full transition-[width] duration-200', item.status === 'error' ? 'bg-destructive' : item.status === 'done' ? 'bg-success' : 'bg-primary')}
+                    className={cn('block h-full rounded-full transition-[width] duration-(--motion-base)', item.status === 'error' ? 'bg-destructive' : item.status === 'done' ? 'bg-success' : 'bg-primary')}
                     style={{ width: `${item.status === 'done' ? 100 : item.progress}%` }}
                   />
                 </span>

@@ -92,8 +92,8 @@ export function StatCard({ label, value, delta, invertDelta, deltaLabel = 'vs. p
     <div
       data-surface={tone === 'default' ? 'stat' : undefined}
       className={cn(
-        '@container/stat relative flex min-w-0 flex-col gap-2.5 rounded-2xl border p-3.5 sm:gap-3 sm:p-4',
-        tone === 'default' && 'border-border bg-card shadow-elev-1',
+        '@container/stat relative flex min-w-0 flex-col gap-2.5 rounded-(--panel-radius) border p-3.5 sm:gap-3 sm:p-4',
+        tone === 'default' && 'border-(length:--panel-border-width) border-(--panel-border) border-t-(length:--panel-rule-width) border-t-(--panel-rule) bg-(--panel-bg) shadow-(--panel-shadow)',
         tone === 'attention' && 'border-warning/40 bg-warning/6',
         tone === 'ink' && 'border-2 border-border-strong bg-primary text-primary-foreground shadow-hard',
         provenance === 'simulation' && 'bg-hatch',
@@ -160,7 +160,7 @@ export function EmptyState({
   variant?: 'first-use' | 'no-results'
 }) {
   return (
-    <div className={cn('flex flex-col items-center justify-center gap-3 rounded-2xl px-6 py-12 text-center', variant === 'first-use' ? 'border-2 border-dashed border-border bg-card/50' : '', className)}>
+    <div data-slot="empty" className={cn('flex flex-col items-center justify-center gap-3 rounded-2xl px-6 py-12 text-center', variant === 'first-use' ? 'border-2 border-dashed border-border bg-card/50' : '', className)}>
       {icon && <span className={cn('flex size-12 items-center justify-center rounded-2xl [&_svg]:size-5', variant === 'first-use' ? 'border-2 border-border-strong bg-primary text-primary-foreground shadow-hard' : 'bg-muted text-muted-foreground')}>{icon}</span>}
       <div className="flex max-w-sm flex-col gap-1">
         <p className="font-display text-lg font-semibold tracking-tight">{title}</p>

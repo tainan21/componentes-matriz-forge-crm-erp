@@ -110,7 +110,7 @@ export function SmartEdge({
           data-mode="pinned"
           data-collapsed={collapsed ? 'true' : 'false'}
           style={{ width }}
-          className={cn('sticky top-0 z-40 hidden h-dvh shrink-0 border-sidebar-border transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] print:hidden md:block', border, className)}
+          className={cn('sticky top-0 z-40 hidden h-dvh shrink-0 border-sidebar-border transition-[width] duration-(--motion-slow) ease-(--ease-out) print:hidden md:block', border, className)}
         >
           {children}
         </aside>
@@ -144,7 +144,7 @@ export function SmartEdge({
           {...panelEvents}
           style={{ ...edge, width, transform: open ? 'translateX(0)' : away }}
           className={cn(
-            'fixed inset-y-0 z-50 h-dvh border-sidebar-border transition-[transform,width,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+            'fixed inset-y-0 z-50 h-dvh border-sidebar-border transition-[transform,width,box-shadow] duration-(--motion-slow) ease-(--ease-out) motion-reduce:transition-none',
             border,
             open ? 'shadow-elev-3' : 'shadow-none',
             className,
@@ -188,7 +188,7 @@ export function SmartDock({
         {smart && (
           <>
             <div aria-hidden="true" onPointerEnter={(e) => e.pointerType === 'mouse' && show()} style={{ bottom: inset }} className="fixed inset-x-0 z-40 h-2" />
-            <span aria-hidden="true" style={{ bottom: inset + 4 }} className={cn('pointer-events-none fixed left-1/2 z-40 h-1 w-14 -translate-x-1/2 rounded-full bg-foreground/20 transition-opacity duration-300', open ? 'opacity-0' : 'opacity-100')} />
+            <span aria-hidden="true" style={{ bottom: inset + 4 }} className={cn('pointer-events-none fixed left-1/2 z-40 h-1 w-14 -translate-x-1/2 rounded-full bg-foreground/20 transition-opacity duration-(--motion-slow)', open ? 'opacity-0' : 'opacity-100')} />
             <button
               type="button"
               onClick={show}
@@ -210,7 +210,7 @@ export function SmartDock({
             {...(smart ? panelEvents : {})}
             style={{ transform: visible ? 'translateY(0)' : `translateY(calc(100% + ${bottom + 12}px))` }}
             className={cn(
-              'pointer-events-auto max-w-full rounded-2xl border border-sidebar-border bg-sidebar shadow-elev-3 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+              'pointer-events-auto max-w-full rounded-2xl border border-sidebar-border bg-sidebar shadow-elev-3 transition-[transform,opacity] duration-(--motion-slow) ease-(--ease-out) motion-reduce:transition-none',
               visible ? 'opacity-100' : 'opacity-0',
               className,
             )}

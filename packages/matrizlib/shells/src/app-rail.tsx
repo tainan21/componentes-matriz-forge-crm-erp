@@ -93,7 +93,7 @@ function AppGroup({ parent, tip, horizontal, onNavigate }: { parent: AppSwitcher
         )}
       >
         {children.length}
-        <Chevron className={cn('size-3 transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-180')} aria-hidden="true" />
+        <Chevron className={cn('size-3 transition-transform duration-(--motion-base) motion-reduce:transition-none', open && 'rotate-180')} aria-hidden="true" />
       </button>
       {open && (
         <ul id={listId} aria-label={`Apps em ${parent.label}`} className={cn('flex items-center gap-1 rounded-2xl bg-foreground/[0.04] p-1', horizontal ? 'flex-row' : 'flex-col')}>
@@ -296,7 +296,7 @@ function AppButton({ app, tip, onNavigate, compact = false }: { app: AppSwitcher
       <span
         className={cn(
           'relative flex size-9 items-center justify-center rounded-xl transition-[background-color,color,transform] motion-reduce:transition-none [&_svg]:size-5',
-          current && 'border-[1.5px] border-border-strong bg-primary text-primary-foreground shadow-[2px_2px_0_0_var(--shadow-ink)]',
+          current && 'border-[1.5px] border-border-strong bg-primary text-primary-foreground shadow-(--hard-shadow-sm)',
           enabled && 'text-foreground/80 group-hover/app:-translate-y-px group-hover/app:bg-foreground/[0.07] group-hover/app:text-foreground motion-reduce:group-hover/app:translate-y-0',
           !current && !enabled && 'text-muted-foreground/60',
         )}

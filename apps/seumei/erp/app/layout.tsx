@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Fraunces, Geist } from 'next/font/google'
+import { Anton, Archivo_Narrow, Atkinson_Hyperlegible, Bricolage_Grotesque, Fraunces, Geist, Geist_Mono, Syne } from 'next/font/google'
 import { getSystemPreferences } from '@/domain/theme/preferences'
 import { themeVars } from '@matriz/themes'
 import './globals.css'
@@ -8,6 +8,12 @@ import './globals.css'
 const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage', display: 'swap' })
 const serif = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' })
 const sans = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' })
+// Grammar fonts: declared, never preloaded. The browser only downloads a family the active grammar uses.
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap', preload: false })
+const narrow = Archivo_Narrow({ subsets: ['latin'], variable: '--font-archivo-narrow', display: 'swap', preload: false })
+const syne = Syne({ subsets: ['latin'], variable: '--font-syne', display: 'swap', preload: false })
+const atkinson = Atkinson_Hyperlegible({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-atkinson', display: 'swap', preload: false })
+const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--font-anton', display: 'swap', preload: false })
 
 export const metadata: Metadata = {
   title: { default: 'SeuMei', template: '%s · SeuMei' },
@@ -48,6 +54,7 @@ export async function generateViewport(): Promise<Viewport> {
 function firstPaintScript(prefs: Awaited<ReturnType<typeof getSystemPreferences>>): string {
   const attrs: Record<string, string> = {
     theme: prefs.theme,
+    grammar: prefs.grammar,
     mode: prefs.colorMode,
     density: prefs.layout,
     topbar: prefs.shell.topbar,
@@ -64,7 +71,7 @@ function firstPaintScript(prefs: Awaited<ReturnType<typeof getSystemPreferences>
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const prefs = await getSystemPreferences()
   return (
-    <html lang={prefs.language} suppressHydrationWarning className={`${display.variable} ${sans.variable} ${serif.variable} bg-background`}>
+    <html lang={prefs.language} suppressHydrationWarning className={`${display.variable} ${sans.variable} ${serif.variable} ${mono.variable} ${narrow.variable} ${syne.variable} ${atkinson.variable} ${anton.variable} bg-background`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: firstPaintScript(prefs) }} />
       </head>

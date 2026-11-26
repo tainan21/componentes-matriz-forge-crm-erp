@@ -1,16 +1,16 @@
 'use client'
 
-import { Ban, Moon, Send, ShieldCheck } from 'lucide-react'
+import { Ban, CheckCircle2, Circle, Moon, Send, ShieldCheck, Smartphone } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { messageTemplatesFromErp, recipientsFromErp, suppressedPhones } from '@/adapters/erp-crm-port'
-import { approvedTemplates, renderTemplate, TEMPLATE_CATEGORY_META } from '@/domain/messaging/templates'
-import { BLOCK_META, broadcastTotals, COST_PER_MESSAGE_CENTS, DEFAULT_RULES, EMPTY_SEGMENT, planBroadcast, type SegmentRule } from '@/domain/relationship/broadcast'
+import { approvedTemplates, TEMPLATE_CATEGORY_META, WHATSAPP_LIMITS } from '@/domain/messaging/templates'
+import { BLOCK_META, broadcastTotals, COST_PER_MESSAGE_CENTS, DEFAULT_RULES, EMPTY_SEGMENT, planBroadcast, rehearseBroadcast, type SegmentRule } from '@/domain/relationship/broadcast'
 import { fmtDateTime, integer, money } from '@/formatters'
 import { useErp, useErpActions } from '@/mocks/store'
 import type { Campaign, CustomerStage } from '@/mocks/types'
 import { useExperience } from '@/screens/suite/experience'
-import { Callout, Dialog, Panel, useToast } from '@matriz/blocks'
-import { Badge, Button, Field, Input, Select } from '@matriz/primitives'
+import { Callout, Dialog, Panel, PhoneMessagePreview, useToast } from '@matriz/blocks'
+import { Badge, Button, Checkbox, Field, Input, Select } from '@matriz/primitives'
 import { CUSTOMER_STAGE } from '@matriz/product-ui/seumei-erp'
 import { ProvenanceBadge } from '@matriz/ui'
 
@@ -97,7 +97,10 @@ function BroadcastDialog({ campaign, onClose }: { campaign: Campaign; onClose: (
   const scheduledAtMs = when ? Date.parse(when) : null
   const plan = planBroadcast({ recipients, rule, template, suppressed: suppressedPhones(state), nowMs, scheduledAtMs })
   const blockedTotal = plan.blocked.reduce((a, b) => a + b.count, 0)
-  const sample = plan.eligible[0]
+  const [selfTestSent, setSelfTestSent] = useState(false)
+  const [costConfirmed, setCostConfirmed] = useState(false)
+  const rehearsal = rehearseBroadcast({ plan, template, vars: (r) => ({ nome: r.name, empresa: snapshot.company.name }), selfTestSent, costConfirmed })
+  const pending = rehearsal.checklist.filter((c) => !c.done).length
 
   return (
     <Dialog
@@ -114,7 +117,7 @@ function BroadcastDialog({ campaign, onClose }: { campaign: Campaign; onClose: (
           <Button
             variant="primary"
             icon={<Send aria-hidden="true" />}
-            disabled={plan.errors.length > 0}
+            disabled={!rehearsal.ready}
             onClick={() => {
               const r = actions.sendBroadcast({ campaignId: campaign.id, templateId, rule, scheduledAtMs, businessType: snapshot.setup.businessType })
               if (!r.ok) {
@@ -125,7 +128,7 @@ function BroadcastDialog({ campaign, onClose }: { campaign: Campaign; onClose: (
               onClose()
             }}
           >
-            {plan.errors.length ? 'Revise antes de enviar' : `Enviar para ${integer(plan.eligible.length)}`}
+            {rehearsal.ready ? `Disparar para ${integer(plan.eligible.length)}` : `Falta${pending > 1 ? 'm' : ''} ${pending} item(ns) do ensaio`}
           </Button>
         </>
       }
@@ -146,13 +149,28 @@ function BroadcastDialog({ campaign, onClose }: { campaign: Campaign; onClose: (
           </Field>
         </div>
 
-        {template && (
-          <figure className="flex flex-col gap-1.5">
-            <figcaption className="text-xs font-medium text-muted-foreground">Prévia{sample ? ` para ${sample.name.split(' ')[0]}` : ''}</figcaption>
-            <p className="max-w-md rounded-2xl rounded-tl-sm bg-sunken px-4 py-3 text-sm leading-relaxed">{renderTemplate(template.body, { nome: sample?.name ?? 'cliente', empresa: snapshot.company.name })}</p>
-            <p className="text-xs text-muted-foreground">{'Rodapé automático: "Responda SAIR para não receber mais."'}</p>
-          </figure>
+        {rehearsal.samples.length > 0 && (
+          <section aria-labelledby="rehearsal-title" className="flex flex-col gap-3">
+            <div className="flex flex-col gap-0.5">
+              <h3 id="rehearsal-title" className="font-display text-base font-semibold">
+                Ensaio do disparo
+              </h3>
+              <p className="text-xs text-muted-foreground">Exatamente o que {rehearsal.samples.length} clientes reais vão receber, com o rodapé de SAIR.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {rehearsal.samples.map((s) => (
+                <PhoneMessagePreview key={s.recipientId} recipient={s.name.split(' ')[0]} sender={snapshot.company.name} text={s.text} chars={s.chars} limit={WHATSAPP_LIMITS.bodyChars} missing={s.missing} />
+              ))}
+            </div>
+          </section>
         )}
+        {rehearsal.alerts
+          .filter((a) => a.id !== 'quiet')
+          .map((a) => (
+            <Callout key={a.id} tone={a.tone}>
+              {a.text}
+            </Callout>
+          ))}
 
         <Panel title="Quem recebe" description={`${integer(plan.segmentSize)} no público · ${integer(blockedTotal)} ficam de fora`}>
           <div className="flex flex-col gap-3">
@@ -193,6 +211,37 @@ function BroadcastDialog({ campaign, onClose }: { campaign: Campaign; onClose: (
             {e}
           </Callout>
         ))}
+        <Panel
+          title="Checklist antes de disparar"
+          description="O botão Disparar só libera com tudo marcado."
+          actions={
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<Smartphone aria-hidden="true" />}
+              disabled={!template || selfTestSent}
+              onClick={() => {
+                setSelfTestSent(true)
+                toast({ title: 'Teste enviado para o seu WhatsApp', description: 'Confira no celular como a mensagem chegou.', tone: 'success' })
+              }}
+            >
+              {selfTestSent ? 'Teste enviado' : 'Enviar para mim primeiro'}
+            </Button>
+          }
+        >
+          <ul className="flex flex-col gap-2 text-sm" aria-label="Checklist do disparo">
+            {rehearsal.checklist.map((c) => (
+              <li key={c.id} className="flex items-center gap-2">
+                {c.done ? <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" /> : <Circle className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+                <span className={c.done ? '' : 'text-muted-foreground'}>
+                  {c.label}
+                  <span className="sr-only">{c.done ? ' (feito)' : ' (pendente)'}</span>
+                </span>
+                {c.id === 'cost' && !c.done && <Checkbox className="ml-auto" label={`Confirmo ${money(plan.costCents)}`} checked={costConfirmed} onCheckedChange={setCostConfirmed} />}
+              </li>
+            ))}
+          </ul>
+        </Panel>
         <p className="flex items-start gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           Marketing só vai para quem disse sim (consentimento não registrado nunca conta como sim). Limite de 1 mensagem de marketing por pessoa a cada {DEFAULT_RULES.frequencyDays} dias.

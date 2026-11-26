@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_SEGMENT, isOptOutReply, nextAllowedTime, planBroadcast, type Recipient } from './broadcast'
+import { COST_CONFIRM_CENTS, EMPTY_SEGMENT, isOptOutReply, nextAllowedTime, planBroadcast, type Recipient, rehearseBroadcast } from './broadcast'
 
 const NOW = Date.parse('2026-11-26T15:00:00Z')
 const r = (id: string, o: Partial<Recipient> = {}): Recipient => ({ id, name: `Cliente ${id}`, phone: `1199999${id.padStart(4, '0')}`, stage: 'active', tags: [], orderCount: 2, lastOrderAt: '2026-10-01T12:00:00Z', consentMarketing: true, lastMarketingAt: null, ...o })
@@ -42,4 +42,33 @@ it('recognizes opt-out replies', () => {
   expect(isOptOutReply(' SAIR ')).toBe(true)
   expect(isOptOutReply('parar.')).toBe(true)
   expect(isOptOutReply('Quero sair mais cedo amanhã')).toBe(false)
+})
+
+describe('rehearseBroadcast (Ensaio do disparo)', () => {
+  const tpl = { body: 'Oi {nome}, novidade na {empresa}!', status: 'approved' as const, category: 'marketing' as const }
+  const vars = (x: Recipient) => ({ nome: x.name, empresa: x.id === '3' ? undefined : 'Padaria' })
+  const plan = planBroadcast({ recipients: ['1', '2', '3', '4', '5'].map((id) => r(id)), rule: EMPTY_SEGMENT, template: tpl, suppressed: new Set(), nowMs: NOW })
+
+  it('previews first, middle and last eligible customers with the opt-out footer', () => {
+    const x = rehearseBroadcast({ plan, template: tpl, vars, selfTestSent: false, costConfirmed: false })
+    expect(x.samples.map((s) => s.recipientId)).toEqual(['1', '3', '5'])
+    expect(x.samples[0].text).toContain('Responda SAIR')
+    expect(x.samples[1].missing).toEqual(['empresa'])
+    expect(x.alerts.some((a) => a.id === 'missing-var')).toBe(true)
+  })
+
+  it('blocks the send until the self-test is done', () => {
+    expect(rehearseBroadcast({ plan, template: tpl, vars, selfTestSent: false, costConfirmed: false }).ready).toBe(false)
+    expect(rehearseBroadcast({ plan, template: tpl, vars, selfTestSent: true, costConfirmed: false }).ready).toBe(true)
+  })
+
+  it('asks to confirm a high cost and flags bodies over the WhatsApp limit', () => {
+    const big = { ...plan, costCents: COST_CONFIRM_CENTS }
+    expect(rehearseBroadcast({ plan: big, template: tpl, vars, selfTestSent: true, costConfirmed: false }).ready).toBe(false)
+    expect(rehearseBroadcast({ plan: big, template: tpl, vars, selfTestSent: true, costConfirmed: true }).ready).toBe(true)
+    const long = { ...tpl, body: 'x'.repeat(1100) }
+    const y = rehearseBroadcast({ plan, template: long, vars, selfTestSent: true, costConfirmed: true })
+    expect(y.samples.every((s) => s.overLimit)).toBe(true)
+    expect(y.ready).toBe(false)
+  })
 })

@@ -16,8 +16,9 @@ export function Badge({ tone = 'neutral', variant = 'soft', dot, icon, size = 's
   const t = TONE_CLASSES[tone]
   return (
     <span
+      data-slot="badge"
       className={cn(
-        'inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-medium [&_svg]:size-3',
+        'inline-flex max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-(--badge-radius) font-medium [&_svg]:size-3',
         size === 'sm' ? 'h-5 px-2 text-[11px]' : 'h-6 px-2.5 text-xs',
         variant === 'soft' && t.soft,
         variant === 'solid' && t.solid,
@@ -104,7 +105,7 @@ export function Progress({
       aria-valuemax={max}
       className={cn('w-full overflow-hidden rounded-full bg-muted', size === 'sm' ? 'h-1.5' : 'h-2', className)}
     >
-      <div className={cn('h-full rounded-full transition-[width] duration-500 ease-out', TONE_CLASSES[tone].dot)} style={{ width: `${pct}%` }} />
+      <div className={cn('h-full rounded-full transition-[width] duration-(--motion-slower) ease-out', TONE_CLASSES[tone].dot)} style={{ width: `${pct}%` }} />
     </div>
   )
 }
@@ -140,7 +141,7 @@ export function Tooltip({ content, children, side = 'top' }: { content: ReactNod
       <span
         role="tooltip"
         className={cn(
-          'pointer-events-none absolute z-50 w-max max-w-60 rounded-lg bg-foreground px-2 py-1 text-xs font-medium text-background opacity-0 shadow-elev-2 transition-opacity delay-300 duration-150 group-focus-within/tt:opacity-100 group-hover/tt:opacity-100',
+          'pointer-events-none absolute z-50 w-max max-w-60 rounded-lg bg-foreground px-2 py-1 text-xs font-medium text-background opacity-0 shadow-elev-2 transition-opacity delay-300 duration-(--motion-fast) group-focus-within/tt:opacity-100 group-hover/tt:opacity-100',
           side === 'top' && 'bottom-full left-1/2 mb-1.5 -translate-x-1/2',
           side === 'bottom' && 'left-1/2 top-full mt-1.5 -translate-x-1/2',
           side === 'right' && 'left-full top-1/2 ml-2 -translate-y-1/2',

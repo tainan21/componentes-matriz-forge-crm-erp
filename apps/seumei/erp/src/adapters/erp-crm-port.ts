@@ -4,6 +4,7 @@ import type { CrmEvent, CustomerRef, ErpEvent, ErpTaskRef, LeadConvertedEvent } 
 import { defaultTemplates, type MessageTemplate } from '@/domain/messaging/templates'
 import type { BusinessType } from '@/domain/onboarding/contracts'
 import type { Recipient } from '@/domain/relationship/broadcast'
+import type { ErpSignals } from '@/domain/crm/today'
 
 /**
  * Adapter between the ERP mock repository and the CRM (port = what the CRM needs, adapter = how
@@ -138,4 +139,16 @@ export function orderCompletedEvent(state: Pick<ErpState, 'orders'>, order: Orde
 export function unprocessedByErp(state: ErpState, events: readonly CrmEvent[]): CrmEvent[] {
   const seen = new Set(state.crmInbox ?? [])
   return events.filter((e) => !seen.has(e.idempotencyKey))
+}
+
+/** ERP signals for the "Fila do dia" (simulated orders never count). */
+export function erpSignalsFromErp(state: ErpState): ErpSignals {
+  const real = state.orders.filter((o) => !o.simulated)
+  return {
+    pendingOrders: real.filter((o) => o.status === 'pending').map((o) => ({ id: o.id, number: o.number, customerName: o.customerName, createdAt: o.createdAt })),
+    criticalStock: derive(state)
+      .ingredients.filter((i) => i.status !== 'ok')
+      .map((i) => ({ id: i.id, name: i.name, status: i.status as 'low' | 'out' })),
+    unpaidCompleted: real.filter((o) => o.status === 'completed' && o.payment.status === 'pending').map((o) => ({ id: o.id, number: o.number, customerName: o.customerName, completedAt: o.completedAt })),
+  }
 }

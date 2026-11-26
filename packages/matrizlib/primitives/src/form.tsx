@@ -14,7 +14,7 @@ import {
 import { cn } from '@matriz/react-utils'
 
 const controlBase =
-  'w-full min-w-0 rounded-xl border border-input bg-card text-sm text-foreground shadow-elev-1 transition-[border-color,box-shadow] placeholder:text-muted-foreground/80 focus-visible:border-border-strong focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/45 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-destructive/20'
+  'w-full min-w-0 rounded-(--control-radius) border border-input bg-card text-sm text-foreground shadow-elev-1 transition-[border-color,box-shadow] placeholder:text-muted-foreground/80 focus-visible:border-border-strong focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/45 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-destructive/20'
 
 /* ---------- Field (label + hint + error wiring) ---------- */
 
@@ -109,11 +109,11 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 
 export function Input({ className, prefix, suffix, ref, ...props }: InputProps) {
   const a11y = useFieldA11y(props)
-  if (!prefix && !suffix) return <input ref={ref} className={cn(controlBase, 'h-10 px-3', className)} {...props} {...a11y} />
+  if (!prefix && !suffix) return <input ref={ref} data-slot="control" className={cn(controlBase, 'h-(--control-h) px-3', className)} {...props} {...a11y} />
   return (
     <div className={cn('relative flex items-center', className)}>
       {prefix && <span className="pointer-events-none absolute left-3 text-sm text-muted-foreground">{prefix}</span>}
-      <input ref={ref} className={cn(controlBase, 'h-10 px-3', prefix && 'pl-10', suffix && 'pr-12')} {...props} {...a11y} />
+      <input ref={ref} data-slot="control" className={cn(controlBase, 'h-(--control-h) px-3', prefix && 'pl-10', suffix && 'pr-12')} {...props} {...a11y} />
       {suffix && <span className="pointer-events-none absolute right-3 text-sm text-muted-foreground">{suffix}</span>}
     </div>
   )
@@ -158,7 +158,7 @@ export function CurrencyInput({
 
 export function Textarea({ className, ref, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> }) {
   const a11y = useFieldA11y(props)
-  return <textarea ref={ref} className={cn(controlBase, 'min-h-24 px-3 py-2.5 leading-relaxed', className)} {...props} {...a11y} />
+  return <textarea ref={ref} data-slot="control" className={cn(controlBase, 'min-h-24 px-3 py-2.5 leading-relaxed', className)} {...props} {...a11y} />
 }
 
 export interface SelectOption {
@@ -180,8 +180,9 @@ export function Select({ className, options, placeholder, size = 'md', ref, ...p
   return (
     <div className={cn('relative flex items-center', className)}>
       <select
+        data-slot="control"
         ref={ref}
-        className={cn(controlBase, 'cursor-pointer appearance-none pr-9', size === 'sm' ? 'h-8 rounded-lg pl-2.5 text-[13px]' : 'h-10 pl-3')}
+        className={cn(controlBase, 'cursor-pointer appearance-none pr-9', size === 'sm' ? 'h-(--control-h-sm) rounded-(--button-radius-sm) pl-2.5 text-[13px]' : 'h-(--control-h) pl-3')}
         {...props}
         {...a11y}
       >
@@ -277,7 +278,7 @@ export function Checkbox({ checked, indeterminate, onCheckedChange, label, descr
           if (el) el.indeterminate = Boolean(indeterminate)
         }}
         onChange={(e) => onCheckedChange(e.target.checked)}
-        className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-[5px] border-[1.5px] border-input bg-card transition-colors checked:border-border-strong checked:bg-foreground indeterminate:border-border-strong indeterminate:bg-foreground focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-(--radius-check) border-[1.5px] border-input bg-card transition-colors checked:border-border-strong checked:bg-foreground indeterminate:border-border-strong indeterminate:bg-foreground focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         {...props}
       />
       {indeterminate ? (
@@ -333,7 +334,7 @@ export function Switch({
     >
       <span
         className={cn(
-          'block rounded-full border-[1.5px] border-border-strong bg-card shadow-sm transition-transform duration-200 ease-out',
+          'block rounded-full border-[1.5px] border-border-strong bg-card shadow-sm transition-transform duration-(--motion-base) ease-out',
           size === 'sm' ? 'size-3.5' : 'size-4.5',
           checked ? (size === 'sm' ? 'translate-x-[18px]' : 'translate-x-[22px]') : 'translate-x-[2px]',
         )}
@@ -387,7 +388,7 @@ export function SegmentedControl<T extends string>({
             aria-checked={selected}
             onClick={() => onValueChange(o.value)}
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-[10px] font-medium transition-colors',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-(--radius-chip) font-medium transition-colors',
               size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3 text-sm',
               selected ? 'bg-card text-foreground shadow-elev-2 ring-1 ring-border' : 'text-muted-foreground hover:text-foreground',
             )}
@@ -525,7 +526,7 @@ export function Slider({
         step={step}
         value={value}
         onChange={(e) => onValueChange(Number(e.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-full bg-muted accent-[var(--primary)] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-border-strong [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:shadow-[2px_2px_0_0_var(--shadow-ink)]"
+        className="h-2 w-full cursor-pointer appearance-none rounded-full bg-muted accent-[var(--primary)] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-border-strong [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:shadow-(--hard-shadow-sm)"
         style={{ background: `linear-gradient(to right, var(--primary) ${pct}%, var(--muted) ${pct}%)` }}
       />
       {hint && <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>}

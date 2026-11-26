@@ -16,10 +16,10 @@ import {
   resolveLook,
   sanitizePolicy,
 } from '@/domain/theme/policy'
-import { type ChromePrefs, SHELL_COOKIE, type ShellLook, applyShellLook, cookieAttrs, encodeShellCookie, sanitizeChrome, sanitizeShell } from '@/domain/theme/shell'
+import { type ChromePrefs, GRAMMAR_COOKIE, SHELL_COOKIE, type ShellLook, applyShellLook, cookieAttrs, encodeGrammarCookie, encodeShellCookie, sanitizeChrome, sanitizeShell } from '@/domain/theme/shell'
 import { useErp, useErpActions } from '@/mocks/store'
 import { useToast } from '@matriz/blocks'
-import type { ColorMode } from '@matriz/themes'
+import { type ColorMode, type GrammarId, applyGrammar, normalizeGrammar } from '@matriz/themes'
 import { applyLookWithReveal } from '@/screens/theme-reveal'
 import { useExperience } from './experience'
 
@@ -105,6 +105,29 @@ export function useShellLook() {
   }
 }
 
+/**
+ * Grammar of the current member: personal override (when the policy allows personal looks) over the
+ * company default over Balcão. Locked grammars are never accepted from storage.
+ */
+export function useGrammar() {
+  const state = useErp()
+  const actions = useErpActions()
+  const { policy, canManage } = useAppearance()
+  const memberId = state.currentMemberId
+  const company = normalizeGrammar(state.ui.grammar?.company)
+  const personalRaw = state.ui.grammar?.personal?.[memberId]
+  const personal = policy.allowPersonal && personalRaw ? normalizeGrammar(personalRaw) : null
+  return {
+    company,
+    personal,
+    effective: (personal ?? company) as GrammarId,
+    canPersonal: policy.allowPersonal,
+    canManage,
+    setPersonal: (id: GrammarId | null) => actions.setGrammar('personal', memberId, id),
+    setCompany: (id: GrammarId) => actions.setGrammar('company', memberId, id === 'balcao' ? null : id),
+  }
+}
+
 /** Smart chrome behavior of the current member: which panels are pinned and where the apps menu lives. */
 export function useChrome() {
   const state = useErp()
@@ -122,8 +145,9 @@ export function useChrome() {
  * next server render paints it immediately. Personal choices invalidated by the policy fall back
  * to the company default with a one-time explanation.
  */
-export function AppearanceSync({ themeOverride }: { themeOverride?: string } = {}) {
+export function AppearanceSync({ themeOverride, grammarOverride }: { themeOverride?: string; grammarOverride?: GrammarId } = {}) {
   const { mine, company } = useAppearance()
+  const { effective: grammar } = useGrammar()
   const base = lookBase(company)
   const { look: shell } = useShellLook()
   const shellKey = encodeShellCookie('', shell)
@@ -145,6 +169,13 @@ export function AppearanceSync({ themeOverride }: { themeOverride?: string } = {
     applyLookWithReveal({ theme: applied, colorMode, layout, language, motion })
     document.cookie = `${LOOK_COOKIE}=${encodeLookCookie(companyId, { theme, colorMode, layout, motion }, base)}; ${cookieAttrs(31536000)}`
   }, [applied, theme, colorMode, layout, motion, language, companyId, base])
+
+  // Same contract as the theme: an app-owned grammar (WhatsApp) only paints; the cookie keeps the real one.
+  const paintedGrammar = grammarOverride ?? grammar
+  useEffect(() => {
+    applyGrammar(paintedGrammar)
+    document.cookie = `${GRAMMAR_COOKIE}=${encodeGrammarCookie(companyId, grammar)}; ${cookieAttrs(31536000)}`
+  }, [paintedGrammar, grammar, companyId])
 
   useEffect(() => {
     applyShellLook(shell)

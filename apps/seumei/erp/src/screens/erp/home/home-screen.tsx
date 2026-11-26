@@ -8,9 +8,19 @@ import { useErp } from '@/mocks/store'
 import { useExperience } from '@/screens/suite/experience'
 import { ConfirmDialog, PageLayout, Panel } from '@matriz/blocks'
 import { SmartInsights } from '@/screens/erp/ai/insights'
+import { TodayQueueList, useTodayActions } from '@/screens/crm/today-queue'
 import { Badge, Button } from '@matriz/primitives'
 import { ProgressRing, TaskRow } from '@matriz/product-ui/seumei-erp'
 import { MzLink } from '@matriz/react-utils'
+
+function HomeTodayQueue() {
+  const items = useTodayActions()
+  return (
+    <Panel title="Fila do dia" description="A próxima melhor ação, do CRM e do ERP." actions={<MzLink href="/crm/today" className="text-sm font-semibold underline-offset-4 hover:underline">Ver tudo</MzLink>}>
+      <TodayQueueList items={items} limit={4} />
+    </Panel>
+  )
+}
 
 export function HomeScreen() {
   const state = useErp()
@@ -126,6 +136,7 @@ export function HomeScreen() {
         </Panel>
 
         <div className="flex flex-col gap-6">
+          <HomeTodayQueue />
           <Panel title="Agora na operação" description="Dados demonstrativos, atualizados localmente.">
             <ul className="flex flex-col divide-y divide-border">
               {experience.has('sales.orders') && <MiniRow icon={<Receipt aria-hidden="true" />} label="Vendas confirmadas hoje" value={money(today.salesCents)} href="/erp/orders" />}

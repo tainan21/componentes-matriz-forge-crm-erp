@@ -76,7 +76,7 @@ export function SmartTopBar({
       // instead of leaving an empty band or a half-hidden bar over the content.
       className={cn(
         // Clip only while collapsed: a visible bar must let its popovers (perfil, notificações) overflow below it.
-        'sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 px-3 transition-[height,opacity,box-shadow,background-color,border-color] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] print:hidden md:px-5',
+        'sticky top-0 z-40 flex h-14 shrink-0 items-center gap-3 px-3 transition-[height,opacity,box-shadow,background-color,border-color] duration-(--motion-drawer) ease-(--ease-drawer) print:hidden md:px-5',
         'motion-reduce:transition-none data-[hidden=true]:h-0 data-[hidden=true]:overflow-hidden data-[hidden=true]:border-transparent data-[hidden=true]:opacity-0 data-[hidden=true]:shadow-none',
         bottom ? 'border-t md:order-last md:top-auto md:bottom-0' : 'border-b',
         scrolled || bottom ? 'border-border bg-background/85 shadow-elev-2 backdrop-blur-md' : 'border-transparent bg-background',
@@ -260,7 +260,7 @@ export function NavSheet({ open, onOpenChange, children, label = 'Menu' }: { ope
         onOpenChange(false)
       }}
       onClick={(e) => e.target === e.currentTarget && onOpenChange(false)}
-      className="m-0 h-dvh max-h-none w-[min(86vw,20rem)] -translate-x-4 border-r border-border bg-sidebar p-0 opacity-0 transition-[opacity,transform,overlay,display] duration-200 transition-discrete open:translate-x-0 open:opacity-100 starting:open:-translate-x-4 starting:open:opacity-0 backdrop:bg-foreground/40"
+      className="m-0 h-dvh max-h-none w-[min(86vw,20rem)] -translate-x-4 border-r border-border bg-sidebar p-0 opacity-0 transition-[opacity,transform,overlay,display] duration-(--motion-base) transition-discrete open:translate-x-0 open:opacity-100 starting:open:-translate-x-4 starting:open:opacity-0 backdrop:bg-foreground/40"
     >
       {open && (
         <div className="relative h-full">

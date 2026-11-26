@@ -513,6 +513,11 @@ export interface UiPrefs {
   shell?: Record<string, import('@/domain/theme/shell').ShellLook>
   /** Smart chrome behavior (pinned/smart panels, apps menu side) by member id. Missing = defaults. */
   chrome?: Record<string, import('@/domain/theme/shell').ChromePrefs>
+  /**
+   * Design-system grammar. `company` is the default for everyone; `personal` overrides by member id.
+   * Missing = Balcão. Read tolerantly (normalizeGrammar), so no migration is needed.
+   */
+  grammar?: { company?: string; personal?: Record<string, string> }
   /** CRM experience chosen by each member. Missing = default of the member's role. */
   crmExperience?: Record<string, import('@/domain/crm/experience').CrmExperience>
 }

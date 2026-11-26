@@ -178,3 +178,16 @@ export function sanitizeChrome(raw: Partial<ChromePrefs> | null | undefined): Ch
     rev: CHROME_REV,
   }
 }
+
+/** First-paint mirror of the effective grammar (`companyId.grammar`). The client re-resolves after hydration. */
+export const GRAMMAR_COOKIE = 'seumei_grammar'
+
+export function encodeGrammarCookie(companyId: string, grammar: string): string {
+  return encodeURIComponent(`${companyId}.${grammar}`)
+}
+
+export function decodeGrammarCookie(raw: string | undefined, companyId: string): string | null {
+  if (!raw) return null
+  const [c, g] = decodeURIComponent(raw).split('.')
+  return c === companyId && g ? g : null
+}

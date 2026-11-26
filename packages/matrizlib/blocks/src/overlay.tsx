@@ -4,6 +4,7 @@ import { AlertTriangle, X } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { Button } from '@matriz/primitives'
 import { cn } from '@matriz/react-utils'
+import { useVoice } from '@matriz/themes'
 
 /**
  * Overlays are built on native <dialog>.showModal(): top layer, inert background,
@@ -50,7 +51,7 @@ function useNativeDialog(open: boolean, onOpenChange: (o: boolean) => void, dism
 }
 
 const dialogMotion =
-  'opacity-0 transition-[opacity,transform,overlay,display] duration-200 ease-out transition-discrete open:opacity-100 starting:open:opacity-0 backdrop:bg-foreground/35 backdrop:backdrop-blur-[2px] backdrop:transition-opacity backdrop:duration-200'
+  'opacity-0 transition-[opacity,transform,overlay,display] duration-(--motion-base) ease-out transition-discrete open:opacity-100 starting:open:opacity-0 backdrop:bg-foreground/35 backdrop:backdrop-blur-[2px] backdrop:transition-opacity backdrop:duration-(--motion-base)'
 
 export function Dialog({ open, onOpenChange, title, description, children, footer, dismissable = true, className, size = 'md' }: BaseOverlayProps & { size?: 'sm' | 'md' | 'lg' }) {
   const { ref, handlers } = useNativeDialog(open, onOpenChange, dismissable)
@@ -59,12 +60,13 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   return (
     <dialog
       ref={ref}
+      data-slot="dialog"
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       {...handlers}
       className={cn(
         dialogMotion,
-        'm-auto max-h-[min(90dvh,48rem)] w-[min(94vw,var(--w))] translate-y-2 overflow-hidden rounded-2xl border border-border bg-popover p-0 text-popover-foreground shadow-elev-3 open:translate-y-0 starting:open:translate-y-2',
+        'm-auto max-h-[min(90dvh,48rem)] w-[min(94vw,var(--w))] translate-y-2 overflow-hidden rounded-(--overlay-radius) border border-border bg-popover p-0 text-popover-foreground shadow-elev-3 open:translate-y-0 starting:open:translate-y-2',
         className,
       )}
       style={{ ['--w' as string]: size === 'sm' ? '26rem' : size === 'md' ? '34rem' : '48rem' }}
@@ -171,12 +173,13 @@ export function ConfirmDialog({
   description,
   consequences,
   confirmLabel,
-  cancelLabel = 'Cancelar',
+  cancelLabel,
   tone = 'default',
   loading,
   onConfirm,
   children,
 }: ConfirmDialogProps) {
+  const voice = useVoice()
   return (
     <Dialog
       open={open}
@@ -193,7 +196,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={loading}>
-            {cancelLabel}
+            {cancelLabel ?? voice.cancel}
           </Button>
           <Button variant={tone === 'danger' ? 'danger' : 'ink'} onClick={onConfirm} loading={loading} autoFocus>
             {confirmLabel}

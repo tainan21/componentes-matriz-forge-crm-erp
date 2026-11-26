@@ -247,7 +247,7 @@ export function SidebarDock({
         }}
         style={{ width: reserved }}
         className={cn(
-          'group/dock sticky top-0 hidden h-dvh shrink-0 transition-[width] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-[width] print:hidden motion-reduce:transition-none md:block',
+          'group/dock sticky top-0 hidden h-dvh shrink-0 transition-[width] duration-(--motion-drawer) ease-(--ease-drawer) will-change-[width] print:hidden motion-reduce:transition-none md:block',
           // Open over the content it must also clear the sticky top bar (z-40).
           floating && effective === 'expanded' ? 'z-[45]' : 'z-30',
         )}
@@ -256,8 +256,8 @@ export function SidebarDock({
           inert={hidden}
           style={floating ? { width: DOCK_WIDTH[effective] } : undefined}
           className={cn(
-            'h-full overflow-hidden border-r bg-sidebar transition-[opacity,border-color,box-shadow] duration-300',
-            floating && 'absolute inset-y-0 left-0 transition-[width,opacity,border-color,box-shadow] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
+            'h-full overflow-hidden border-r bg-sidebar transition-[opacity,border-color,box-shadow] duration-(--motion-slow)',
+            floating && 'absolute inset-y-0 left-0 transition-[width,opacity,border-color,box-shadow] duration-(--motion-drawer) ease-(--ease-drawer) motion-reduce:transition-none',
             hidden ? 'border-transparent opacity-0' : 'border-sidebar-border opacity-100',
             !holdsOpen && effective === 'expanded' && (floating ? 'shadow-elev-3' : 'shadow-elev-2'),
           )}
@@ -276,7 +276,7 @@ export function SidebarDock({
               onClick={restore}
               aria-label={`Mostrar ${label.toLowerCase()}`}
               title={`Mostrar ${label.toLowerCase()}`}
-              className="group/handle absolute left-0 top-1/2 z-50 flex h-16 w-3 -translate-y-1/2 items-center justify-center rounded-r-lg border border-l-0 border-border bg-card shadow-elev-1 outline-none transition-[width,background-color] duration-200 hover:w-6 hover:bg-primary focus-visible:w-6 focus-visible:ring-2 focus-visible:ring-ring"
+              className="group/handle absolute left-0 top-1/2 z-50 flex h-16 w-3 -translate-y-1/2 items-center justify-center rounded-r-lg border border-l-0 border-border bg-card shadow-elev-1 outline-none transition-[width,background-color] duration-(--motion-base) hover:w-6 hover:bg-primary focus-visible:w-6 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronRight className="size-3.5 opacity-0 transition-opacity group-hover/handle:opacity-100 group-focus-visible/handle:opacity-100" aria-hidden="true" />
             </button>

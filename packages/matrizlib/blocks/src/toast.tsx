@@ -78,9 +78,10 @@ function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) 
   const tone = item.tone ?? 'success'
   return (
     <div
+      data-slot="toast"
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
-        'animate-fade-up pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border bg-popover p-3.5 pr-2 text-popover-foreground shadow-elev-3',
+        'animate-fade-up pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-(--overlay-radius) border bg-popover p-3.5 pr-2 text-popover-foreground shadow-elev-3',
         tone === 'error' ? 'border-destructive/40' : 'border-border',
       )}
     >

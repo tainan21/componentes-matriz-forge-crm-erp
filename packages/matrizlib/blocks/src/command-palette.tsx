@@ -78,7 +78,7 @@ export function CommandPalette({
         onOpenChange(false)
       }}
       onClick={(e) => e.target === e.currentTarget && onOpenChange(false)}
-      className="mx-auto mt-[12vh] w-[min(94vw,40rem)] overflow-hidden rounded-2xl border-2 border-border-strong bg-popover p-0 text-popover-foreground opacity-0 shadow-hard-lg transition-[opacity,overlay,display] duration-150 transition-discrete open:opacity-100 starting:open:opacity-0 backdrop:bg-foreground/35 backdrop:backdrop-blur-[2px]"
+      className="mx-auto mt-[12vh] w-[min(94vw,40rem)] overflow-hidden rounded-2xl border-2 border-border-strong bg-popover p-0 text-popover-foreground opacity-0 shadow-hard-lg transition-[opacity,overlay,display] duration-(--motion-fast) transition-discrete open:opacity-100 starting:open:opacity-0 backdrop:bg-foreground/35 backdrop:backdrop-blur-[2px]"
     >
       {open && (
         <div className="flex max-h-[70vh] flex-col">

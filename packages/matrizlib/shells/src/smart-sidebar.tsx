@@ -170,7 +170,7 @@ export function SmartSidebar({
         {active && (
           <motion.span
             layoutId={`${layoutId}-pill`}
-            className="absolute inset-0 -z-10 rounded-xl border-[1.5px] border-border-strong bg-primary shadow-[2px_2px_0_0_var(--shadow-ink)]"
+            className="absolute inset-0 -z-10 rounded-xl border-[1.5px] border-border-strong bg-primary shadow-(--hard-shadow-sm)"
             transition={{ type: 'spring', stiffness: 520, damping: 38 }}
           />
         )}

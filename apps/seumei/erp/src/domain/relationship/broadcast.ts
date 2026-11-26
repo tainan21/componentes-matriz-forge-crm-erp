@@ -1,4 +1,4 @@
-import type { MessageTemplate, TemplateCategory } from '@/domain/messaging/templates'
+import { type MessageTemplate, renderTemplate, type TemplateCategory, templateVariables, WHATSAPP_LIMITS } from '@/domain/messaging/templates'
 
 /**
  * One-to-many WhatsApp sends (owner: ERP). Pure planning + rules that cannot be skipped:
@@ -201,4 +201,77 @@ export function broadcastTotals(b: Pick<Broadcast, 'deliveries'>) {
   const replied = b.deliveries.filter((d) => d.outcome === 'replied').length
   const optedOut = b.deliveries.filter((d) => d.outcome === 'opted-out').length
   return { sent, replied, optedOut, replyRate: sent ? replied / sent : 0 }
+}
+
+/* ---------- Ensaio do disparo (pure) ---------- */
+
+export const OPT_OUT_FOOTER = 'Responda SAIR para não receber mais.'
+
+export interface RehearsalSample {
+  recipientId: string
+  name: string
+  text: string
+  chars: number
+  overLimit: boolean
+  /** Variables the template asks for that this customer does not have. */
+  missing: string[]
+}
+
+export type RehearsalAlertTone = 'warning' | 'info'
+export interface RehearsalAlert {
+  id: 'quiet' | 'consent-unknown' | 'suppressed' | 'frequency' | 'over-limit' | 'missing-var' | 'cost'
+  tone: RehearsalAlertTone
+  text: string
+}
+
+export interface RehearsalCheck {
+  id: 'template' | 'preview' | 'self-test' | 'cost' | 'audience'
+  label: string
+  done: boolean
+}
+
+/** Cost above this asks for an explicit confirmation in the checklist. */
+export const COST_CONFIRM_CENTS = 5_000
+
+/**
+ * Three real customers (first, middle, last of the eligible list) so long and short names and
+ * missing data show up before the send, plus every alert and the checklist that gates the button.
+ */
+export function rehearseBroadcast(o: {
+  plan: BroadcastPlan
+  template: Pick<MessageTemplate, 'body' | 'status'> | null
+  vars: (r: Recipient) => Record<string, string | undefined>
+  selfTestSent: boolean
+  costConfirmed: boolean
+}): { samples: RehearsalSample[]; alerts: RehearsalAlert[]; checklist: RehearsalCheck[]; ready: boolean } {
+  const { plan, template } = o
+  const el = plan.eligible
+  const picks = el.length <= 3 ? el : [el[0], el[Math.floor(el.length / 2)], el[el.length - 1]]
+  const samples: RehearsalSample[] = template
+    ? picks.map((r) => {
+        const vars = o.vars(r)
+        const missing = templateVariables(template.body).filter((k) => !vars[k])
+        const text = `${renderTemplate(template.body, vars)}\n\n${OPT_OUT_FOOTER}`
+        return { recipientId: r.id, name: r.name, text, chars: text.length, overLimit: text.length > WHATSAPP_LIMITS.bodyChars, missing }
+      })
+    : []
+  const count = (reason: BlockReason) => plan.blocked.find((b) => b.reason === reason)?.count ?? 0
+  const alerts: RehearsalAlert[] = []
+  if (plan.movedByQuietHours) alerts.push({ id: 'quiet', tone: 'info', text: 'O horário cai no silêncio noturno: o envio passa para a manhã.' })
+  if (count('consent-unknown')) alerts.push({ id: 'consent-unknown', tone: 'warning', text: `${count('consent-unknown')} pessoa(s) sem consentimento registrado ficam de fora. Peça o sim antes.` })
+  if (count('suppressed')) alerts.push({ id: 'suppressed', tone: 'info', text: `${count('suppressed')} pessoa(s) pediram SAIR e nunca recebem.` })
+  if (count('frequency')) alerts.push({ id: 'frequency', tone: 'info', text: `${count('frequency')} pessoa(s) já receberam marketing nos últimos ${DEFAULT_RULES.frequencyDays} dias.` })
+  if (samples.some((s) => s.overLimit)) alerts.push({ id: 'over-limit', tone: 'warning', text: `A mensagem passa de ${WHATSAPP_LIMITS.bodyChars} caracteres para algum cliente e será recusada.` })
+  if (samples.some((s) => s.missing.length)) alerts.push({ id: 'missing-var', tone: 'warning', text: 'Algum cliente não tem um dado que a mensagem usa: o espaço sai vazio.' })
+  const needsCostConfirm = plan.costCents >= COST_CONFIRM_CENTS
+  if (needsCostConfirm) alerts.push({ id: 'cost', tone: 'warning', text: 'Custo alto para um único disparo. Confirme antes de enviar.' })
+
+  const checklist: RehearsalCheck[] = [
+    { id: 'template', label: 'Modelo aprovado pelo WhatsApp', done: template?.status === 'approved' },
+    { id: 'audience', label: 'Público com ao menos 1 pessoa elegível', done: el.length > 0 },
+    { id: 'preview', label: 'Mensagem dentro do limite para os 3 clientes', done: samples.length > 0 && samples.every((s) => !s.overLimit) },
+    { id: 'self-test', label: 'Enviado para mim primeiro', done: o.selfTestSent },
+    { id: 'cost', label: needsCostConfirm ? 'Custo estimado confirmado' : 'Custo estimado dentro do normal', done: !needsCostConfirm || o.costConfirmed },
+  ]
+  return { samples, alerts, checklist, ready: plan.errors.length === 0 && checklist.every((c) => c.done) }
 }

@@ -88,7 +88,7 @@ export function PinHoldButton({
         }}
         onContextMenu={(e) => e.preventDefault()}
         className={cn(
-          'relative flex size-8 shrink-0 touch-none select-none items-center justify-center rounded-lg outline-none transition-[background-color,color,transform] duration-200 focus-visible:ring-2 focus-visible:ring-ring active:scale-95 [&_svg]:size-4',
+          'relative flex size-8 shrink-0 touch-none select-none items-center justify-center rounded-lg outline-none transition-[background-color,color,transform] duration-(--motion-base) focus-visible:ring-2 focus-visible:ring-ring active:scale-95 [&_svg]:size-4',
           pinned ? 'bg-primary/15 text-foreground hover:bg-primary/25' : 'text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground',
           holding && 'scale-95 text-destructive',
           className,
@@ -108,7 +108,7 @@ export function PinHoldButton({
             style={{ transition: holding ? `stroke-dashoffset ${holdMs}ms linear` : 'stroke-dashoffset 160ms ease-out', opacity: holding ? 1 : 0 }}
           />
         </svg>
-        <span className={cn('flex transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]', pinned ? 'rotate-0' : '-rotate-45')}>
+        <span className={cn('flex transition-transform duration-(--motion-slow) ease-(--ease-spring)', pinned ? 'rotate-0' : '-rotate-45')}>
           {pinned ? <Pin aria-hidden="true" /> : <PinOff aria-hidden="true" />}
         </span>
         <span id={hintId} className="sr-only">

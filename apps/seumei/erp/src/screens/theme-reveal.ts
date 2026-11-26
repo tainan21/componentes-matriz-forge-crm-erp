@@ -78,6 +78,7 @@ export function applyLookWithReveal(prefs: Prefs) {
   active = transition
   // Skipping (a click mid-wave or a newer theme change) rejects `ready` with AbortError; that is expected.
   transition.ready.catch(() => {})
+  transition.updateCallbackDone.catch(() => {})
   transition.finished
     .catch(() => {})
     .finally(() => {

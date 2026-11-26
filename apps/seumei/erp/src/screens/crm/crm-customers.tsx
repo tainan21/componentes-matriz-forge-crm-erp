@@ -117,7 +117,7 @@ export function CrmCustomerDetail({ id }: { id: string }) {
     <PageLayout>
       <PageHeader
         leading={<Avatar name={c.name} size="lg" />}
-        eyebrow="Cliente"
+        eyebrow={c.kind === 'pj' ? 'Cliente · Empresa' : 'Cliente'}
         title={c.name}
         meta={
           <>

@@ -22,13 +22,13 @@ describe('ActivityTimeline', () => {
     const html = renderToStaticMarkup(createElement(ActivityTimeline, { items, sources: [{ id: 'pedido', label: 'Pedidos (ERP)' }, { id: 'conversa', label: 'WhatsApp' }, { id: 'nota', label: 'Notas' }], pageSize: 2 }))
     expect(html).toContain('Pedidos (ERP)')
     expect(html).toContain('Mostrar mais (1)')
-    expect(html).toMatch(/aria-pressed="false"[^>]*disabled=""|disabled=""[^>]*aria-pressed="false"/)
+    expect(html).not.toContain('Notas')
   })
 })
 
 describe('RecordDetail', () => {
   it('renders the side column as a named landmark', () => {
-    const html = renderToStaticMarkup(createElement(RecordDetail, { aside: 'x', asideLabel: 'Contato', children: 'main' }))
+    const html = renderToStaticMarkup(createElement(RecordDetail, { aside: 'x', asideLabel: 'Contato' }, 'main'))
     expect(html).toContain('<aside aria-label="Contato"')
   })
 })

@@ -25,8 +25,7 @@ function summarize(e: CrmEvent | ErpEvent): string {
   if (e.type === 'order.completed') return `Pedido #${e.payload.orderNumber} · ${brl(e.payload.orderTotalCents)} · total do cliente ${brl(e.payload.customerLtvCents)}`
   if (e.type === 'lead.converted') return `Lead convertido: ${e.payload.name}${e.payload.matchedExisting ? ' (cliente já existia)' : ''}`
   if (isTicketEvent(e)) return `${e.type === 'ticket.opened' ? 'Atendimento aberto' : 'Atendimento resolvido'}: ${e.payload.subject}`
-  if (isDealEvent(e)) return `${e.payload.title} · ${brl(e.payload.valueCents)}`
-  return e.type
+  return isDealEvent(e) ? `${e.payload.title} · ${brl(e.payload.valueCents)}` : ''
 }
 
 /**

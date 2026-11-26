@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowLeft, Building2, CheckCircle2, Trash2, UserPlus, UserRoundCheck } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { LEAD_SOURCE_LABEL, LEAD_SOURCES, LEAD_STATUS_META, type Lead, type LeadSource, type LeadStatus } from '@/domain/crm/contracts'
 import { leadCounts, matchCustomer, scoreLead } from '@/domain/crm/leads'
@@ -84,7 +85,9 @@ export function CrmLeads() {
                     </span>
                     <Progress value={l.score} label={`Pontuação ${l.score} de 100`} tone={l.score >= 60 ? 'success' : l.score >= 35 ? 'brand' : 'neutral'} />
                   </span>
-                  <Badge tone={LEAD_STATUS_META[l.status].tone}>{LEAD_STATUS_META[l.status].label}</Badge>
+                  <span className="flex shrink-0 justify-end sm:w-28">
+                    <Badge tone={LEAD_STATUS_META[l.status].tone}>{LEAD_STATUS_META[l.status].label}</Badge>
+                  </span>
                 </MzLink>
               </li>
             ))}
@@ -174,6 +177,7 @@ export function CrmLeadDetail({ id }: { id: string }) {
   const customers = useCustomerRefs()
   const { members } = useMembers()
   const { toast } = useToast()
+  const router = useRouter()
   const [discarding, setDiscarding] = useState(false)
   const [reason, setReason] = useState('')
   const [reasonError, setReasonError] = useState<string | null>(null)
@@ -196,7 +200,7 @@ export function CrmLeadDetail({ id }: { id: string }) {
   const convert = () => {
     const r = actions.convertLead(lead.id)
     if (!r.ok) return report(r)
-    toast({ title: r.matchedExisting ? 'Lead ligado ao cliente que já existia' : 'Lead virou cliente no ERP', description: lead.name, tone: 'success', action: r.customerId ? { label: 'Abrir ficha', onClick: () => window.location.assign(`/crm/customers/${r.customerId}`) } : undefined })
+    toast({ title: r.matchedExisting ? 'Lead ligado ao cliente que já existia' : 'Lead virou cliente no ERP', description: lead.name, tone: 'success', action: r.customerId ? { label: 'Abrir ficha', onClick: () => router.push(`/crm/customers/${r.customerId}`) } : undefined })
   }
 
   return (

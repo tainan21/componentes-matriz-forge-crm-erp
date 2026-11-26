@@ -9,7 +9,7 @@ import { cn, MzLink } from '@matriz/react-utils'
  * `ActivityTimeline` (one history fed by many sources, filterable by source).
  */
 
-export function RecordDetail({ children, aside, asideLabel = 'Detalhes', className }: { children: ReactNode; aside?: ReactNode; asideLabel?: string; className?: string }) {
+export function RecordDetail({ children, aside, asideLabel = 'Detalhes', className }: { children?: ReactNode; aside?: ReactNode; asideLabel?: string; className?: string }) {
   return (
     <div className={cn('grid gap-6', aside && 'lg:grid-cols-[minmax(0,1fr)_22rem]', className)}>
       <div className="flex min-w-0 flex-col gap-6">{children}</div>
@@ -84,15 +84,15 @@ export function ActivityTimeline({ items, sources, label = 'Histórico', empty, 
         {sources.map((s) => {
           const on = active.has(s.id)
           const n = countOf(s.id)
+          if (n === 0 && !on) return null
           return (
             <button
               key={s.id}
               type="button"
               aria-pressed={on}
-              disabled={n === 0}
               onClick={() => toggle(s.id)}
               className={cn(
-                'inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+                'inline-flex h-7 items-center gap-1 rounded-full px-3 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
                 on ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground',
               )}
             >

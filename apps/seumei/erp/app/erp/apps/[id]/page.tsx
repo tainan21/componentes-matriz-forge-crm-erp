@@ -4,7 +4,7 @@ import { IntegrationAppScreen } from '@/screens/erp/integrations/integration-app
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
-  return { title: integrationById(id)?.name ?? 'App' }
+  return { title: id === 'crm' ? 'SeuMei CRM' : (integrationById(id)?.name ?? 'App') }
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

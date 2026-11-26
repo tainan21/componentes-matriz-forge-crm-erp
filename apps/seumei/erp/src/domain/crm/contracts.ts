@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { OutboxEnvelope } from '@/domain/events/outbox'
 
 /**
  * SeuMei CRM — data contract (v1, simplified).
@@ -67,7 +68,8 @@ export interface Interaction {
 
 export type CrmEventType = 'deal.won' | 'deal.lost'
 
-export interface CrmEvent {
+/** Envelope fields follow `domain/events/outbox` (one outbox mechanism for the suite). */
+export interface CrmEvent extends OutboxEnvelope {
   id: ID
   type: CrmEventType
   /** `${dealId}:won` / `${dealId}:lost`. One event per outcome, whatever happens later. */
@@ -77,6 +79,35 @@ export interface CrmEvent {
   payload: { dealId: ID; customerId: ID | null; title: string; valueCents: number }
   /** Set once the ERP acknowledged it. Undelivered events are retried on the next sync. */
   deliveredAt: ISODate | null
+}
+
+/** ERP → CRM. Emitted once per order when it is completed (key `${orderId}:completed`). */
+export const OrderCompletedPayloadSchema = z.object({
+  orderId: z.string().min(1),
+  customerId: z.string().min(1),
+  orderNumber: z.number().int().nonnegative(),
+  orderTotalCents: z.number().int().min(0),
+  /** Customer totals AFTER this order, computed by the ERP (the owner). The latest version wins. */
+  customerLtvCents: z.number().int().min(0),
+  customerOrderCount: z.number().int().min(0),
+  completedAt: z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Data inválida.'),
+})
+export type OrderCompletedPayload = z.infer<typeof OrderCompletedPayloadSchema>
+
+export interface ErpEvent extends OutboxEnvelope {
+  type: 'order.completed'
+  source: 'erp'
+  payload: OrderCompletedPayload
+}
+
+/** CRM read-model of what the ERP reported about a customer's purchases. Never edited by the CRM. */
+export interface CustomerFacts {
+  ltvCents: number
+  orderCount: number
+  lastOrderAt: ISODate
+  lastOrderId: ID
+  /** completedAt of the event that produced these numbers (last write wins by this stamp). */
+  asOf: ISODate
 }
 
 export interface CrmState {
@@ -89,6 +120,10 @@ export interface CrmState {
   outbox: CrmEvent[]
   /** ERP task ids already imported (migration ledger, idempotent). */
   importedErpTaskIds: ID[]
+  /** Idempotency keys of ERP events already applied (inbox ledger). Missing = none. */
+  erpInbox?: string[]
+  /** Purchase summary per customer, fed by `order.completed`. Missing = none received yet. */
+  customerFacts?: Record<ID, CustomerFacts>
 }
 
 /** What the CRM reads about a customer. Shape owned by the ERP; the CRM never writes it. */

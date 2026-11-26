@@ -1,9 +1,11 @@
 'use client'
 
 import { createContext, type ReactNode, use, useEffect, useState, useSyncExternalStore } from 'react'
-import { CRM_SCHEMA_VERSION, type CrmState, type DealInput, type DealStage, type InteractionInput, type TaskInput } from '@/domain/crm/contracts'
+import { CRM_SCHEMA_VERSION, type CrmState, type DealInput, type DealStage, type ErpEvent, type InteractionInput, type TaskInput } from '@/domain/crm/contracts'
 import { customerRefsFromErp, erpTaskRefs } from '@/adapters/erp-crm-port'
-import { type CrmCtx, CrmError, addTask, createDeal, importErpTasks, logInteraction, markDelivered, moveDeal, pendingEvents, toggleTask } from '@/domain/crm/pipeline'
+import { type InboxResult, receiveErpEvents } from '@/domain/crm/inbox'
+import { dueEvents } from '@/domain/events/outbox'
+import { type CrmCtx, CrmError, addTask, createDeal, importErpTasks, logInteraction, markDelivered, moveDeal, pendingEvents, retryEvent, toggleTask } from '@/domain/crm/pipeline'
 import { createCrmSeed } from '@/domain/crm/seed'
 import type { BusinessType } from '@/domain/onboarding/contracts'
 import { useErpActions, useErpMaybe } from './store'
@@ -117,6 +119,17 @@ function createCrmActions(repo: CrmRepository, actorId: () => string, seed: () =
     toggleTask: (id: string) => repo.apply((s) => toggleTask(s, id, ctx())),
     logInteraction: (input: InteractionInput) => repo.apply((s) => logInteraction(s, input, actorId(), ctx())),
     markDelivered: (keys: string[]) => repo.apply((s) => markDelivered(s, keys, new Date().toISOString())),
+    retryEvent: (key: string) => repo.apply((s) => retryEvent(s, key)),
+    /** CRM inbox for ERP events. Returns what to acknowledge or report as failed to the ERP. */
+    receiveErpEvents: (events: readonly ErpEvent[]): Pick<InboxResult, 'acknowledged' | 'failed'> => {
+      let out: Pick<InboxResult, 'acknowledged' | 'failed'> = { acknowledged: [], failed: [] }
+      repo.apply((s) => {
+        const r = receiveErpEvents(s, events)
+        out = { acknowledged: r.acknowledged, failed: r.failed }
+        return r.state
+      })
+      return out
+    },
     resetDemo: () => repo.reset(seed),
   }
 }
@@ -198,20 +211,29 @@ const noopSubscribe = () => () => {}
 const nullSnapshot = () => null
 
 /**
- * Delivers CRM outbox events to the ERP inbox and marks them delivered. Both sides dedupe by
- * idempotency key, so running this on every mount (ERP and CRM shells) is safe.
+ * Delivers the outbox in both directions: CRM → ERP (`deal.*`) and ERP → CRM (`order.completed`).
+ * Both sides dedupe by idempotency key, so running this on every mount (ERP and CRM shells) is
+ * safe. When the CRM is not installed nothing runs and ERP events simply wait as "pendente".
  */
 export function CrmOutboxBridge() {
   const crm = useCrmMaybe()
   const crmActions = useCrmActions()
+  const erp = useErpMaybe()
   const erpActions = useErpActions()
   const pending = crm ? pendingEvents(crm) : []
   const signature = pending.map((e) => e.idempotencyKey).join('|')
+  const erpDue = dueEvents(erp?.erpOutbox ?? [])
+  const erpSignature = erpDue.map((e) => e.idempotencyKey).join('|')
   useEffect(() => {
     if (!crm || !crmActions || !signature) return
     const keys = erpActions.receiveCrmEvents(pendingEvents(crm))
     crmActions.markDelivered(keys)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only when the pending set changes
   }, [signature])
+  useEffect(() => {
+    if (!crm || !crmActions || !erpSignature) return
+    erpActions.settleErpEvents(crmActions.receiveErpEvents(erpDue))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only when the due set changes
+  }, [erpSignature, Boolean(crm)])
   return null
 }

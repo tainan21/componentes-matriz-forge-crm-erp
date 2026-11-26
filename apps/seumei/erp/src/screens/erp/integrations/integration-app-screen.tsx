@@ -10,12 +10,14 @@ import { useErp, useErpActions } from '@/mocks/store'
 import { DemoNotice } from '@/screens/erp/common/demo-notice'
 import { IntegrationMark } from '@/screens/onboarding/scenes/integrations-scene'
 import { useConnectors } from '@/screens/suite/use-connectors'
+import { OutboxPanel } from '@/screens/suite/outbox-panel'
+import { CrmConnectionScreen } from './crm-connection-screen'
 import { Callout, ConfirmDialog, PageHeader, PageLayout, Panel, Tabs, useToast } from '@matriz/blocks'
 import { Badge, Button, buttonVariants, Switch } from '@matriz/primitives'
 import { MzLink, useNow } from '@matriz/react-utils'
 import { EmptyState, StatCard, statGridClass } from '@matriz/ui'
 
-type Tab = 'overview' | 'sync' | 'activity'
+type Tab = 'overview' | 'sync' | 'activity' | 'events'
 
 const rel = (iso: string, now: number) => {
   const min = Math.round((now - Date.parse(iso)) / 60_000)
@@ -28,6 +30,11 @@ const rel = (iso: string, now: number) => {
 
 /** Workspace of an activated integration: it behaves like an app of the company. */
 export function IntegrationAppScreen({ id }: { id: string }) {
+  if (id === 'crm') return <CrmConnectionScreen />
+  return <ConnectorAppScreen id={id} />
+}
+
+function ConnectorAppScreen({ id }: { id: string }) {
   const state = useErp()
   const actions = useErpActions()
   const now = useNow()
@@ -98,6 +105,7 @@ export function IntegrationAppScreen({ id }: { id: string }) {
               { value: 'overview', label: 'Visão geral' },
               { value: 'sync', label: 'Sincronização', count: active },
               { value: 'activity', label: 'Atividade', count: app.logs.length },
+              { value: 'events', label: 'Eventos' },
             ]}
           />
         }
@@ -182,6 +190,8 @@ export function IntegrationAppScreen({ id }: { id: string }) {
           )}
         </Panel>
       )}
+
+      {tab === 'events' && <OutboxPanel channel={id} emptyHint={`Nenhum evento passou pelo ${item.name} ainda. Quando um disparo, uma resposta ou um pedido trafegar por aqui, ele aparece com o status de entrega.`} />}
 
       <Panel title="Conexão" description="Desconectar tira o app do menu. Pedidos, clientes e lançamentos já criados ficam no ERP.">
         <div className="flex flex-wrap gap-2">

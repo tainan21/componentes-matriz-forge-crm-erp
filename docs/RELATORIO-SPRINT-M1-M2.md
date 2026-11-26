@@ -60,3 +60,22 @@ Data: 25/11/2026. Escopo: onboarding finalizado (M1), ativação e primeira oper
 4. Repetir a matriz de 4 viewports nos 4 perfis (Restaurante, Moda, Beleza, OTHER) depois da Missão 3.
 5. Limpar os 21 avisos de lint antigos (imports sem uso e `<img>` na prévia de produto).
 6. Backend real: banco, autenticação e fila de eventos. Os contratos tipados já estão prontos para isso.
+
+---
+
+## 5. Absorção do CRM — Etapa 0 (fechamento M1–M4)
+
+Data: 26/11/2026.
+
+| Item | O que mudou | Testes |
+|---|---|---|
+| F1.1 Snapshot do payload v4 | `onboarding/contract-snapshot.test.ts` roda o onboarding completo para Restaurante, Moda, Beleza e OTHER e congela `company`, `setup`, `activation`, `store` e `onboarding` | 4 |
+| F1.2 Snapshot do `ResolvedExperience` | Mesmo arquivo: módulos, capabilities, estado de cada módulo do registro, vocabulário e conectores escolhidos por perfil | 4 |
+| F1.3 `order.completed` ERP → CRM | Outbox única (`domain/events/outbox.ts`) usada pelos dois lados. Pedido concluído (unitário ou em lote) gera um evento com chave `orderId:completed`; o CRM aplica em `customerFacts` (LTV, nº de pedidos, última compra) com ledger `erpInbox`. A ficha do cliente no CRM mostra "Última compra · LTV" | `crm/order-completed.test.ts` (7): chave, idempotência, evento atrasado não regride, falha visível e "Tentar de novo" |
+| F1.4 Aba "Eventos" | `screens/suite/outbox-panel.tsx` em toda página `/erp/apps/[id]` e nova `/erp/apps/crm`: Pendente, Entregue, Falhou e "Tentar de novo", nas duas direções | coberto pelo read-model (`outboxRows`, `outboxCounts`) |
+| F2 Lint | 15 → 0 avisos. `<img>` só renderiza ativos do usuário (data URL ou https livre, que o `next/image` não otimiza): regra desligada com justificativa no `eslint.config.mjs`. Dependência corrigida em `blocks/menu.tsx` | — |
+| F3 Contratos | `docs/SEUMEI-CONTRATOS-API.md`: ports, envelope, tabela de eventos, idempotência, erros e SSO pelo Hub | — |
+
+**Validação:** typecheck ok · lint 0 erros, 0 avisos · 28 arquivos, 254 testes · `build:check` ok · navegador: pedido #1144 entregue → evento `ord_1144:completed` aparece como Entregue em `/erp/apps/crm`, 1280 e 360 px sem rolagem horizontal.
+
+**Pendências de backend:** transporte real da outbox (worker com backoff), `createDraft` de pedido a partir de `deal.won`, token de contexto do Hub (C5). Desfazer a conclusão de um pedido não retrata o evento (exigiria `order.reopened`).

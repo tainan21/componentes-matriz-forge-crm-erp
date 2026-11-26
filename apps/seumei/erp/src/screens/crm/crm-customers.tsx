@@ -92,6 +92,7 @@ export function CrmCustomerDetail({ id }: { id: string }) {
         meta={
           <>
             <Badge tone="neutral">{`${c.orderCount} pedidos · ${money(c.totalCents)} no ERP`}</Badge>
+            {s.lastOrderAt && <Badge tone="info">{`Última compra ${new Date(s.lastOrderAt).toLocaleDateString('pt-BR')} · LTV ${money(s.ltvCents ?? 0)}`}</Badge>}
             {c.consentMarketing === true ? <Badge tone="success">Aceita contato</Badge> : c.consentMarketing === false ? <Badge tone="warning">Não aceita marketing</Badge> : <Badge>Consentimento não registrado</Badge>}
           </>
         }

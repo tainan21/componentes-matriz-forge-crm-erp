@@ -27,7 +27,6 @@ export function IntegrationMark({ item, size = 'md' }: { item: Integration; size
   if (item.logo) {
     return (
       <span aria-hidden="true" className={cn('grid shrink-0 place-items-center', box)}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- local SVG, no optimization needed */}
         <img src={item.logo} alt="" className="size-full object-contain" loading="lazy" decoding="async" />
       </span>
     )

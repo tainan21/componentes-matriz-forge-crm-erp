@@ -80,7 +80,6 @@ export function IntakeLivePanel({ archetype, answers }: { archetype: Archetype; 
           <span className="flex [&>*+*]:-ml-1.5">
             {logos.map((i) => (
               <span key={i!.id} className="grid size-6 place-items-center rounded-full border border-border bg-card p-1">
-                {/* eslint-disable-next-line @next/next/no-img-element -- local SVG */}
                 <img src={i!.logo} alt={i!.name} className="size-full object-contain" />
               </span>
             ))}

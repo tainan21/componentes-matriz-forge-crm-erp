@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import { dueEvents, markDeliveredKeys, markFailedKeys, retryKey } from '@/domain/events/outbox'
 import {
   type CrmEvent,
   type CrmState,
@@ -137,14 +138,24 @@ export function importErpTasks(state: CrmState, erpTasks: readonly ErpTaskRef[])
   return { ...state, tasks: [...state.tasks, ...imported], importedErpTaskIds: [...new Set([...state.importedErpTaskIds, ...erpTasks.map((t) => t.id)])] }
 }
 
+/** Events ready to send (not delivered, not parked as failed). */
 export function pendingEvents(state: CrmState): CrmEvent[] {
-  return state.outbox.filter((e) => e.deliveredAt === null)
+  return dueEvents(state.outbox)
 }
 
 export function markDelivered(state: CrmState, keys: readonly string[], now: string): CrmState {
-  if (!keys.length) return state
-  const set = new Set(keys)
-  return { ...state, outbox: state.outbox.map((e) => (set.has(e.idempotencyKey) && !e.deliveredAt ? { ...e, deliveredAt: now } : e)) }
+  const outbox = markDeliveredKeys(state.outbox, keys, now)
+  return outbox === state.outbox ? state : { ...state, outbox: [...outbox] }
+}
+
+export function markFailed(state: CrmState, failures: readonly { key: string; error: string }[], now: string): CrmState {
+  const outbox = markFailedKeys(state.outbox, failures, now)
+  return outbox === state.outbox ? state : { ...state, outbox: [...outbox] }
+}
+
+export function retryEvent(state: CrmState, key: string): CrmState {
+  const outbox = retryKey(state.outbox, key)
+  return outbox === state.outbox ? state : { ...state, outbox: [...outbox] }
 }
 
 /* ---------- Read models ---------- */
@@ -193,6 +204,9 @@ export interface CustomerCrmSummary {
   lastInteractionAt: string | null
   /** Most recent CRM change for this customer: shown as "atualizado em" in the ERP. */
   updatedAt: string | null
+  /** From `order.completed` (ERP is the owner). Null until the first completed order arrives. */
+  ltvCents: number | null
+  lastOrderAt: string | null
 }
 
 export function customerSummary(state: CrmState, customerId: string): CustomerCrmSummary {
@@ -208,5 +222,7 @@ export function customerSummary(state: CrmState, customerId: string): CustomerCr
     nextTask: openTasks[0] ?? null,
     lastInteractionAt: interactions.map((i) => i.at).sort().at(-1) ?? null,
     updatedAt: stamps.at(-1) ?? null,
+    ltvCents: state.customerFacts?.[customerId]?.ltvCents ?? null,
+    lastOrderAt: state.customerFacts?.[customerId]?.lastOrderAt ?? null,
   }
 }

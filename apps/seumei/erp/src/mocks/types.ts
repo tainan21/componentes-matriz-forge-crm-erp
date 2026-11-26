@@ -790,6 +790,8 @@ export interface ErpState {
   crmTasks: CrmTask[]
   /** Idempotency keys of CRM events already processed by the ERP (inbox ledger). Missing = none. */
   crmInbox?: string[]
+  /** Events the ERP emits to other apps (ERP → CRM `order.completed`). Missing = none. */
+  erpOutbox?: import('@/domain/crm/contracts').ErpEvent[]
   campaigns: Campaign[]
   automations: Automation[]
   finance: FinanceEntry[]

@@ -210,7 +210,7 @@ export function Popover({
     }
     document.addEventListener('pointerdown', onOutside)
     return () => document.removeEventListener('pointerdown', onOutside)
-  }, [open])
+  }, [open, setOpen])
 
   // The host element lives in state (not only in a ref) so the portal target can be derived during render.
   const [host, setHost] = useState<HTMLDivElement | null>(null)

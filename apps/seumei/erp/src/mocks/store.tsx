@@ -18,6 +18,8 @@ import { sanitizeConnectedApps } from '@/domain/apps/connected'
 import { AI_MAX_CONVERSATIONS, type AiConversation, sanitizeConversations } from '@/domain/ai/contracts'
 import { integrationById } from '@/domain/onboarding/integrations'
 import type { CrmEvent } from '@/domain/crm/contracts'
+import { enqueueOnce, markDeliveredKeys, markFailedKeys, retryKey } from '@/domain/events/outbox'
+import { orderCompletedEvent } from '@/adapters/erp-crm-port'
 import type {
   AppNotification,
   ComboDefinition,
@@ -62,6 +64,12 @@ type EventListener = (e: HomeEvent, payload?: unknown) => void
 let idSeq = 0
 const uid = (p: string) => `${p}_${Date.now().toString(36)}${(++idSeq).toString(36)}`
 const nowIso = () => new Date().toISOString()
+
+/** ERP → CRM: one `order.completed` per order, ever (key `${orderId}:completed`). */
+function emitOrderCompleted(st: ErpState, order: Order) {
+  const event = orderCompletedEvent(st, order, uid)
+  if (event) st.erpOutbox = [...enqueueOnce(st.erpOutbox ?? [], event)].slice(-500)
+}
 
 /** Copy-on-write of the current member's menu prefs (starts from the legacy company values). */
 function writeNav(st: ErpState, change: (p: NavPrefs) => NavPrefs) {
@@ -774,6 +782,7 @@ function createActions(repo: ErpRepository) {
         if (status === 'ready') x.readyAt = t
         if (status === 'completed') x.completedAt = t
         x.timeline.push({ at: t, text: status === 'preparing' ? 'Enviado para a cozinha' : labels[status], actorId: st.currentMemberId, tone: status === 'ready' || status === 'completed' ? 'success' : 'info' })
+        emitOrderCompleted(st, x)
       })
     },
     /** Bulk transition in one commit (one "Desfazer" reverts all). */
@@ -787,6 +796,7 @@ function createActions(repo: ErpRepository) {
           if (status === 'ready') x.readyAt = t
           if (status === 'completed') x.completedAt = t
           x.timeline.push({ at: t, text: status === 'preparing' ? 'Enviado para a cozinha (em lote)' : status === 'completed' ? 'Entregue ao cliente (em lote)' : `Status: ${status}`, actorId: st.currentMemberId, tone: status === 'completed' ? 'success' : 'info' })
+          emitOrderCompleted(st, x)
         }
       })
     },
@@ -935,6 +945,24 @@ function createActions(repo: ErpRepository) {
         }
       })
       return events.map((e) => e.idempotencyKey)
+    },
+    /** Outcome of delivering the ERP outbox (ERP → CRM). Delivered keys stop; failed ones wait for "Tentar de novo". */
+    settleErpEvents(result: { acknowledged: readonly string[]; failed: readonly { key: string; error: string }[] }) {
+      const outbox = s().erpOutbox ?? []
+      const t = nowIso()
+      const settle = (list: NonNullable<ErpState['erpOutbox']>) => markFailedKeys(markDeliveredKeys(list, result.acknowledged, t), result.failed, t)
+      if (settle(outbox) === outbox) return
+      // Delivery bookkeeping is not "work": a "Desfazer" must never put a delivered event back in the queue.
+      repo.prefer((st) => {
+        st.erpOutbox = [...settle(st.erpOutbox ?? [])]
+      })
+    },
+    retryErpEvent(key: string) {
+      const outbox = s().erpOutbox ?? []
+      if (retryKey(outbox, key) === outbox) return
+      repo.prefer((st) => {
+        st.erpOutbox = [...retryKey(st.erpOutbox ?? [], key)]
+      })
     },
     createCampaign(input: Omit<Campaign, 'id' | 'actual'>): string {
       const id = uid('cmp')

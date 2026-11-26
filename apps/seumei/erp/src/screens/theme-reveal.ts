@@ -76,9 +76,13 @@ export function applyLookWithReveal(prefs: Prefs) {
   const token = ++run
   const transition = document.startViewTransition(() => applySystemPreferences(prefs))
   active = transition
-  transition.finished.finally(() => {
-    if (token !== run) return
-    active = null
-    delete root.dataset.reveal
-  })
+  // Skipping (a click mid-wave or a newer theme change) rejects `ready` with AbortError; that is expected.
+  transition.ready.catch(() => {})
+  transition.finished
+    .catch(() => {})
+    .finally(() => {
+      if (token !== run) return
+      active = null
+      delete root.dataset.reveal
+    })
 }

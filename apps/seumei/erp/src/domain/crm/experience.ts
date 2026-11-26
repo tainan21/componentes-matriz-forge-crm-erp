@@ -105,7 +105,7 @@ const MANAGERS: readonly CrmRole[] = ['gestor']
 
 export const CRM_NAV: readonly CrmNavItem[] = [
   { id: 'crm-home', href: '/crm', label: 'Painel', waLabel: 'Visão geral', icon: 'home', section: 'operacao', owner: 'crm', ready: true, waPrimary: true, exact: true, keywords: 'dashboard visão geral' },
-  { id: 'crm-today', href: '/crm/today', label: 'Fila do dia', icon: 'today', section: 'operacao', owner: 'crm', ready: false, waPrimary: true, keywords: 'próxima ação hoje' },
+  { id: 'crm-today', href: '/crm/today', label: 'Fila do dia', icon: 'today', section: 'operacao', owner: 'crm', ready: true, waPrimary: true, keywords: 'próxima ação hoje' },
   { id: 'crm-inbox', href: '/crm/inbox', label: 'Caixa de entrada', waLabel: 'Conversas', icon: 'inbox', section: 'operacao', badge: 'inbox', owner: 'crm', ready: true, waPrimary: true, keywords: 'whatsapp mensagens atendimento' },
   { id: 'crm-leads', href: '/crm/leads', label: 'Leads', icon: 'leads', section: 'operacao', owner: 'crm', ready: true, roles: SALES, keywords: 'pré-venda interessados' },
   { id: 'crm-customers', href: '/crm/customers', label: 'Contatos', waLabel: 'Clientes', icon: 'customers', section: 'operacao', owner: 'crm', ready: true, waPrimary: true, keywords: 'clientes contatos histórico empresas' },
@@ -116,7 +116,7 @@ export const CRM_NAV: readonly CrmNavItem[] = [
   { id: 'crm-knowledge', href: '/crm/knowledge', label: 'Conhecimento', waLabel: 'Base de conhecimento', icon: 'knowledge', section: 'crescimento', owner: 'crm', ready: true, keywords: 'artigos respostas prontas' },
   { id: 'crm-ai', href: '/crm/ai', label: 'IA', waLabel: 'Atendimento IA', icon: 'ai', section: 'crescimento', owner: 'crm', ready: false, waPrimary: true, roles: MANAGERS, keywords: 'inteligência assistente' },
   { id: 'crm-automations', href: '/crm/automations', label: 'Automações de vendas', waLabel: 'Automações', icon: 'automations', section: 'crescimento', owner: 'crm', ready: false, roles: MANAGERS, keywords: 'fluxos sla regras' },
-  { id: 'crm-analytics', href: '/crm/analytics', label: 'Analytics', waLabel: 'Relatórios', icon: 'analytics', section: 'crescimento', owner: 'crm', ready: false, roles: MANAGERS, keywords: 'métricas relatórios desempenho' },
+  { id: 'crm-analytics', href: '/crm/analytics', label: 'Analytics', waLabel: 'Relatórios', icon: 'analytics', section: 'crescimento', owner: 'crm', ready: true, roles: MANAGERS, keywords: 'métricas relatórios desempenho' },
 
   // One-to-many lives in the ERP: the CRM links, never re-implements (no mass send in screens/crm).
   { id: 'erp-campaigns', href: '/erp/crm', label: 'Campanhas e momentos', waLabel: 'Campanhas', icon: 'campaigns', section: 'plataforma', owner: 'erp', ready: true, roles: MANAGERS, keywords: 'erp disparos reativação' },

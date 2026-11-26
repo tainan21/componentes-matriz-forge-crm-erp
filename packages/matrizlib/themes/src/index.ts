@@ -1,4 +1,5 @@
 export * from './registry'
 export * from './recipe'
 export * from './grammar'
+export * from './design-systems'
 export { ThemeScope, type ThemeScopeProps, useGrammarId, useVoice, Voice } from './scope'

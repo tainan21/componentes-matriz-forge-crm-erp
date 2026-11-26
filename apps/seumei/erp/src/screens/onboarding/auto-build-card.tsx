@@ -6,7 +6,7 @@ import type { Archetype } from '@/domain/archetype/archetype'
 import { MODULES, OPERATION_MODES, PRIORITIES } from '@/domain/onboarding/copy'
 import { STORE_TEMPLATES } from '@/domain/store/templates'
 import { EASE } from '@matriz/tokens'
-import { findTheme, parseBrandThemeId, swatchFor } from '@matriz/themes'
+import { DESIGN_SYSTEMS, designSystemForTheme, parseBrandThemeId, swatchFor } from '@matriz/themes'
 import type { Draft } from './draft'
 
 interface AutoBuildCardProps {
@@ -26,9 +26,8 @@ interface AutoBuildCardProps {
 export function AutoBuildCard({ draft, archetype, pending, onBuild, onEditAnswers }: AutoBuildCardProps) {
   const modes = draft.operationModes.length ? draft.operationModes : archetype.suggestedModes
   const brand = parseBrandThemeId(draft.theme)
-  const themeId = brand ? null : archetype.theme.ids[0]
-  const theme = themeId ? findTheme('seumei', themeId) : undefined
-  const accent = brand ? brand.seed : themeId ? swatchFor(themeId, 'light')?.accent : null
+  const system = brand ? undefined : (designSystemForTheme(draft.theme) ?? DESIGN_SYSTEMS[0])
+  const accent = brand ? brand.seed : system ? swatchFor(system.theme, 'light')?.accent : null
   const template = archetype.store.templates[0] ? STORE_TEMPLATES[archetype.store.templates[0].templateId] : null
   const featured = archetype.featuredModules
   const modules = [...featured, ...archetype.modules.filter((m) => !featured.includes(m))]
@@ -37,7 +36,7 @@ export function AutoBuildCard({ draft, archetype, pending, onBuild, onEditAnswer
     ...(draft.priorities.length ? [{ term: 'Foco', value: draft.priorities.map((p) => PRIORITIES[p].label).join(' + ') }] : []),
     { term: 'Atende', value: modes.map((m) => OPERATION_MODES[m].label).join(' + ') },
     { term: 'Módulos', value: modules.map((m) => MODULES[m].label).join(', ') },
-    { term: 'Cor', value: brand ? 'Sua marca' : (theme?.label ?? 'Padrão') },
+    { term: 'Cor', value: brand ? 'Sua marca' : `Design system ${system?.label ?? 'SeuMei'}` },
     ...(archetype.modules.includes('store') && template ? [{ term: 'Loja', value: template.label }] : []),
   ]
 

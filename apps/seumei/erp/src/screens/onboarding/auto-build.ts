@@ -1,7 +1,7 @@
 import type { Archetype } from '@/domain/archetype/archetype'
 import type { OnboardingMode, StepId } from '@/domain/onboarding/contracts'
 import { STEP_IDS } from '@/domain/onboarding/contracts'
-import { parseBrandThemeId } from '@matriz/themes'
+import { DESIGN_SYSTEMS, designSystemForTheme, parseBrandThemeId } from '@matriz/themes'
 import { type Draft, payloadFor } from './draft'
 
 /**
@@ -16,8 +16,8 @@ export function autoBuildDraft(d: Draft, a: Archetype, opts: { city: string; the
     city: opts.city || d.city,
     modules,
     recommendedModules: modules,
-    // A brand color picked in the identity always wins over the suggested theme.
-    theme: opts.themeId ?? (d.themeTouched || parseBrandThemeId(d.theme) ? d.theme : (a.theme.ids[0] ?? d.theme)),
+    // An identity already picked always wins. Otherwise a design system (legacy themes are frozen).
+    theme: opts.themeId ?? (d.themeTouched || parseBrandThemeId(d.theme) || designSystemForTheme(d.theme) ? d.theme : DESIGN_SYSTEMS[0].theme),
     layout: a.layout,
     displayName: d.displayName || d.name,
     storeSlug: d.storeSlug || d.slug,

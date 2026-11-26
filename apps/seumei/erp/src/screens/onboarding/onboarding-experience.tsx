@@ -30,7 +30,8 @@ import {
 import { CONTEXTS, IDENTITY_PARTS, SCENES, SIMPLE_MODE_NOTICE } from '@/domain/onboarding/copy'
 import { firstOpenStep, visibleSteps } from '@/domain/onboarding/domain'
 import { EASE, contextVariants, forwardVariants } from '@matriz/tokens'
-import type { ColorMode } from '@matriz/themes'
+import { type ColorMode, applyGrammar, designSystemForTheme } from '@matriz/themes'
+import { GRAMMAR_COOKIE, cookieAttrs, encodeGrammarCookie } from '@/domain/theme/shell'
 import { applyLookWithReveal } from '../theme-reveal'
 import { AvatarMenu, ColorModeToggle, ConflictDialog, LanguageMenu, ModeSwitch, OnboardingTopBar, type SaveState, SaveIndicator, SceneRail } from './chrome'
 import { type Draft, archetypeInput, draftFromSnapshot, editDraft, payloadFor } from './draft'
@@ -120,6 +121,16 @@ export function OnboardingExperience({
   useEffect(() => {
     applyLookWithReveal({ theme: draft.theme, colorMode, layout: draft.layout, language: draft.language })
   }, [draft.theme, colorMode, draft.layout, draft.language])
+
+  // A design system carries its grammar: painted live and mirrored in the cookie the ERP adopts on
+  // first load. Frozen themes leave the grammar alone.
+  const companyId = snapshot.company.id
+  const systemGrammar = designSystemForTheme(draft.theme)?.grammar
+  useEffect(() => {
+    if (!systemGrammar) return
+    applyGrammar(systemGrammar)
+    document.cookie = `${GRAMMAR_COOKIE}=${encodeGrammarCookie(companyId, systemGrammar)}; ${cookieAttrs(31536000)}`
+  }, [systemGrammar, companyId])
 
   function keyFor(fingerprint: string) {
     if (pending.current?.fingerprint === fingerprint) return pending.current.key

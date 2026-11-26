@@ -41,7 +41,8 @@ describe('arquétipo de negócio', () => {
     const res = saveSteps(deps, ctx, { steps: autoBuildSteps(built, s0.onboarding.mode), expectedVersion: s0.onboarding.version, idempotencyKey: 'auto-0001' })
     if (!res.ok) throw new Error(res.message)
     expect(res.snapshot.onboarding.currentStep).toBe('REVIEW')
-    expect(res.snapshot.setup.appearance.theme).toBe(a.theme.ids[0])
+    // Legacy themes are frozen: "Monte pra mim" lands on the original SeuMei design system.
+    expect(res.snapshot.setup.appearance.theme).toBe('balcao')
     expect(res.snapshot.store.draftHeadline).toBe(a.store.headline)
     const review = saveStep(deps, ctx, { step: 'REVIEW', payload: { confirmed: true }, expectedVersion: res.snapshot.onboarding.version, idempotencyKey: 'auto-0002' })
     if (!review.ok) throw new Error(`${review.code}: ${review.message}`)

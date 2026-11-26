@@ -8,10 +8,8 @@ import { MODULES } from '@/domain/onboarding/copy'
 import { MODULE_ORDER } from '@/domain/onboarding/domain'
 import { CAPABILITY_RULES } from '@/domain/experience/capabilities'
 import { type ModuleEffect, groupModules, moduleEffect } from '@/domain/onboarding/module-groups'
-import { BrandThemePicker } from '@/screens/erp/system/appearance/brand-theme-picker'
-import { ThemeGallery } from '@/screens/erp/system/appearance/theme-gallery'
 import { cn } from '@matriz/react-utils'
-import { THEME_SYSTEMS, findTheme, visibleThemes } from '@matriz/themes'
+import { DEFAULT_THEME, DESIGN_SYSTEMS, type DesignSystemDefinition, designSystemForTheme, findGrammar, swatchFor } from '@matriz/themes'
 import { ChoiceGrid, RequirementBadge } from '../fields'
 import { SuggestedTag } from '../choice-card'
 import { archetypeInput } from '../draft'
@@ -203,58 +201,70 @@ export function ModulesScene({ draft, mode, errors, onChange }: SceneProps) {
 }
 
 /**
- * The full theme package (palette, type, shape and depth together) as the brand choice:
- * themes that suit the segment first, the whole collection one click away, a custom color last.
+ * Identity choice: a design system (tint + grammar) as one finished package. Legacy themes are
+ * frozen and no longer offered here; a company that already uses one keeps it until it picks a system.
  */
 export function ThemePackPicker({ draft, errors, onChange }: Pick<SceneProps, 'draft' | 'errors' | 'onChange'>) {
-  const system = THEME_SYSTEMS.find((s) => s.id === draft.themeSystem) ?? THEME_SYSTEMS[0]
-  const archetype = businessArchetype(archetypeInput(draft))
-  const [showAll, setShowAll] = useState(false)
-  const [custom, setCustom] = useState(false)
-  const pick = (theme: string) => onChange({ theme, themeSystem: system.id, themeTouched: true })
-  const current = findTheme(system.id, draft.theme)
+  const current = designSystemForTheme(draft.theme)
+  const pick = (ds: DesignSystemDefinition) => onChange({ theme: ds.theme, themeSystem: DEFAULT_THEME.themeSystem, themeTouched: true })
   return (
     <div className="flex flex-col gap-4">
-      {/*
-        The suggested theme is preselected, so "Continuar" works without a tap. The cards can sit
-        below the fold on a phone, so the choice is stated up top: no silent advance.
-      */}
       <p role="status" aria-live="polite" className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
         <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
         <span className="min-w-0">
-          {draft.themeTouched ? 'Você escolheu' : 'Já escolhemos para você'}: <span className="font-semibold">{current?.label ?? 'cor própria'}</span>
+          {draft.themeTouched ? 'Você escolheu' : 'Já escolhemos para você'}: <span className="font-semibold">{current?.label ?? 'tema anterior'}</span>
           {!draft.themeTouched && <span className="text-muted-foreground">. Troque abaixo ou continue.</span>}
         </span>
       </p>
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Sparkles className="size-4 text-primary" aria-hidden="true" />
-        <span className="font-display text-base font-semibold">Sugeridos para você</span>
-        <span className="text-sm text-muted-foreground">{archetype.theme.why}</span>
-      </p>
-      <ThemeGallery legend="Temas sugeridos" value={draft.theme} onChange={pick} allowed={archetype.theme.ids} badges={{ suggested: new Set(archetype.theme.ids) }} />
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setShowAll((v) => !v)}
-          aria-expanded={showAll}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
-        >
-          <ChevronDown className={cn('size-4 transition-transform', showAll && 'rotate-180')} aria-hidden="true" />
-          {showAll ? 'Esconder os outros temas' : `Ver todos os ${visibleThemes().length} temas`}
-        </button>
-        <button
-          type="button"
-          onClick={() => setCustom((v) => !v)}
-          aria-expanded={custom}
-          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          Prefere uma cor própria?
-        </button>
-      </div>
-      {showAll && <ThemeGallery legend="Todos os temas" value={draft.theme} onChange={pick} />}
-      {custom && <BrandThemePicker value={draft.theme} onChange={pick} logoUrl={draft.logo?.url} seeds={archetype.theme.seeds} />}
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Sparkles className="size-4 text-primary" aria-hidden="true" />
+          <span className="font-display text-base font-semibold">Design system</span>
+          <span className="text-sm text-muted-foreground">Cor, tipografia, forma e jeito de falar, tudo junto.</span>
+        </legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {DESIGN_SYSTEMS.map((ds) => (
+            <DesignSystemCard key={ds.id} ds={ds} selected={current?.id === ds.id} onSelect={() => pick(ds)} />
+          ))}
+        </div>
+      </fieldset>
       {errors.theme && <p className="text-sm font-medium text-destructive">{errors.theme}</p>}
     </div>
+  )
+}
+
+function DesignSystemCard({ ds, selected, onSelect }: { ds: DesignSystemDefinition; selected: boolean; onSelect: () => void }) {
+  const light = swatchFor(ds.theme, 'light')
+  const grammar = findGrammar(ds.grammar)
+  return (
+    <label
+      className={cn(
+        'relative flex cursor-pointer flex-col gap-3 rounded-2xl border bg-card p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+        selected ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-border-strong',
+      )}
+    >
+      <input type="radio" name="design-system" value={ds.id} checked={selected} onChange={onSelect} className="sr-only" />
+      <span className="flex h-16 overflow-hidden rounded-xl border border-border" aria-hidden="true">
+        <span className="flex flex-1 items-end p-2" style={{ background: light.background }}>
+          <span className="rounded-md px-2 py-1 text-xs font-semibold" style={{ background: light.accent, color: light.accentForeground }}>
+            Aa
+          </span>
+        </span>
+        <span className="w-8" style={{ background: light.surface }} />
+        <span className="w-8" style={{ background: light.support }} />
+        <span className="w-8" style={{ background: light.foreground }} />
+      </span>
+      <span className="flex flex-col gap-1">
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="font-display text-base font-semibold">{ds.label}</span>
+          {ds.original ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">Original</span> : <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">Novo</span>}
+          {selected && <Check className="ml-auto size-4 text-primary" aria-hidden="true" />}
+        </span>
+        <span className="text-xs font-medium text-muted-foreground">{ds.personality}</span>
+        <span className="text-sm leading-relaxed">{ds.description}</span>
+        {grammar && <span className="text-xs text-muted-foreground">Gramática {grammar.label} · {grammar.fonts.display}</span>}
+      </span>
+    </label>
   )
 }
 

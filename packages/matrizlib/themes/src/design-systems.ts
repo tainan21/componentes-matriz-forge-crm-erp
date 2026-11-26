@@ -1,0 +1,76 @@
+/**
+ * Design systems: the unit a company chooses from now on. Each one pairs a tint (`data-theme`) with
+ * a grammar (`data-grammar`) and is offered as a single, finished identity.
+ *
+ * The legacy themes are frozen: they stay registered so persisted companies keep painting exactly
+ * as before, but they are no longer offered anywhere a new identity is chosen.
+ */
+import { type GrammarId, findGrammar } from './grammar'
+import { DEFAULT_THEME, findTheme } from './registry'
+
+export type DesignSystemId = 'seumei' | 'caderno'
+
+export interface DesignSystemDefinition {
+  id: DesignSystemId
+  label: string
+  personality: string
+  description: string
+  usage: string
+  /** Tint applied as `data-theme`. */
+  theme: string
+  /** Grammar applied as `data-grammar`. */
+  grammar: GrammarId
+  /** The original SeuMei identity. */
+  original?: true
+}
+
+export const DESIGN_SYSTEMS: DesignSystemDefinition[] = [
+  {
+    id: 'seumei',
+    label: 'SeuMei',
+    personality: 'Original · Carimbado · Direto',
+    description: 'Papel, tinta e o bom e velho verde. Grotesca firme e carimbo no botão principal.',
+    usage: 'A identidade original. Serve para qualquer negócio.',
+    theme: 'balcao',
+    grammar: 'balcao',
+    original: true,
+  },
+  {
+    id: 'caderno',
+    label: 'Caderno',
+    personality: 'Editorial · Humano · Calmo',
+    description: 'Papel frio e carmim, serifa leve nos títulos e réguas finas no lugar de caixas.',
+    usage: 'Para quem quer um sistema sereno, com cara de anotação bem feita.',
+    theme: 'revista',
+    grammar: 'caderno',
+  },
+]
+
+export const DEFAULT_DESIGN_SYSTEM: DesignSystemId = 'seumei'
+
+export function findDesignSystem(id: string | null | undefined): DesignSystemDefinition | undefined {
+  return DESIGN_SYSTEMS.find((ds) => ds.id === id)
+}
+
+/** The design system a theme id belongs to, if any (frozen and brand themes return undefined). */
+export function designSystemForTheme(theme: string | null | undefined): DesignSystemDefinition | undefined {
+  return DESIGN_SYSTEMS.find((ds) => ds.theme === theme)
+}
+
+/** Grammar that goes with a theme: its design system's, or Balcão for frozen themes. */
+export function grammarForTheme(theme: string | null | undefined): GrammarId {
+  return designSystemForTheme(theme)?.grammar ?? 'balcao'
+}
+
+/** Legacy themes: still valid for persisted data, never offered for a new choice. */
+export function isFrozenTheme(theme: string): boolean {
+  return designSystemForTheme(theme) === undefined
+}
+
+/** Integrity check used by tests: every design system points at a registered tint and grammar. */
+export function designSystemIntegrity(): string[] {
+  return DESIGN_SYSTEMS.flatMap((ds) => [
+    ...(findTheme(DEFAULT_THEME.themeSystem, ds.theme) ? [] : [`${ds.id}: tema ${ds.theme} inexistente`]),
+    ...(findGrammar(ds.grammar) && !findGrammar(ds.grammar)?.locked ? [] : [`${ds.id}: gramática ${ds.grammar} inválida`]),
+  ])
+}

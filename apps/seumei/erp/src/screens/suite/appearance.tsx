@@ -19,7 +19,7 @@ import {
 import { type ChromePrefs, GRAMMAR_COOKIE, SHELL_COOKIE, type ShellLook, applyShellLook, cookieAttrs, encodeGrammarCookie, encodeShellCookie, sanitizeChrome, sanitizeShell } from '@/domain/theme/shell'
 import { useErp, useErpActions } from '@/mocks/store'
 import { useToast } from '@matriz/blocks'
-import { type ColorMode, type GrammarId, applyGrammar, normalizeGrammar } from '@matriz/themes'
+import { type ColorMode, type GrammarId, applyGrammar, grammarForTheme, normalizeGrammar } from '@matriz/themes'
 import { applyLookWithReveal } from '@/screens/theme-reveal'
 import { useExperience } from './experience'
 
@@ -112,9 +112,11 @@ export function useShellLook() {
 export function useGrammar() {
   const state = useErp()
   const actions = useErpActions()
-  const { policy, canManage } = useAppearance()
+  const { policy, canManage, company: companyAppearance } = useAppearance()
   const memberId = state.currentMemberId
-  const company = normalizeGrammar(state.ui.grammar?.company)
+  // No explicit company grammar yet: the company's design system decides (Balcão for frozen themes).
+  const stored = state.ui.grammar?.company
+  const company = stored ? normalizeGrammar(stored) : grammarForTheme(companyAppearance.theme)
   const personalRaw = state.ui.grammar?.personal?.[memberId]
   const personal = policy.allowPersonal && personalRaw ? normalizeGrammar(personalRaw) : null
   return {
@@ -124,7 +126,7 @@ export function useGrammar() {
     canPersonal: policy.allowPersonal,
     canManage,
     setPersonal: (id: GrammarId | null) => actions.setGrammar('personal', memberId, id),
-    setCompany: (id: GrammarId) => actions.setGrammar('company', memberId, id === 'balcao' ? null : id),
+    setCompany: (id: GrammarId) => actions.setGrammar('company', memberId, id),
   }
 }
 

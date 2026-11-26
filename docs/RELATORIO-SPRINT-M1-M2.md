@@ -79,3 +79,21 @@ Data: 26/11/2026.
 **Validação:** typecheck ok · lint 0 erros, 0 avisos · 28 arquivos, 254 testes · `build:check` ok · navegador: pedido #1144 entregue → evento `ord_1144:completed` aparece como Entregue em `/erp/apps/crm`, 1280 e 360 px sem rolagem horizontal.
 
 **Pendências de backend:** transporte real da outbox (worker com backoff), `createDraft` de pedido a partir de `deal.won`, token de contexto do Hub (C5). Desfazer a conclusão de um pedido não retrata o evento (exigiria `order.reopened`).
+
+## 6. Absorção do CRM — Etapa 1 (Fundação)
+
+Decisões da seção 10: 1, 3 e 4 resolvidas no pedido; **2 = por papel** (atendente começa no WhatsApp, vendedor e gestor no Padrão); **5 = ignorar** o site e o blog do zip.
+
+| Item | O que mudou | Testes |
+|---|---|---|
+| Fronteira ERP × CRM | `architecture.test.ts`: `domain/crm` ↛ `screens/erp`, `domain/erp` ↛ `screens/crm`, `screens/erp` ↛ `screens/crm` e nenhum disparo em massa em `screens/crm` (busca `bulk`, `broadcast`, `campaign.send`, "disparo em massa"…, ignorando comentários) | 3 |
+| Experiência por pessoa | `domain/crm/experience.ts` (porte de `navItems` + `waLabel` + `waPrimary`): um catálogo de rotas, papéis do Hub → atendente/vendedor/gestor, padrão por papel, escolha pessoal em `ui.crmExperience[memberId]`. Itens não construídos ficam fora do menu (sem link morto). `/crm/settings` com as duas experiências e "Voltar ao padrão do papel" | `crm/experience.test.ts` (13): mesmos destinos nas duas experiências por papel, toda rota pronta tem página e rótulo nas duas |
+| `wppcrm` travado + `crmpadrao` editável | `ThemeDefinition.locked`; `wppcrm` portado do `globals.css` do zip (claro/escuro, oklch → hex), fora de `visibleThemes`/estantes e recusado por `isRegisteredTheme` (onboarding, política e cookie). Aplicado só no DOM pelo CRM (`AppearanceSync themeOverride`): o cookie e o ERP nunca herdam. `crmpadrao` = aparência do ERP. Tokens de conversa (`whatsapp`, `whatsapp-strong`, bolhas, `chat-bg`) em todos os temas | `theme/crm-design-systems.test.ts` (6): travado, snapshot dos tokens, swatch = tokens, AA (texto, botão, `whatsapp-strong`, bolha, status) |
+| `ExperienceRail` (MatrizLib) | `shells/experience-rail.tsx`: trilho compacto com rótulo curto, selo com significado, "Mais" com setas e Esc. `WorkspaceShell.sidebarRail` / `SuiteShell.rail`; no celular continua o menu em folha + barra inferior | `shells/experience-rail.test.ts` (3) |
+| ⌘K, sino e "+ Criar" únicos | `suite/command-sources.tsx` (provedor comum: páginas do outro app + criar), `suite/notifications-bell.tsx` (movido do topo do ERP), `suite/quick-create.tsx` + `domain/experience/quick-create.ts` (registro por dono e papel). Oportunidade e tarefa abrem por link (`?novo=1`, `?nova=1`) | `experience/quick-create.test.ts` (3) |
+
+**Blocos novos na MatrizLib:** `ExperienceRail` (shells), slot `sidebarRail` no `WorkspaceShell`, campo `locked` e `isLockedTheme` em `@matriz/themes`, tokens de conversa em `@matriz/tokens`.
+
+**Validação:** typecheck ok · lint 0 erros, 0 avisos · 32 arquivos, 282 testes · `build:check` ok · navegador: `/crm` e `/crm/settings` em 1280 (claro e escuro) nas duas experiências, `/crm/tasks` em 360 escuro sem rolagem horizontal, `?nova=1` abre e limpa a URL, ⌘K do ERP lista as páginas do CRM com o vocabulário da pessoa, tema do ERP continua `balcao` depois de usar o `wppcrm`.
+
+**Pendências:** papéis reais vêm do Hub (hoje do mock de membros); o primeiro paint do CRM no WhatsApp ainda sai com o tema do ERP e troca na hidratação (o servidor não conhece a experiência; resolver com um cookie próprio do CRM na Etapa 7). O início da experiência WhatsApp passa a ser `/crm/inbox` quando a Etapa 2 marcar a rota como pronta.

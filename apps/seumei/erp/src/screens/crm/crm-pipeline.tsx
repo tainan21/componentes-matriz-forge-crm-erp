@@ -9,6 +9,7 @@ import { Dialog, PageHeader, PageLayout, useToast } from '@matriz/blocks'
 import { Avatar, Button, Field, Input } from '@matriz/primitives'
 import { cn, MzLink } from '@matriz/react-utils'
 import { DealDialog, useCustomerRefs, useMembers } from './crm-dialogs'
+import { useCreateParam } from './use-create-param'
 
 /**
  * Funil: one column per open stage plus a closed lane. Moving is done with explicit buttons
@@ -16,7 +17,7 @@ import { DealDialog, useCustomerRefs, useMembers } from './crm-dialogs'
  */
 export function CrmPipeline() {
   const crm = useCrmMaybe()
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useCreateParam('novo')
   if (!crm) return null
   const open = OPEN_STAGES.map((s) => ({ stage: s, deals: crm.deals.filter((d) => d.stage === s).sort((a, b) => b.valueCents - a.valueCents) }))
   const closed = crm.deals.filter((d) => d.stage === 'won' || d.stage === 'lost').sort((a, b) => (b.closedAt ?? '').localeCompare(a.closedAt ?? '')).slice(0, 8)

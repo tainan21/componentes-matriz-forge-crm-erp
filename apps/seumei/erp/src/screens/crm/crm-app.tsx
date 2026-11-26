@@ -5,7 +5,9 @@ import { hasApp } from '@/domain/apps/installed'
 import type { OnboardingSnapshot } from '@/domain/onboarding/contracts'
 import { CrmOutboxBridge, CrmStoreProvider } from '@/mocks/crm-store'
 import { ErpStoreProvider, StoreGate } from '@/mocks/store'
-import { AppearanceSync } from '@/screens/suite/appearance'
+import { crmThemeFor } from '@/domain/crm/experience'
+import { AppearanceSync, useAppearance } from '@/screens/suite/appearance'
+import { useCrmIdentity } from '@/screens/suite/crm-identity'
 import { ExperienceProvider, useExperience } from '@/screens/suite/experience'
 import { SuiteProviders } from '@/screens/suite/providers'
 import { Skeleton } from '@matriz/primitives'
@@ -23,13 +25,24 @@ export function CrmApp({ snapshot, children }: { snapshot: OnboardingSnapshot; c
       <ErpStoreProvider key={snapshot.company.id} companyId={snapshot.company.id} seedOptions={{ niche: snapshot.setup.businessNiche, businessType: snapshot.setup.businessType }}>
         <ExperienceProvider initial={snapshot}>
           <StoreGate fallback={<CrmSkeleton />}>
-            <AppearanceSync />
+            <CrmAppearance />
             <CrmRoot>{children}</CrmRoot>
           </StoreGate>
         </ExperienceProvider>
       </ErpStoreProvider>
     </SuiteProviders>
   )
+}
+
+/**
+ * The person's look, with one CRM rule: the WhatsApp experience paints the locked `wppcrm`
+ * system; the Padrão experience (`crmpadrao`) inherits the ERP look as is.
+ */
+function CrmAppearance() {
+  const { experience, installed } = useCrmIdentity()
+  const { mine } = useAppearance()
+  const override = installed ? crmThemeFor(experience, mine.look.theme) : undefined
+  return <AppearanceSync themeOverride={override === mine.look.theme ? undefined : override} />
 }
 
 /** Reads the optimistic composition: removing the CRM in Configurações applies here at once. */

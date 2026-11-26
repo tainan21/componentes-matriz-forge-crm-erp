@@ -511,6 +511,8 @@ export interface UiPrefs {
   shell?: Record<string, import('@/domain/theme/shell').ShellLook>
   /** Smart chrome behavior (pinned/smart panels, apps menu side) by member id. Missing = defaults. */
   chrome?: Record<string, import('@/domain/theme/shell').ChromePrefs>
+  /** CRM experience chosen by each member. Missing = default of the member's role. */
+  crmExperience?: Record<string, import('@/domain/crm/experience').CrmExperience>
 }
 
 /* ---------- Services & agenda ---------- */

@@ -113,7 +113,13 @@ export function WorkspaceShell({
   appRailSide = 'left',
   appRailMode = 'pinned',
   appRailInset = 0,
+  sidebarRail,
 }: {
+  /**
+   * Desktop only: a fixed compact rail (e.g. ExperienceRail) replaces the menu dock. The full
+   * `sidebar` still exists for the host's mobile sheet, so every destination stays reachable.
+   */
+  sidebarRail?: ReactNode
   /** The layout decides the menu mode (tablets): no pin control and never fully hidden. */
   sidebarLocked?: boolean
   sidebar: ReactNode
@@ -142,16 +148,22 @@ export function WorkspaceShell({
           {appRail}
         </SmartEdge>
       )}
-      <SidebarDock
-        pinned={sidebarPinned}
-        onPinnedChange={onSidebarPinnedChange}
-        allowHide={!sidebarLocked && !(railLeft && appRailMode === 'smart')}
-        allowPin={!sidebarLocked}
-        presentation={sidebarPresentation}
-        label="Menu principal"
-      >
-        {sidebar}
-      </SidebarDock>
+      {sidebarRail ? (
+        <div data-shell="sidebar-rail" className="sticky top-0 z-30 hidden h-dvh shrink-0 print:hidden md:block">
+          {sidebarRail}
+        </div>
+      ) : (
+        <SidebarDock
+          pinned={sidebarPinned}
+          onPinnedChange={onSidebarPinnedChange}
+          allowHide={!sidebarLocked && !(railLeft && appRailMode === 'smart')}
+          allowPin={!sidebarLocked}
+          presentation={sidebarPresentation}
+          label="Menu principal"
+        >
+          {sidebar}
+        </SidebarDock>
+      )}
       <div data-shell="column" className="flex min-w-0 flex-1 flex-col">
         {banner}
         {topbar}

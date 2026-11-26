@@ -24,9 +24,12 @@ export function SuiteShell({
   bottomNav,
   sidebarFooter,
   sheetLabel,
+  rail,
   children,
 }: {
   app: AppId
+  /** Desktop compact rail replacing the menu (CRM WhatsApp experience). Mobile keeps the sheet. */
+  rail?: ReactNode
   groups: SidebarNavGroup[]
   /** The app's own top bar. Receives `openMenu` for the mobile menu button. */
   topbar: (ctx: { openMenu: () => void }) => ReactNode
@@ -91,6 +94,7 @@ export function SuiteShell({
         appRailSide={chrome.appsSide}
         appRailMode={appsMode}
         appRailInset={chrome.topbarSide === 'bottom' ? 64 : 0}
+        sidebarRail={rail}
         sidebar={
           shellLook.sidebar === 'contrast' ? (
             // A dark-mode copy of the current theme, scoped to the menu: contrast in any theme/mode.

@@ -101,6 +101,20 @@
   /* Signature depth: Balcão stamps a hard ink shadow; other families swap it for soft or flat depth. */
   --hard-shadow: 3px 3px 0 0 var(--shadow-ink);
   --hard-shadow-lg: 6px 6px 0 0 var(--shadow-ink);
+
+  /*
+   * Conversation tokens (CRM). The WhatsApp channel color is a brand constant in every theme;
+   * `--whatsapp-strong` is its text-only variant that passes AA on paper and card. Bubbles derive
+   * from the active theme, so the inbox fits any design system (wppcrm freezes its own values).
+   */
+  --whatsapp: light-dark(#009b44, #37bb62);
+  --whatsapp-foreground: #030f05;
+  --whatsapp-soft: light-dark(#d8f9dd, #14361d);
+  --whatsapp-strong: light-dark(#00682a, #67d283);
+  --bubble-in: var(--card);
+  --bubble-out: color-mix(in oklab, var(--primary) 18%, var(--card));
+  --bubble-note: color-mix(in oklab, var(--warning) 16%, var(--card));
+  --chat-bg: var(--sunken);
 }
 
 /* Motion: the OS setting and the personal "reduzir animações" preference both zero the theme durations. */
@@ -534,6 +548,60 @@
   --hard-shadow-lg: 0 0 0 1px var(--border-strong), 0 12px 28px -14px light-dark(rgb(0 124 145 / 0.35), rgb(42 212 232 / 0.25));
   --dur-quick: 120ms;
   --dur-base: 200ms;
+}
+
+/*
+ * CRM WhatsApp (wppcrm) — LOCKED reference design system of the CRM "WhatsApp" experience.
+ * Ported from the CRM globals.css (`[data-experience='whatsapp']` over the base ramp, oklch → hex).
+ * Frozen: not in pickers nor in the recipe editor; changes require updating the token snapshot.
+ * Deviations, all for AA: primary-foreground is the deep green ink (white on the brand green is
+ * 3.5:1) and light success/destructive/info are darkened because the app uses them as text.
+ */
+:root[data-theme='wppcrm'],
+[data-theme-scope='wppcrm'] {
+  --paper: light-dark(#f5f7f9, #080f0b);
+  --ink: light-dark(#12161f, #ebeff5);
+  --card: light-dark(#ffffff, #101814);
+  --popover: light-dark(#ffffff, #121a16);
+  --sunken: light-dark(#f0f2f5, #030906);
+  --secondary: light-dark(#ebeff4, #222630);
+  --muted: light-dark(#ebeff4, #222630);
+  --muted-foreground: light-dark(#5d646f, #9199a5);
+  --accent: light-dark(#e7ebf2, #252b3b);
+  --border: light-dark(#dfe1e5, #202924);
+  --border-strong: light-dark(#12161f, #67d283);
+  --input: light-dark(#dfe1e5, #2a332e);
+  --ring: light-dark(#009b44, #37bb62);
+  --primary: light-dark(#009b44, #37bb62);
+  --primary-foreground: #030f05;
+  --primary-strong: light-dark(#00682a, #67d283);
+  --success: light-dark(#0b7a3b, #3fc168);
+  --warning: light-dark(#a35a00, #f3b01d);
+  --destructive: light-dark(#c4212a, #fc5855);
+  --info: light-dark(#0067b0, #2da6fa);
+  --chart-1: light-dark(#009b44, #37bb62);
+  --chart-2: light-dark(#5358ee, #6774fc);
+  --chart-3: light-dark(#f2a618, #f3b01d);
+  --chart-4: light-dark(#f86f3c, #ff7643);
+  --chart-5: light-dark(#0086e3, #2da6fa);
+  --sidebar: light-dark(#fafcfb, #0c1711);
+  --sidebar-foreground: light-dark(#28372b, #c8d0cb);
+  --whatsapp: light-dark(#009b44, #37bb62);
+  --whatsapp-soft: light-dark(#d8f9dd, #14361d);
+  --whatsapp-strong: light-dark(#00682a, #67d283);
+  --bubble-in: light-dark(#ffffff, #222630);
+  --bubble-out: light-dark(#ccf4d3, #133c1f);
+  --bubble-note: light-dark(#fff0c5, #452e00);
+  --chat-bg: light-dark(#eff1ea, #070b14);
+  --shadow-ink: light-dark(#12161f, #000000);
+  --radius: 0.75rem;
+  --type-display: var(--type-sans);
+  --type-display-weight: 600;
+  --type-display-tracking: -0.01em;
+  --hard-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px 0 rgb(0 0 0 / 0.06);
+  --hard-shadow-lg: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+  --dur-quick: 140ms;
+  --dur-base: 220ms;
 }
 
 /* Density: Tailwind v4 derives spacing utilities from --spacing. */

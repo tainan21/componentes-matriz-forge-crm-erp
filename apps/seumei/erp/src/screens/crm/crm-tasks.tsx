@@ -10,10 +10,11 @@ import { PageHeader, PageLayout, Panel } from '@matriz/blocks'
 import { Badge, Button, Checkbox } from '@matriz/primitives'
 import { cn, MzLink } from '@matriz/react-utils'
 import { TaskDialog, useCustomerRefs, useMembers } from './crm-dialogs'
+import { useCreateParam } from './use-create-param'
 
 export function CrmTasks() {
   const crm = useCrmMaybe()
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useCreateParam('nova')
   const [showDone, setShowDone] = useState(false)
   if (!crm) return null
   const tasks = crm.tasks.filter((t) => showDone || !t.done).sort((a, b) => Number(a.done) - Number(b.done) || a.dueAt.localeCompare(b.dueAt))

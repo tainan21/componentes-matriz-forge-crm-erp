@@ -122,7 +122,7 @@ export function useChrome() {
  * next server render paints it immediately. Personal choices invalidated by the policy fall back
  * to the company default with a one-time explanation.
  */
-export function AppearanceSync() {
+export function AppearanceSync({ themeOverride }: { themeOverride?: string } = {}) {
   const { mine, company } = useAppearance()
   const base = lookBase(company)
   const { look: shell } = useShellLook()
@@ -138,10 +138,13 @@ export function AppearanceSync() {
   // The cookie always mirrors the *effective* look (not only personal overrides): every server
   // render of <html> — first paint, refresh or revalidation — then matches what the client applied,
   // so React never reconciles the attributes back to a stale theme.
+  // An app-owned override (the locked `wppcrm` of the CRM WhatsApp experience) only paints the DOM:
+  // the cookie keeps the person's real look, so other apps never inherit the override.
+  const applied = themeOverride ?? theme
   useEffect(() => {
-    applyLookWithReveal({ theme, colorMode, layout, language, motion })
+    applyLookWithReveal({ theme: applied, colorMode, layout, language, motion })
     document.cookie = `${LOOK_COOKIE}=${encodeLookCookie(companyId, { theme, colorMode, layout, motion }, base)}; ${cookieAttrs(31536000)}`
-  }, [theme, colorMode, layout, motion, language, companyId, base])
+  }, [applied, theme, colorMode, layout, motion, language, companyId, base])
 
   useEffect(() => {
     applyShellLook(shell)

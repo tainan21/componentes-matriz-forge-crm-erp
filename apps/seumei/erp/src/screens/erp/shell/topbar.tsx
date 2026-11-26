@@ -1,27 +1,23 @@
 'use client'
 
-import { ArrowDownToLine, ArrowUpToLine, Bell, CheckCheck, Focus, Keyboard, Menu as MenuIcon, Palette, PanelLeftOpen, Plus, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpToLine, Focus, Keyboard, Menu as MenuIcon, Palette, PanelLeftOpen, Plus, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { isSettlingIn } from '@/domain/experience/home'
-import { visibleNotifications } from '@/domain/experience/notifications'
-import { useNow } from '@/mocks/store'
 import { integrationById } from '@/domain/onboarding/integrations'
-import { relative } from '@/formatters'
 import { derive, operationalQueue } from '@/mocks/selectors'
-import { useErp, useErpActions } from '@/mocks/store'
+import { useErp } from '@/mocks/store'
 import type { ErpState } from '@/mocks/types'
 import { Breadcrumbs, type Crumb, Popover } from '@matriz/blocks'
 import { Button, Kbd, Tooltip } from '@matriz/primitives'
-import { SEVERITY_TONE } from '@matriz/product-ui/seumei-erp'
 import { cn, MzLink, useMediaQuery } from '@matriz/react-utils'
 import { type EdgeMode, PinHoldButton, showSidebar, SmartTopBar, type TopBarSide, useSmartTopBar } from '@matriz/shells'
-import { TONE_CLASSES } from '@matriz/tokens'
 import { useAssistant } from '@/screens/erp/ai/assistant-context'
 import { useAppearance } from '@/screens/suite/appearance'
 import { AccountMenu, AppSwitcherPopover, MENU_ITEM_CLASS, MODE_ICON, MODE_LABEL, MobileAppItems, ThemeToggle } from '@/screens/suite/topbar-kit'
 import { useExperience } from '@/screens/suite/experience'
+import { NotificationsBell } from '@/screens/suite/notifications-bell'
+import { QuickCreateMenu } from '@/screens/suite/quick-create'
 import { isEntryAvailable, labelForPath, sectionForPath } from './nav'
 
 function recordLabel(seg: string, s: ErpState): string | null {
@@ -136,13 +132,14 @@ export function Topbar({
               Nova venda
             </Button>
           )}
+          <QuickCreateMenu current="erp" variant="outline" className="mr-1 hidden lg:inline-flex" />
           {/* Mobile keeps four controls (menu, search, notifications, account); the rest moves into the account menu. */}
           <div className="hidden md:contents">
             <AssistantButton />
             <ThemeToggle side={effectiveTopbarSide} />
             <AppSwitcherPopover current="erp" open={appsOpen} onOpenChange={setAppsOpen} side={effectiveTopbarSide} />
           </div>
-          <NotificationsPopover open={notifOpen} onOpenChange={setNotifOpen} />
+          <NotificationsBell open={notifOpen} onOpenChange={setNotifOpen} dataTour="erp-notifications" />
           <TopbarPlacement mode={topbarMode} onModeChange={onTopbarModeChange} side={effectiveTopbarSide} />
           <div className="hidden md:contents">
             <DisplayMenu
@@ -336,81 +333,6 @@ function DisplayMenu({
             <Palette aria-hidden="true" />
             <span className="flex-1 font-medium">Temas e aparência</span>
           </button>
-        </div>
-      )}
-    </Popover>
-  )
-}
-
-function NotificationsPopover({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const state = useErp()
-  const actions = useErpActions()
-  const { experience, snapshot } = useExperience()
-  const now = useNow(60_000)
-  const settling = isSettlingIn(snapshot, now)
-  const visible = visibleNotifications(state.notifications, experience)
-  const unread = visible.filter((n) => !n.read)
-  const list = visible.slice(0, 7)
-  return (
-    <Popover
-      label="Notificações"
-      open={open}
-      onOpenChange={onOpenChange}
-      panelClassName="w-[min(94vw,24rem)] p-0"
-      trigger={(p) => (
-        <span data-tour="erp-notifications" className="inline-flex">
-          <Button variant="ghost" size="icon-sm" onClick={p.toggle} aria-expanded={p['aria-expanded']} aria-controls={p['aria-controls']} aria-label={`Notificações, ${unread.length} não lidas`} className="relative">
-            <Bell aria-hidden="true" />
-            {unread.length > 0 &&
-              (settling ? (
-                <span className="absolute right-1 top-1 size-2 rounded-full bg-primary" aria-hidden="true" />
-              ) : (
-                <span className="tabular absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold text-background">{unread.length}</span>
-              ))}
-          </Button>
-        </span>
-      )}
-    >
-      {(close) => (
-        <div className="flex flex-col">
-          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
-            <p className="font-display text-sm font-semibold">Notificações</p>
-            <Button variant="ghost" size="xs" icon={<CheckCheck aria-hidden="true" />} disabled={unread.length === 0} onClick={() => actions.markNotifications(unread.map((n) => n.id), true)}>
-              Marcar todas como lidas
-            </Button>
-          </div>
-          <ul className="flex max-h-[60vh] flex-col overflow-y-auto scrollbar-thin">
-            {list.map((n) => (
-              <li key={n.id} className="border-b border-border last:border-0">
-                <MzLink
-                  href={n.href ?? '/erp/notifications'}
-                  onClick={() => {
-                    if (!n.read) actions.markNotifications([n.id], true)
-                    close()
-                  }}
-                  className={cn('flex gap-3 px-4 py-3 transition-colors hover:bg-accent', !n.read && 'bg-primary/[0.06]')}
-                >
-                  <span className={cn('mt-1.5 size-2 shrink-0 rounded-full', n.read ? 'bg-transparent' : TONE_CLASSES[SEVERITY_TONE[n.severity]].dot)} aria-hidden="true" />
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-sm font-medium leading-snug">{n.title}</span>
-                    <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{n.body}</span>
-                    <span className="text-[11px] text-muted-foreground">
-                      {relative(n.at)}
-                    </span>
-                  </span>
-                  {!n.read && <span className="sr-only">Não lida</span>}
-                </MzLink>
-              </li>
-            ))}
-          </ul>
-          <div className="flex items-center justify-between border-t border-border px-4 py-2.5">
-            <MzLink href="/erp/notifications" onClick={close} className="text-sm font-semibold underline-offset-4 hover:underline">
-              Ver todas
-            </MzLink>
-            <MzLink href="/erp/notifications/preferences" onClick={close} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-              Preferências
-            </MzLink>
-          </div>
         </div>
       )}
     </Popover>

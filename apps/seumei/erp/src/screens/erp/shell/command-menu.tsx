@@ -9,6 +9,7 @@ import { useErp } from '@/mocks/store'
 import { CommandPalette, type CommandItem } from '@matriz/blocks'
 import { useAssistant } from '@/screens/erp/ai/assistant-context'
 import { useAppearance } from '@/screens/suite/appearance'
+import { useSuiteCommands } from '@/screens/suite/command-sources'
 import { useExperience } from '@/screens/suite/experience'
 import { ALL_NAV_ENTRIES, isEntryAvailable } from './nav'
 
@@ -20,6 +21,8 @@ export function CommandMenu({ open, onOpenChange, onShortcuts }: { open: boolean
   const { quickMode } = useAppearance()
   const assistant = useAssistant()
   const go = (href: string) => () => router.push(href)
+  // The CRM provider (its pages and "+ Criar" entries). ERP creates already live in "Ações".
+  const suite = useSuiteCommands('erp').filter((c) => !c.id.startsWith('create-erp.'))
 
   const items = useMemo<CommandItem[]>(() => {
     if (!open) return []
@@ -63,5 +66,5 @@ export function CommandMenu({ open, onOpenChange, onShortcuts }: { open: boolean
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, state, snapshot, experience, home.retired, quickMode.next, quickMode.target, assistant])
 
-  return <CommandPalette open={open} onOpenChange={onOpenChange} items={items} />
+  return <CommandPalette open={open} onOpenChange={onOpenChange} items={open ? [...items, ...suite] : items} />
 }

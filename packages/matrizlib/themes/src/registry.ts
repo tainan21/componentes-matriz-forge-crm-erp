@@ -56,6 +56,11 @@ export interface ThemeDefinition {
   accessibility?: boolean
   /** v4: generated themes. Tokens come from the recipe (inline vars), not from a CSS block. */
   recipe?: ThemeRecipe
+  /**
+   * Frozen reference system (e.g. `wppcrm`). Never offered in pickers or in the recipe editor and
+   * never accepted as a company/personal theme: it is applied only by the experience that owns it.
+   */
+  locked?: true
 }
 
 export const THEME_COLLECTIONS: ThemeCollection[] = [
@@ -311,6 +316,19 @@ export const THEME_SYSTEMS: ThemeSystemDefinition[] = [
       },
       ...RECIPE_THEMES,
       {
+        id: 'wppcrm',
+        label: 'CRM WhatsApp',
+        description: 'Sistema de referência da experiência WhatsApp do CRM. Travado.',
+        colorScheme: 'light',
+        swatch: { background: '#f5f7f9', surface: '#ffffff', foreground: '#12161f', accent: '#009b44', accentForeground: '#030f05', support: '#5358ee' },
+        swatchDark: { background: '#080f0b', surface: '#101814', foreground: '#ebeff5', accent: '#37bb62', accentForeground: '#030f05', support: '#6774fc' },
+        personality: 'Conversa · Próximo · Ágil',
+        usage: 'Aplicado pela experiência WhatsApp do CRM. Não é escolhido como tema.',
+        traits: { type: 'sans', shape: 'equilibrado', depth: 'suave', motion: 'ágil' },
+        hidden: true,
+        locked: true,
+      },
+      {
         id: 'madrugada',
         label: 'Madrugada',
         description: 'Legado: Balcão no modo escuro.',
@@ -330,8 +348,14 @@ export const COLOR_MODES: { id: ColorMode; label: string }[] = [
   { id: 'system', label: 'Sistema' },
 ]
 
+/** A theme a company or person can choose. Locked systems are registered but never selectable. */
 export function isRegisteredTheme(themeSystem: string, theme: string): boolean {
-  return findTheme(themeSystem, theme) !== undefined
+  const found = findTheme(themeSystem, theme)
+  return found !== undefined && !found.locked
+}
+
+export function isLockedTheme(theme: string, themeSystem: string = DEFAULT_THEME.themeSystem): boolean {
+  return findTheme(themeSystem, theme)?.locked === true
 }
 
 export function findTheme(themeSystem: string, theme: string): ThemeDefinition | undefined {
@@ -347,7 +371,7 @@ export function themeVars(theme: string): Record<string, string> {
 }
 
 export function visibleThemes(themeSystem: string = DEFAULT_THEME.themeSystem): ThemeDefinition[] {
-  return (THEME_SYSTEMS.find((s) => s.id === themeSystem)?.themes ?? []).filter((t) => !t.hidden)
+  return (THEME_SYSTEMS.find((s) => s.id === themeSystem)?.themes ?? []).filter((t) => !t.hidden && !t.locked)
 }
 
 /** Legacy `madrugada` becomes Balcão + dark. Every other id passes through. */

@@ -53,4 +53,29 @@ describe('architecture boundaries', () => {
   it('the design system never imports app code', () => {
     expect(violations(PACKAGES, (s) => s.startsWith('@/'))).toEqual([])
   })
+
+  // ERP × CRM: one owner per entity. Each domain only reaches the other app through events/ports.
+  it('domain/crm never imports ERP screens, domain/erp never imports CRM screens', () => {
+    expect(violations(join(SRC, 'domain/crm'), (s) => s.startsWith('@/screens/erp'))).toEqual([])
+    expect(violations(join(SRC, 'domain/erp'), (s) => s.startsWith('@/screens/crm'))).toEqual([])
+  })
+
+  it('the ERP screens never import CRM screens (the CRM reaches the ERP only through the suite)', () => {
+    expect(violations(join(SRC, 'screens/erp'), (s) => s.startsWith('@/screens/crm'))).toEqual([])
+  })
+
+  /**
+   * Mass sending (campaigns, broadcasts, bulk templates) is one-to-many and belongs to the ERP,
+   * with consent, suppression and cost. The CRM is one-to-one: nothing in screens/crm may send in
+   * bulk. Comments are stripped so the rule can be documented in the code it protects.
+   */
+  it('no mass sending in screens/crm', () => {
+    const BULK = /\b(bulk\w*|broadcast\w*|massSend\w*|sendCampaign\w*|campaign\.send|sendBulk\w*|disparo em massa|disparar para todos)\b/i
+    const offenders = files(join(SRC, 'screens/crm')).flatMap((f) => {
+      const code = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+      const hit = code.match(BULK)
+      return hit ? [`${relative(SRC, f)} → ${hit[0]}`] : []
+    })
+    expect(offenders).toEqual([])
+  })
 })

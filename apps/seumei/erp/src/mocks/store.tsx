@@ -1115,6 +1115,15 @@ function createActions(repo: ErpRepository) {
         st.ui.chrome = { ...(st.ui.chrome ?? {}), [memberId]: prefs }
       })
     },
+    /** `null` returns the member to the default of their role. */
+    setCrmExperience(memberId: string, experience: import('@/domain/crm/experience').CrmExperience | null) {
+      repo.prefer((st) => {
+        const next = { ...(st.ui.crmExperience ?? {}) }
+        if (experience) next[memberId] = experience
+        else delete next[memberId]
+        st.ui.crmExperience = next
+      })
+    },
     pushRecent(href: string, label: string) {
       const cur = s()
       if (!cur || cur.ui.recent[0]?.href === href) return

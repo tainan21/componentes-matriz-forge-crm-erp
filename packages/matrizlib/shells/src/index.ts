@@ -4,4 +4,5 @@ export { AppSwitcherPanel, type AppSwitcherEntry, type AppSwitcherStatus } from 
 export { SmartSidebar, resolveActiveNavId, type SidebarNavGroup, type SidebarNavItem, type SmartSidebarProps } from './smart-sidebar'
 export { SidebarDock, useSidebarDock, DOCK_WIDTH, SIDEBAR_SHOW_EVENT, showSidebar, type DockPresentation, type DockState } from './sidebar-dock'
 export { PinHoldButton } from './pin-hold-button'
+export { EXPERIENCE_RAIL_WIDTH, ExperienceRail, type ExperienceRailItem, type ExperienceRailProps } from './experience-rail'
 export { MobileBottomNav, NavSheet, SkipLink, SmartTopBar, useSmartTopBar, WorkspaceShell, type BottomNavItem, type TopBarSide } from './workspace'

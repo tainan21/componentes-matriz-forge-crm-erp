@@ -82,6 +82,7 @@ export const EVENT_LABEL: Record<string, { label: string; from: AppSide; to: App
   'deal.won': { label: 'Oportunidade ganha', from: 'crm', to: 'erp' },
   'deal.lost': { label: 'Oportunidade perdida', from: 'crm', to: 'erp' },
   'order.completed': { label: 'Venda concluída', from: 'erp', to: 'crm' },
+  'campaign.replied': { label: 'Resposta de campanha', from: 'erp', to: 'crm' },
 }
 
 export interface OutboxRow {

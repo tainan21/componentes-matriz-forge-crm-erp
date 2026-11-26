@@ -14,6 +14,7 @@ import { cn, MzLink, useNow } from '@matriz/react-utils'
 import { EmptyState, ProvenanceBadge, StatCard, statGridClass, Timeline } from '@matriz/ui'
 import { ConsentBadge, REL_TABS } from './customers-screens'
 import { CrmSummaryPanel } from './crm-link'
+import { BroadcastSection, SuppressionPanel } from './broadcast-panel'
 import { useCrmInstalled } from '@/mocks/crm-store'
 
 const STAGES: CustomerStage[] = ['new', 'active', 'loyal', 'at_risk', 'inactive']
@@ -328,10 +329,12 @@ function CampaignsInner() {
                 Retorno estimado: <span className="tabular font-display text-lg font-bold">{(open.actual.revenueCents / open.planned.budgetCents).toFixed(1).replace('.', ',')}×</span> o investido <ProvenanceBadge kind="estimate" compact />
               </p>
             )}
-            <Callout tone="info">Envios são simulados neste protótipo. Em produção, o disparo respeita consentimento e horário de silêncio.</Callout>
+            <BroadcastSection campaign={open} />
+            <Callout tone="info">Envios e respostas são simulados neste protótipo; as regras de consentimento, bloqueio, frequência e horário são as reais.</Callout>
           </div>
         </Drawer>
       )}
+      <SuppressionPanel />
     </PageLayout>
   )
 }

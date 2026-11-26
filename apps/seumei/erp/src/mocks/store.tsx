@@ -19,7 +19,10 @@ import { AI_MAX_CONVERSATIONS, type AiConversation, sanitizeConversations } from
 import { integrationById } from '@/domain/onboarding/integrations'
 import { type CrmEvent, isDealEvent, isTicketEvent } from '@/domain/crm/contracts'
 import { enqueueOnce, markDeliveredKeys, markFailedKeys, retryKey } from '@/domain/events/outbox'
-import { customerFromLead, orderCompletedEvent, sameCustomerAs } from '@/adapters/erp-crm-port'
+import { customerFromLead, messageTemplatesFromErp, orderCompletedEvent, recipientsFromErp, sameCustomerAs, suppressedPhones } from '@/adapters/erp-crm-port'
+import type { CampaignRepliedEvent } from '@/domain/crm/contracts'
+import type { BusinessType } from '@/domain/onboarding/contracts'
+import { planBroadcast, type SegmentRule, simulateDeliveries } from '@/domain/relationship/broadcast'
 import type {
   AppNotification,
   ComboDefinition,
@@ -988,6 +991,61 @@ function createActions(repo: ErpRepository) {
         st.campaigns.unshift({ ...input, id, actual: null })
       })
       return id
+    },
+    /**
+     * Sends a campaign over WhatsApp. The plan is recomputed HERE from the current state (never
+     * trusted from the screen), so consent, suppression and frequency are always enforced.
+     * Replies go to the CRM as `campaign.replied`; a "SAIR" updates consent + suppression at once.
+     */
+    sendBroadcast(input: { campaignId: string; templateId: string; rule: SegmentRule; scheduledAtMs: number | null; businessType: BusinessType | null }): { ok: true; id: string; sent: number } | { ok: false; message: string } {
+      const state = s()
+      const campaign = state.campaigns.find((c) => c.id === input.campaignId)
+      const template = messageTemplatesFromErp(state, input.businessType).find((t) => t.id === input.templateId) ?? null
+      if (!campaign) return { ok: false, message: 'Campanha não encontrada.' }
+      const nowMs = Date.now()
+      const plan = planBroadcast({ recipients: recipientsFromErp(state), rule: input.rule, template, suppressed: suppressedPhones(state), nowMs, scheduledAtMs: input.scheduledAtMs })
+      if (plan.errors.length || !template) return { ok: false, message: plan.errors[0] ?? 'Escolha um modelo.' }
+      const id = uid('bc')
+      const deliveries = simulateDeliveries(plan.eligible, plan.sendAtMs)
+      repo.commit('Disparou campanha no WhatsApp', { type: 'Campanha', id: campaign.id, label: campaign.name }, (st) => {
+        const t = nowIso()
+        st.broadcasts = [{ id, campaignId: campaign.id, templateId: template.id, templateName: template.name, category: template.category, rule: input.rule, sendAt: new Date(plan.sendAtMs).toISOString(), createdAt: t, costCents: plan.costCents, blocked: plan.blocked, deliveries }, ...(st.broadcasts ?? [])]
+        const c = st.campaigns.find((x) => x.id === campaign.id)
+        if (c) {
+          c.status = plan.sendAtMs > nowMs + 60_000 ? 'scheduled' : 'running'
+          c.audienceSize = plan.eligible.length
+          c.actual = { reach: (c.actual?.reach ?? 0) + deliveries.length, orders: c.actual?.orders ?? 0, revenueCents: c.actual?.revenueCents ?? 0 }
+        }
+        for (const d of deliveries) {
+          if (d.outcome === 'sent') continue
+          const customer = st.customers.find((x) => x.id === d.customerId)
+          if (d.outcome === 'opted-out' && customer) {
+            customer.consent = { marketing: false, updatedAt: d.at, source: `Respondeu SAIR na campanha "${campaign.name}"` }
+            const phone = (customer.phone ?? '').replace(/\D/g, '')
+            if (phone && !(st.suppressionList ?? []).some((x) => x.phone === phone)) st.suppressionList = [...(st.suppressionList ?? []), { phone, customerId: customer.id, at: d.at, source: `SAIR · ${campaign.name}` }]
+          }
+          const event: CampaignRepliedEvent = { id: uid('evt'), type: 'campaign.replied', source: 'erp', idempotencyKey: `${id}:${d.customerId}`, version: 1, at: d.at, deliveredAt: null, payload: { broadcastId: id, campaignName: campaign.name, customerId: d.customerId, text: d.reply ?? '', repliedAt: d.at, optedOut: d.outcome === 'opted-out' } }
+          st.erpOutbox = [...enqueueOnce(st.erpOutbox ?? [], event)].slice(-500)
+        }
+      })
+      return { ok: true, id, sent: deliveries.length }
+    },
+    /** Manual LGPD action: block a phone for every future send. */
+    suppressPhone(customerId: string) {
+      const c = s().customers.find((x) => x.id === customerId)
+      const phone = (c?.phone ?? '').replace(/\D/g, '')
+      if (!c || !phone) return
+      repo.commit('Bloqueou contato para disparos', { type: 'Cliente', id: c.id, label: c.name }, (st) => {
+        const t = nowIso()
+        if (!(st.suppressionList ?? []).some((x) => x.phone === phone)) st.suppressionList = [...(st.suppressionList ?? []), { phone, customerId: c.id, at: t, source: 'Bloqueio manual' }]
+        const target = st.customers.find((x) => x.id === c.id)
+        if (target) target.consent = { marketing: false, updatedAt: t, source: 'Bloqueio manual na lista de supressão' }
+      })
+    },
+    unsuppressPhone(phone: string) {
+      repo.commit('Removeu contato da lista de bloqueio', { type: 'Integração', id: 'lgpd', label: phone }, (st) => {
+        st.suppressionList = (st.suppressionList ?? []).filter((x) => x.phone !== phone)
+      })
     },
     setCampaignStatus(id: string, status: Campaign['status']) {
       repo.commit('Alterou campanha', { type: 'Campanha', id, label: s().campaigns.find((c) => c.id === id)?.name ?? '' }, (st) => {

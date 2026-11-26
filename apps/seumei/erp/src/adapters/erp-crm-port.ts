@@ -3,6 +3,7 @@ import type { Customer, ErpState, Order } from '@/mocks/types'
 import type { CrmEvent, CustomerRef, ErpEvent, ErpTaskRef, LeadConvertedEvent } from '@/domain/crm/contracts'
 import { defaultTemplates, type MessageTemplate } from '@/domain/messaging/templates'
 import type { BusinessType } from '@/domain/onboarding/contracts'
+import type { Recipient } from '@/domain/relationship/broadcast'
 
 /**
  * Adapter between the ERP mock repository and the CRM (port = what the CRM needs, adapter = how
@@ -74,6 +75,22 @@ export function customerFromLead(p: LeadPayload, at: string, actorId: string): C
 /** Templates the ERP owns. The CRM composer reads them; it never creates or edits one. */
 export function messageTemplatesFromErp(state: Pick<ErpState, 'whatsappTemplates'>, businessType: BusinessType | null): MessageTemplate[] {
   return state.whatsappTemplates ?? defaultTemplates(businessType)
+}
+
+/** Broadcast recipients from the ERP master record (+ the last marketing send each one got). */
+export function recipientsFromErp(state: ErpState): Recipient[] {
+  const lastMarketing = new Map<string, string>()
+  for (const b of state.broadcasts ?? []) {
+    if (b.category !== 'marketing') continue
+    for (const d of b.deliveries) if (!lastMarketing.has(d.customerId) || b.sendAt > (lastMarketing.get(d.customerId) as string)) lastMarketing.set(d.customerId, b.sendAt)
+  }
+  return derive(state)
+    .customers.filter((c) => !c.mergedInto)
+    .map((c) => ({ id: c.id, name: c.name, phone: c.phone, stage: c.stage, tags: c.tags, orderCount: c.orderCount, lastOrderAt: c.lastOrderAt, consentMarketing: c.consent.marketing, lastMarketingAt: lastMarketing.get(c.id) ?? null }))
+}
+
+export function suppressedPhones(state: Pick<ErpState, 'suppressionList'>): Set<string> {
+  return new Set((state.suppressionList ?? []).map((x) => x.phone))
 }
 
 export function erpTaskRefs(state: ErpState): ErpTaskRef[] {

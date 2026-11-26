@@ -117,11 +117,30 @@ export const OrderCompletedPayloadSchema = z.object({
 })
 export type OrderCompletedPayload = z.infer<typeof OrderCompletedPayloadSchema>
 
-export interface ErpEvent extends OutboxEnvelope {
+export interface OrderCompletedEvent extends OutboxEnvelope {
   type: 'order.completed'
   source: 'erp'
   payload: OrderCompletedPayload
 }
+
+/** ERP → CRM. A customer answered a campaign (key `${broadcastId}:${customerId}`): lands in the inbox. */
+export const CampaignRepliedPayloadSchema = z.object({
+  broadcastId: z.string().min(1),
+  campaignName: z.string().min(1),
+  customerId: z.string().min(1),
+  text: z.string().min(1).max(2000),
+  repliedAt: z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Data inválida.'),
+  optedOut: z.boolean(),
+})
+export type CampaignRepliedPayload = z.infer<typeof CampaignRepliedPayloadSchema>
+
+export interface CampaignRepliedEvent extends OutboxEnvelope {
+  type: 'campaign.replied'
+  source: 'erp'
+  payload: CampaignRepliedPayload
+}
+
+export type ErpEvent = OrderCompletedEvent | CampaignRepliedEvent
 
 /** CRM read-model of what the ERP reported about a customer's purchases. Never edited by the CRM. */
 export interface CustomerFacts {

@@ -796,6 +796,10 @@ export interface ErpState {
   crmInbox?: string[]
   /** Events the ERP emits to other apps (ERP → CRM `order.completed`). Missing = none. */
   erpOutbox?: import('@/domain/crm/contracts').ErpEvent[]
+  /** WhatsApp one-to-many sends (Campanhas). */
+  broadcasts?: import('@/domain/relationship/broadcast').Broadcast[]
+  /** LGPD suppression list: digits-only phones that asked to stop. Always wins over consent. */
+  suppressionList?: { phone: string; customerId: ID | null; at: ISODate; source: string }[]
   /** WhatsApp message templates (owner: ERP). Missing = demo catalog for the business type. */
   whatsappTemplates?: import('@/domain/messaging/templates').MessageTemplate[]
   campaigns: Campaign[]

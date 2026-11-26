@@ -106,8 +106,8 @@ const MANAGERS: readonly CrmRole[] = ['gestor']
 export const CRM_NAV: readonly CrmNavItem[] = [
   { id: 'crm-home', href: '/crm', label: 'Painel', waLabel: 'Visão geral', icon: 'home', section: 'operacao', owner: 'crm', ready: true, waPrimary: true, exact: true, keywords: 'dashboard visão geral' },
   { id: 'crm-today', href: '/crm/today', label: 'Fila do dia', icon: 'today', section: 'operacao', owner: 'crm', ready: false, waPrimary: true, keywords: 'próxima ação hoje' },
-  { id: 'crm-inbox', href: '/crm/inbox', label: 'Caixa de entrada', waLabel: 'Conversas', icon: 'inbox', section: 'operacao', badge: 'inbox', owner: 'crm', ready: false, waPrimary: true, keywords: 'whatsapp mensagens atendimento' },
-  { id: 'crm-leads', href: '/crm/leads', label: 'Leads', icon: 'leads', section: 'operacao', owner: 'crm', ready: false, roles: SALES, keywords: 'pré-venda interessados' },
+  { id: 'crm-inbox', href: '/crm/inbox', label: 'Caixa de entrada', waLabel: 'Conversas', icon: 'inbox', section: 'operacao', badge: 'inbox', owner: 'crm', ready: true, waPrimary: true, keywords: 'whatsapp mensagens atendimento' },
+  { id: 'crm-leads', href: '/crm/leads', label: 'Leads', icon: 'leads', section: 'operacao', owner: 'crm', ready: true, roles: SALES, keywords: 'pré-venda interessados' },
   { id: 'crm-customers', href: '/crm/customers', label: 'Contatos', waLabel: 'Clientes', icon: 'customers', section: 'operacao', owner: 'crm', ready: true, waPrimary: true, keywords: 'clientes contatos histórico empresas' },
   { id: 'crm-pipeline', href: '/crm/pipeline', label: 'Funil', waLabel: 'Negócios', icon: 'pipeline', section: 'operacao', owner: 'crm', ready: true, waPrimary: true, roles: SALES, keywords: 'oportunidades negócios vendas' },
   { id: 'crm-tasks', href: '/crm/tasks', label: 'Tarefas', icon: 'tasks', section: 'operacao', badge: 'tasks', owner: 'crm', ready: true, waPrimary: true, keywords: 'lembretes follow-up agenda' },

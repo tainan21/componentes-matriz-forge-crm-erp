@@ -1,4 +1,6 @@
 import type { BusinessType } from '@/domain/onboarding/contracts'
+import { seedConversations } from './conversations'
+import { seedLeads } from './leads'
 import { CRM_SCHEMA_VERSION, type CrmState, type CustomerRef, type Deal, type DealStage, type Interaction, type InteractionKind } from './contracts'
 
 /**
@@ -105,5 +107,7 @@ export function createCrmSeed(o: CrmSeedOptions): CrmState {
       .filter((d) => d.stage === 'won')
       .map((d) => ({ id: `evt_seed_${d.id}`, type: 'deal.won' as const, idempotencyKey: `${d.id}:won`, version: 1, at: d.closedAt as string, payload: { dealId: d.id, customerId: d.customerId, title: d.title, valueCents: d.valueCents }, deliveredAt: d.closedAt })),
     importedErpTaskIds: [],
+    ...seedConversations({ customers: o.customers, memberIds: o.memberIds, now: o.now }),
+    leads: seedLeads({ memberIds: o.memberIds, now: o.now }),
   }
 }

@@ -1,6 +1,8 @@
 import { derive, orderTotalOf } from '@/mocks/selectors'
-import type { ErpState, Order } from '@/mocks/types'
-import type { CrmEvent, CustomerRef, ErpEvent, ErpTaskRef } from '@/domain/crm/contracts'
+import type { Customer, ErpState, Order } from '@/mocks/types'
+import type { CrmEvent, CustomerRef, ErpEvent, ErpTaskRef, LeadConvertedEvent } from '@/domain/crm/contracts'
+import { defaultTemplates, type MessageTemplate } from '@/domain/messaging/templates'
+import type { BusinessType } from '@/domain/onboarding/contracts'
 
 /**
  * Adapter between the ERP mock repository and the CRM (port = what the CRM needs, adapter = how
@@ -17,10 +19,61 @@ export function customerRefsFromErp(state: ErpState): CustomerRef[] {
       phone: c.phone,
       email: c.email,
       consentMarketing: c.consent.marketing,
+      kind: c.kind ?? 'pf',
       totalCents: c.totalCents,
       orderCount: c.orderCount,
       lastOrderAt: c.lastOrderAt,
     }))
+}
+
+/** What the CRM's 360 view reads from the ERP about one customer (orders and notes). Read-only. */
+export interface ErpCustomerHistory {
+  orders: { id: string; number: number; at: string; totalCents: number; status: string; simulated: boolean }[]
+  notes: { id: string; at: string; text: string }[]
+}
+
+export function customerHistoryFromErp(state: Pick<ErpState, 'orders' | 'customers'>, customerId: string): ErpCustomerHistory {
+  return {
+    orders: state.orders
+      .filter((o) => o.customerId === customerId)
+      .map((o) => ({ id: o.id, number: o.number, at: o.completedAt ?? o.createdAt, totalCents: orderTotalOf(o), status: o.status, simulated: Boolean(o.simulated) })),
+    notes: (state.customers.find((c) => c.id === customerId)?.notes ?? []).map((n) => ({ id: n.id, at: n.at, text: n.text })),
+  }
+}
+
+type LeadPayload = LeadConvertedEvent['payload']
+const phoneKey = (v: string | null) => (v ?? '').replace(/\D/g, '').slice(-11)
+
+/** ERP customer that is the same person as a converted lead (id, phone or e-mail). */
+export function sameCustomerAs<C extends Pick<Customer, 'id' | 'phone' | 'email' | 'mergedInto'>>(customers: C[], p: Pick<LeadPayload, 'customerId' | 'phone' | 'email'>): C | undefined {
+  const phone = phoneKey(p.phone)
+  const email = p.email?.toLowerCase()
+  return customers.find((c) => !c.mergedInto && (c.id === p.customerId || (phone.length >= 10 && phoneKey(c.phone) === phone) || (email && c.email?.toLowerCase() === email)))
+}
+
+/** The ERP master record created from a converted lead. Consent is never presumed. */
+export function customerFromLead(p: LeadPayload, at: string, actorId: string): Customer {
+  return {
+    id: p.customerId,
+    name: p.companyName ?? p.name,
+    phone: p.phone,
+    email: p.email,
+    consent: { marketing: null, updatedAt: null, source: null },
+    preferredChannel: p.phone ? 'whatsapp' : p.email ? 'email' : 'none',
+    stage: 'new',
+    tags: ['veio do CRM'],
+    notes: [{ id: `note_${p.leadId}:converted`, at, text: p.companyName ? `Lead convertido no CRM. Contato: ${p.name}.` : 'Lead convertido no CRM.', actorId }],
+    nextAction: null,
+    source: 'manual',
+    createdAt: at,
+    mergedInto: null,
+    kind: p.companyName ? 'pj' : 'pf',
+  }
+}
+
+/** Templates the ERP owns. The CRM composer reads them; it never creates or edits one. */
+export function messageTemplatesFromErp(state: Pick<ErpState, 'whatsappTemplates'>, businessType: BusinessType | null): MessageTemplate[] {
+  return state.whatsappTemplates ?? defaultTemplates(businessType)
 }
 
 export function erpTaskRefs(state: ErpState): ErpTaskRef[] {

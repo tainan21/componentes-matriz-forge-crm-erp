@@ -9,8 +9,8 @@ let n = 0
 const ctx = () => ({ now: new Date(NOW).toISOString(), newId: (p: string) => `${p}_${++n}` })
 
 const customers: CustomerRef[] = [
-  { id: 'cus_a', name: 'Ana', phone: null, email: null, consentMarketing: true, totalCents: 90_000, orderCount: 9, lastOrderAt: null },
-  { id: 'cus_b', name: 'Bruno', phone: null, email: null, consentMarketing: null, totalCents: 10_000, orderCount: 1, lastOrderAt: null },
+  { id: 'cus_a', name: 'Ana', phone: null, email: null, consentMarketing: true, kind: "pf", totalCents: 90_000, orderCount: 9, lastOrderAt: null },
+  { id: 'cus_b', name: 'Bruno', phone: null, email: null, consentMarketing: null, kind: "pf", totalCents: 10_000, orderCount: 1, lastOrderAt: null },
 ]
 
 const empty = (): CrmState => ({ ...createCrmSeed({ companyId: 'co_test', now: NOW, businessType: null, customers: [], memberIds: [] }), deals: [], tasks: [], interactions: [], outbox: [], importedErpTaskIds: [] })

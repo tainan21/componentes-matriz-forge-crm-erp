@@ -17,9 +17,9 @@ import { type LoyaltyProgram, sanitizeLoyalty } from '@/domain/relationship/loya
 import { sanitizeConnectedApps } from '@/domain/apps/connected'
 import { AI_MAX_CONVERSATIONS, type AiConversation, sanitizeConversations } from '@/domain/ai/contracts'
 import { integrationById } from '@/domain/onboarding/integrations'
-import type { CrmEvent } from '@/domain/crm/contracts'
+import { type CrmEvent, isDealEvent, isTicketEvent } from '@/domain/crm/contracts'
 import { enqueueOnce, markDeliveredKeys, markFailedKeys, retryKey } from '@/domain/events/outbox'
-import { orderCompletedEvent } from '@/adapters/erp-crm-port'
+import { customerFromLead, orderCompletedEvent, sameCustomerAs } from '@/adapters/erp-crm-port'
 import type {
   AppNotification,
   ComboDefinition,
@@ -934,6 +934,24 @@ function createActions(repo: ErpRepository) {
       repo.commit('Recebeu eventos do CRM', { type: 'Integração', id: 'crm', label: 'SeuMei CRM' }, (st) => {
         st.crmInbox = [...(st.crmInbox ?? []), ...fresh.map((e) => e.idempotencyKey)].slice(-500)
         for (const e of fresh) {
+          if (e.type === 'lead.converted') {
+            // Never two customers for one person: same id or same phone/e-mail → link, don't create.
+            const existing = sameCustomerAs(st.customers, e.payload)
+            if (existing) {
+              existing.notes.unshift({ id: `note_${e.idempotencyKey}`, at: e.at, text: `Lead do CRM ligado a este cadastro (${e.payload.name}).`, actorId: st.currentMemberId })
+            } else {
+              st.customers.unshift(customerFromLead(e.payload, e.at, st.currentMemberId))
+              pushNotification(st, { kind: 'crm', severity: 'success', title: 'Novo cliente vindo do CRM', body: `${e.payload.name} virou cliente.`, href: `/erp/customers/${e.payload.customerId}` })
+            }
+            continue
+          }
+          if (isTicketEvent(e)) {
+            const target = st.customers.find((c) => c.id === e.payload.customerId)
+            target?.notes.unshift({ id: `note_${e.idempotencyKey}`, at: e.at, text: `${e.type === 'ticket.opened' ? 'Atendimento aberto' : 'Atendimento resolvido'} no CRM: ${e.payload.subject}`, actorId: st.currentMemberId })
+            if (e.type === 'ticket.opened') pushNotification(st, { kind: 'crm', severity: 'warning', title: 'Atendimento aberto no CRM', body: `${e.payload.subject}${target ? ` · ${target.name}` : ''}`, href: target ? `/erp/customers/${target.id}` : '/erp/crm' })
+            continue
+          }
+          if (!isDealEvent(e)) continue
           const customer = e.payload.customerId ? st.customers.find((c) => c.id === e.payload.customerId) : undefined
           const value = (e.payload.valueCents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
           if (e.type === 'deal.won') {

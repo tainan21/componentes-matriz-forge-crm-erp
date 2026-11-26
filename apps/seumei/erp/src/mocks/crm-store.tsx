@@ -7,6 +7,23 @@ import { type InboxResult, receiveErpEvents } from '@/domain/crm/inbox'
 import { dueEvents } from '@/domain/events/outbox'
 import { type CrmCtx, CrmError, addTask, createDeal, importErpTasks, logInteraction, markDelivered, moveDeal, pendingEvents, retryEvent, toggleTask } from '@/domain/crm/pipeline'
 import { createCrmSeed } from '@/domain/crm/seed'
+import {
+  type ChannelHealth,
+  type InboundInput,
+  type SendTemplateInput,
+  type SendTextInput,
+  assignConversation,
+  ensureConversations,
+  markConversationRead,
+  receiveInbound,
+  retryMessage,
+  sendTemplate,
+  sendText,
+  setConversationStatus,
+  togglePin,
+} from '@/domain/crm/conversations'
+import type { ConversationStatus, LeadInput } from '@/domain/crm/contracts'
+import { assignLead, convertLead, createLead, discardLead, ensureLeads, setLeadStatus } from '@/domain/crm/leads'
 import type { BusinessType } from '@/domain/onboarding/contracts'
 import { useErpActions, useErpMaybe } from './store'
 import type { ErpState } from './types'
@@ -120,6 +137,37 @@ function createCrmActions(repo: CrmRepository, actorId: () => string, seed: () =
     logInteraction: (input: InteractionInput) => repo.apply((s) => logInteraction(s, input, actorId(), ctx())),
     markDelivered: (keys: string[]) => repo.apply((s) => markDelivered(s, keys, new Date().toISOString())),
     retryEvent: (key: string) => repo.apply((s) => retryEvent(s, key)),
+    sendText: (input: SendTextInput, channel: ChannelHealth) => repo.apply((s) => sendText(s, input, actorId(), ctx(), channel)),
+    sendTemplate: (input: SendTemplateInput, channel: ChannelHealth) => repo.apply((s) => sendTemplate(s, input, actorId(), ctx(), channel)),
+    retryMessage: (id: string, channel: ChannelHealth) => repo.apply((s) => retryMessage(s, id, ctx(), channel)),
+    receiveInbound: (input: InboundInput) => repo.apply((s) => receiveInbound(s, input, ctx())),
+    markConversationRead: (id: string) => repo.apply((s) => markConversationRead(s, id)),
+    assignConversation: (id: string, assigneeId: string | null) => repo.apply((s) => assignConversation(s, id, assigneeId)),
+    setConversationStatus: (id: string, status: ConversationStatus) => repo.apply((s) => setConversationStatus(s, id, status)),
+    togglePin: (id: string) => repo.apply((s) => togglePin(s, id)),
+    createLead: (input: LeadInput): CrmResult & { id?: string } => {
+      let id: string | undefined
+      const r = repo.apply((s) => {
+        const out = createLead(s, input, ctx())
+        id = out.lead.id
+        return out.state
+      })
+      return r.ok ? { ...r, id } : r
+    },
+    setLeadStatus: (id: string, status: 'new' | 'contacted' | 'qualified') => repo.apply((s) => setLeadStatus(s, id, status, ctx())),
+    assignLead: (id: string, ownerId: string | null) => repo.apply((s) => assignLead(s, id, ownerId, ctx())),
+    discardLead: (id: string, reason: string) => repo.apply((s) => discardLead(s, id, reason, ctx())),
+    /** Customers come from the ERP port (match by phone/e-mail before minting a new id). */
+    convertLead: (id: string): CrmResult & { customerId?: string; matchedExisting?: boolean } => {
+      const customers = repo.seedSource ? customerRefsFromErp(repo.seedSource) : []
+      let out: { customerId?: string; matchedExisting?: boolean } = {}
+      const r = repo.apply((s) => {
+        const c = convertLead(s, id, customers, ctx())
+        out = { customerId: c.customerId, matchedExisting: c.matchedExisting }
+        return c.state
+      })
+      return r.ok ? { ...r, ...out } : r
+    },
     /** CRM inbox for ERP events. Returns what to acknowledge or report as failed to the ERP. */
     receiveErpEvents: (events: readonly ErpEvent[]): Pick<InboxResult, 'acknowledged' | 'failed'> => {
       let out: Pick<InboxResult, 'acknowledged' | 'failed'> = { acknowledged: [], failed: [] }
@@ -173,6 +221,10 @@ export function CrmStoreProvider({ companyId, businessType, enabled, children }:
     value.repo.hydrate(() => seedFrom(erp, companyId, businessType))
     // One-time, idempotent migration of the ERP's legacy tasks.
     value.repo.apply((s) => importErpTasks(s, erpTaskRefs(erp)))
+    // Saved states from before the inbox get demo conversations once (mapped to ERP customers).
+    const memberIds = erp.members.filter((m) => m.status === 'active').map((m) => m.id)
+    value.repo.apply((s) => ensureConversations(s, { customers: customerRefsFromErp(erp), memberIds, now: Date.now() }))
+    value.repo.apply((s) => ensureLeads(s, { memberIds, now: Date.now() }))
   }, [enabled, erp, value, companyId, businessType])
 
   useEffect(() => {

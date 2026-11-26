@@ -66,20 +66,43 @@ export interface Interaction {
   actorId: ID
 }
 
-export type CrmEventType = 'deal.won' | 'deal.lost'
+export type CrmEventType = CrmEvent['type']
 
 /** Envelope fields follow `domain/events/outbox` (one outbox mechanism for the suite). */
-export interface CrmEvent extends OutboxEnvelope {
+interface CrmEventBase extends OutboxEnvelope {
   id: ID
-  type: CrmEventType
-  /** `${dealId}:won` / `${dealId}:lost`. One event per outcome, whatever happens later. */
   idempotencyKey: string
   version: number
   at: ISODate
-  payload: { dealId: ID; customerId: ID | null; title: string; valueCents: number }
   /** Set once the ERP acknowledged it. Undelivered events are retried on the next sync. */
   deliveredAt: ISODate | null
 }
+
+/** `${dealId}:won` / `${dealId}:lost`. One event per outcome, whatever happens later. */
+export interface DealEvent extends CrmEventBase {
+  type: 'deal.won' | 'deal.lost'
+  payload: { dealId: ID; customerId: ID | null; title: string; valueCents: number }
+}
+
+/**
+ * `${leadId}:converted`. The CRM proposes a deterministic customer id (or the id of an ERP
+ * customer it matched by phone/e-mail); the ERP creates the customer only if it does not exist.
+ */
+export interface LeadConvertedEvent extends CrmEventBase {
+  type: 'lead.converted'
+  payload: { leadId: ID; customerId: ID; name: string; phone: string | null; email: string | null; companyName: string | null; matchedExisting: boolean }
+}
+
+/** `${ticketId}:opened` / `${ticketId}:solved`. The ERP shows a "ticket aberto" seal. */
+export interface TicketEvent extends CrmEventBase {
+  type: 'ticket.opened' | 'ticket.solved'
+  payload: { ticketId: ID; customerId: ID; subject: string; orderId: ID | null }
+}
+
+export type CrmEvent = DealEvent | LeadConvertedEvent | TicketEvent
+
+export const isDealEvent = (e: { type: string }): e is DealEvent => e.type === 'deal.won' || e.type === 'deal.lost'
+export const isTicketEvent = (e: { type: string }): e is TicketEvent => e.type === 'ticket.opened' || e.type === 'ticket.solved'
 
 /** ERP → CRM. Emitted once per order when it is completed (key `${orderId}:completed`). */
 export const OrderCompletedPayloadSchema = z.object({
@@ -124,6 +147,178 @@ export interface CrmState {
   erpInbox?: string[]
   /** Purchase summary per customer, fed by `order.completed`. Missing = none received yet. */
   customerFacts?: Record<ID, CustomerFacts>
+  /** One-to-one conversations (CRM-owned). Missing = not seeded yet (older saved states). */
+  conversations?: Conversation[]
+  messages?: ChatMessage[]
+  /** Pre-sale people not yet in the ERP. Missing = not seeded yet. */
+  leads?: Lead[]
+  /** Support tickets with SLA. Missing = not seeded yet. */
+  tickets?: Ticket[]
+  /** Knowledge base (feeds agents and the AI). Missing = not seeded yet. */
+  articles?: Article[]
+}
+
+/* ---------- Leads (pre-sale, owner: CRM until converted) ---------- */
+
+export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'converted', 'discarded'] as const
+export type LeadStatus = (typeof LEAD_STATUSES)[number]
+export const LEAD_SOURCES = ['whatsapp', 'instagram', 'site', 'indicacao', 'balcao', 'outro'] as const
+export type LeadSource = (typeof LEAD_SOURCES)[number]
+
+export interface Lead {
+  id: ID
+  name: string
+  phone: string | null
+  email: string | null
+  /** Company (B2B lead). On conversion it becomes a PJ customer in the ERP. */
+  companyName: string | null
+  source: LeadSource
+  status: LeadStatus
+  ownerId: ID | null
+  /** 0–100, computed by `scoreLead` (pure, explainable). */
+  score: number
+  interest: string
+  createdAt: ISODate
+  updatedAt: ISODate
+  /** Set once converted: the ERP customer this lead became (never two customers). */
+  customerId: ID | null
+  convertedAt: ISODate | null
+  discardReason: string | null
+  version: number
+}
+
+export const LEAD_STATUS_META: Record<LeadStatus, { label: string; tone: 'neutral' | 'info' | 'brand' | 'success' | 'warning' }> = {
+  new: { label: 'Novo', tone: 'info' },
+  contacted: { label: 'Em contato', tone: 'neutral' },
+  qualified: { label: 'Qualificado', tone: 'brand' },
+  converted: { label: 'Virou cliente', tone: 'success' },
+  discarded: { label: 'Descartado', tone: 'warning' },
+}
+
+export const LEAD_SOURCE_LABEL: Record<LeadSource, string> = { whatsapp: 'WhatsApp', instagram: 'Instagram', site: 'Site', indicacao: 'Indicação', balcao: 'Balcão', outro: 'Outro' }
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Use no máximo ${max} caracteres.`)
+    .transform((v) => (v ? v : null))
+    .nullable()
+    .default(null)
+
+export const LeadInputSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Use pelo menos 2 caracteres.').max(80, 'Use no máximo 80 caracteres.'),
+    phone: z
+      .string()
+      .trim()
+      .transform((v) => v.replace(/\D/g, ''))
+      .refine((v) => !v || (v.length >= 10 && v.length <= 13), 'Telefone com DDD, só números.')
+      .transform((v) => (v ? v : null))
+      .nullable()
+      .default(null),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'E-mail inválido.')
+      .transform((v) => (v ? v : null))
+      .nullable()
+      .default(null),
+    companyName: optionalText(80),
+    source: z.enum(LEAD_SOURCES).default('whatsapp'),
+    ownerId: z.string().min(1).nullable().default(null),
+    interest: z.string().trim().max(200, 'Use no máximo 200 caracteres.').default(''),
+  })
+  .refine((v) => v.phone || v.email, { message: 'Informe telefone ou e-mail para conseguir falar com a pessoa.', path: ['phone'] })
+export type LeadInput = z.input<typeof LeadInputSchema>
+
+/* ---------- Support (owner: CRM) ---------- */
+
+export const TICKET_STATUSES = ['open', 'pending', 'solved'] as const
+export type TicketStatus = (typeof TICKET_STATUSES)[number]
+export const TICKET_PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const
+export type TicketPriority = (typeof TICKET_PRIORITIES)[number]
+
+export interface TicketReply {
+  id: ID
+  at: ISODate
+  authorId: ID | null
+  /** `customer` = from the customer, `agent` = public reply, `note` = internal. */
+  kind: 'customer' | 'agent' | 'note'
+  text: string
+}
+
+export interface Ticket {
+  id: ID
+  number: number
+  customerId: ID
+  /** ERP order the ticket is about (read-only reference). */
+  orderId: ID | null
+  subject: string
+  status: TicketStatus
+  priority: TicketPriority
+  assigneeId: ID | null
+  createdAt: ISODate
+  /** First agent reply (SLA of first response). */
+  firstResponseAt: ISODate | null
+  solvedAt: ISODate | null
+  replies: TicketReply[]
+  version: number
+}
+
+/* ---------- Knowledge (owner: CRM) ---------- */
+
+export interface Article {
+  id: ID
+  title: string
+  category: string
+  body: string
+  /** Visible to customers (and usable by the AI in replies) or internal only. */
+  visibility: 'public' | 'internal'
+  updatedAt: ISODate
+  helpful: number
+}
+
+/* ---------- Conversations (one-to-one, owner: CRM) ---------- */
+
+/** `in` = from the customer · `out` = to the customer · `note` = internal, never sent. */
+export type ChatDirection = 'in' | 'out' | 'note'
+export type ChatStatus = 'sent' | 'delivered' | 'read' | 'failed'
+export type ConversationStatus = 'open' | 'pending' | 'closed'
+
+export interface ChatMessage {
+  id: ID
+  conversationId: ID
+  direction: ChatDirection
+  text: string
+  at: ISODate
+  /** Delivery state of outbound messages. Null for inbound messages and notes. */
+  status: ChatStatus | null
+  authorId: ID | null
+  /** Set when the message is an approved template (the only way out of the 24 h window). */
+  templateId?: ID | null
+  templateName?: string | null
+  failureReason?: string | null
+  /** Idempotency key of the source (e.g. `campaignId:customerId` for a campaign reply). */
+  sourceKey?: string | null
+}
+
+export interface Conversation {
+  id: ID
+  /** ERP customer id (master record). One conversation per customer and channel. */
+  customerId: ID
+  channel: 'whatsapp'
+  assigneeId: ID | null
+  status: ConversationStatus
+  unread: number
+  /** Last message from the customer: opens the 24 h service window. */
+  lastInboundAt: ISODate | null
+  lastMessageAt: ISODate
+  preview: string
+  lastDirection: ChatDirection
+  pinned: boolean
+  version: number
 }
 
 /** What the CRM reads about a customer. Shape owned by the ERP; the CRM never writes it. */
@@ -134,6 +329,8 @@ export interface CustomerRef {
   email: string | null
   /** Marketing consent as recorded in the ERP. Null = never asked (never presumed). */
   consentMarketing: boolean | null
+  /** Pessoa física or jurídica (company). Missing in the ERP = PF. */
+  kind: 'pf' | 'pj'
   totalCents: number
   orderCount: number
   lastOrderAt: ISODate | null

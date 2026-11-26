@@ -337,6 +337,8 @@ export interface Customer {
   mergedInto: ID | null
   /** "MM-DD". Year is never asked. */
   birthday?: string | null
+  /** Pessoa física (default) or jurídica (B2B customer, groups contacts and deals in the CRM). */
+  kind?: 'pf' | 'pj'
 }
 
 export interface CrmTask {
@@ -794,6 +796,8 @@ export interface ErpState {
   crmInbox?: string[]
   /** Events the ERP emits to other apps (ERP → CRM `order.completed`). Missing = none. */
   erpOutbox?: import('@/domain/crm/contracts').ErpEvent[]
+  /** WhatsApp message templates (owner: ERP). Missing = demo catalog for the business type. */
+  whatsappTemplates?: import('@/domain/messaging/templates').MessageTemplate[]
   campaigns: Campaign[]
   automations: Automation[]
   finance: FinanceEntry[]

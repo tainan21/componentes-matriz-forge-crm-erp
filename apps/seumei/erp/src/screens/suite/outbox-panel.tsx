@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowRight, RotateCcw } from 'lucide-react'
-import type { CrmEvent, ErpEvent } from '@/domain/crm/contracts'
+import { type CrmEvent, type ErpEvent, isDealEvent, isTicketEvent } from '@/domain/crm/contracts'
 import { DELIVERY_META, type DeliveryState, type OutboxRow, outboxCounts, outboxRows } from '@/domain/events/outbox'
 import { useCrmActions, useCrmMaybe } from '@/mocks/crm-store'
 import { useErp, useErpActions } from '@/mocks/store'
@@ -23,7 +23,10 @@ function rel(iso: string, now: number) {
 
 function summarize(e: CrmEvent | ErpEvent): string {
   if (e.type === 'order.completed') return `Pedido #${e.payload.orderNumber} · ${brl(e.payload.orderTotalCents)} · total do cliente ${brl(e.payload.customerLtvCents)}`
-  return `${e.payload.title} · ${brl(e.payload.valueCents)}`
+  if (e.type === 'lead.converted') return `Lead convertido: ${e.payload.name}${e.payload.matchedExisting ? ' (cliente já existia)' : ''}`
+  if (isTicketEvent(e)) return `${e.type === 'ticket.opened' ? 'Atendimento aberto' : 'Atendimento resolvido'}: ${e.payload.subject}`
+  if (isDealEvent(e)) return `${e.payload.title} · ${brl(e.payload.valueCents)}`
+  return e.type
 }
 
 /**

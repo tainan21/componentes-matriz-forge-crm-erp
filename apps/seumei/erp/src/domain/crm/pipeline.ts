@@ -5,6 +5,7 @@ import {
   type CrmState,
   type CrmTask,
   type Deal,
+  type DealEvent,
   type DealInput,
   DealInputSchema,
   type DealStage,
@@ -71,10 +72,10 @@ export function createDeal(state: CrmState, raw: DealInput, ctx: CrmCtx): { stat
   return { state: next, deal }
 }
 
-function enqueue(state: CrmState, deal: Deal, type: CrmEvent['type'], ctx: CrmCtx): CrmState {
+function enqueue(state: CrmState, deal: Deal, type: DealEvent['type'], ctx: CrmCtx): CrmState {
   const idempotencyKey = `${deal.id}:${type === 'deal.won' ? 'won' : 'lost'}`
   if (state.outbox.some((e) => e.idempotencyKey === idempotencyKey)) return state
-  const event: CrmEvent = {
+  const event: DealEvent = {
     id: ctx.newId('evt'),
     type,
     idempotencyKey,

@@ -25,4 +25,5 @@ export { GLOW_VARIANTS, GlowFrame, type GlowFrameProps, type GlowTone, type Glow
 export { BlobUploader, type BlobUploaderProps, type UploadItem, type UploadStatus } from './upload'
 export { Combobox, EmptyState, Stepper, Timeline, UndoToast, type ComboboxProps, type TimelineItem } from './flow'
 export { isEmail, maskCep, maskCpfCnpj, maskPhone, onlyDigits } from './masks'
+export { PresenceDot, ReadReceipt, type Presence, type ReceiptStatus } from './chat'
 export { Avatar, Badge, Kbd, Progress, Separator, Skeleton, Spinner, Surface, Tooltip, initials, type BadgeProps } from './display'

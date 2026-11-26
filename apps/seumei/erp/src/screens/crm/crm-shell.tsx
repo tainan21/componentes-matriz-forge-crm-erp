@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { CRM_EXPERIENCE_META, CRM_NAV, CRM_SECTION_TITLE, type CrmExperience, type CrmNavBadge, type CrmNavItem, type CrmNavSection, bottomNavItems, crmHome, crmNavLabel, isCrmNavActive, railSplit, visibleNav } from '@/domain/crm/experience'
 import { crmMetrics, pendingEvents } from '@/domain/crm/pipeline'
+import { unreadConversations } from '@/domain/crm/conversations'
 import { useCrmMaybe } from '@/mocks/crm-store'
 import { useErp, useNow } from '@/mocks/store'
 import { useChrome } from '@/screens/suite/appearance'
@@ -23,10 +24,13 @@ import { CrmCommandMenu } from './crm-command-menu'
 
 const SECTION_ORDER: CrmNavSection[] = ['operacao', 'crescimento', 'plataforma']
 
+const BADGE_LABEL: Record<CrmNavBadge, string> = { tasks: 'atrasadas', inbox: 'não lidas', tickets: 'perto do prazo' }
+const badgeLabelOf = (i: CrmNavItem) => (i.badge ? BADGE_LABEL[i.badge] : '')
+
 function useBadges(): Record<CrmNavBadge, number> {
   const crm = useCrmMaybe()
   const now = useNow(60_000)
-  return { tasks: crm ? crmMetrics(crm, now).overdueTasks : 0, inbox: 0, tickets: 0 }
+  return { tasks: crm ? crmMetrics(crm, now).overdueTasks : 0, inbox: crm ? unreadConversations(crm) : 0, tickets: 0 }
 }
 
 /**
@@ -70,7 +74,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
             keywords: i.keywords,
             badge: badgeOf(i) || undefined,
             badgeTone: 'danger' as const,
-            badgeLabel: i.badge === 'tasks' ? 'atrasadas' : 'pendentes',
+            badgeLabel: badgeLabelOf(i),
           })),
       })).filter((g) => g.items.length > 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -78,7 +82,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
   )
 
   const split = railSplit(role)
-  const toRail = (i: CrmNavItem) => ({ id: i.id, label: crmNavLabel(i, experience), href: i.href, icon: CRM_NAV_ICON[i.icon], active: isCrmNavActive(i, pathname), badge: badgeOf(i), badgeLabel: i.badge === 'tasks' ? 'atrasadas' : 'pendentes' })
+  const toRail = (i: CrmNavItem) => ({ id: i.id, label: crmNavLabel(i, experience), href: i.href, icon: CRM_NAV_ICON[i.icon], active: isCrmNavActive(i, pathname), badge: badgeOf(i), badgeLabel: badgeLabelOf(i) })
   const rail =
     experience === 'whatsapp' ? (
       <ExperienceRail
@@ -149,6 +153,7 @@ export function ExperienceSwitch({ className }: { className?: string }) {
 function CrmTopbar({ onOpenMenu, onOpenPalette }: { onOpenMenu: () => void; onOpenPalette: () => void }) {
   const pathname = usePathname()
   const state = useErp()
+  const crm = useCrmMaybe()
   const { snapshot } = useExperience()
   const { role, experience } = useCrmIdentity()
   const { chrome } = useChrome()
@@ -162,7 +167,9 @@ function CrmTopbar({ onOpenMenu, onOpenPalette }: { onOpenMenu: () => void; onOp
   if (section) {
     const rest = pathname.slice(section.href.length + 1)
     crumbs.push({ label: crmNavLabel(section, experience), href: rest ? section.href : undefined })
-    if (rest) crumbs.push({ label: state.customers.find((c) => c.id === rest)?.name ?? 'Detalhe' })
+    const customerId = section.id === 'crm-inbox' ? crm?.conversations?.find((c) => c.id === rest)?.customerId : rest
+    const detail = section.id === 'crm-leads' ? crm?.leads?.find((l) => l.id === rest)?.name : state.customers.find((c) => c.id === customerId)?.name
+    if (rest) crumbs.push({ label: detail ?? 'Detalhe' })
   }
 
   return (

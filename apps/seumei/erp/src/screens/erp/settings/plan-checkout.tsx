@@ -33,7 +33,6 @@ export function PlanCheckout({ currentPlanId }: { currentPlanId: PlanId }) {
   return (
     <section aria-labelledby="plans-title" className="flex flex-col gap-4">
       <h2 id="plans-title" className="text-lg font-semibold text-foreground">Trocar de plano</h2>
-      {status === 'success' ? <Callout tone="success" title="Pagamento recebido">Seu plano é atualizado assim que o Stripe confirmar a assinatura.</Callout> : null}
       {status === 'cancelled' ? <Callout tone="info" title="Checkout cancelado">Nada foi cobrado.</Callout> : null}
       {error ? <Callout tone="warning" title="Não foi possível abrir o checkout">{error}</Callout> : null}
       <ul className="grid gap-4 md:grid-cols-3">

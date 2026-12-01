@@ -77,6 +77,33 @@ export function createStripeProvider(origin: string): BillingProvider {
   }
 }
 
+export interface VerifiedCheckout {
+  paid: boolean
+  planId: PlanId | null
+  companyId: string | null
+  customerId: string | null
+  reference: string
+}
+
+/** Server-side source of truth for the return page: reads the session straight from Stripe. */
+export async function retrieveCheckoutSession(sessionId: string): Promise<VerifiedCheckout | null> {
+  if (!stripeConfigured() || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return null
+  const res = await fetch(`${API}/checkout/sessions/${sessionId}`, {
+    headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
+    cache: 'no-store',
+  })
+  if (!res.ok) return null
+  const s = (await res.json()) as { id: string; status: string; payment_status: string; customer: string | null; metadata?: Record<string, string> }
+  const plan = s.metadata?.planId
+  return {
+    paid: s.status === 'complete' && (s.payment_status === 'paid' || s.payment_status === 'no_payment_required'),
+    planId: plan && plan in PLANS ? (plan as PlanId) : null,
+    companyId: s.metadata?.companyId ?? null,
+    customerId: s.customer,
+    reference: s.id,
+  }
+}
+
 export async function createBillingPortal(origin: string, customerId: string): Promise<string> {
   const s = await stripe<{ url: string }>('/billing_portal/sessions', { customer: customerId, return_url: `${origin}/erp/settings/billing` })
   return s.url

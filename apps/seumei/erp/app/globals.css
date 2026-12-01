@@ -2,6 +2,7 @@
 @import '../../../../packages/matrizlib/tokens/css/seumei.css';
 @import '../../../../packages/matrizlib/tokens/css/utilities.css';
 @import '../../../../packages/matrizlib/tokens/css/grammar.css';
+@import '../../../../packages/matrizlib/tokens/css/design-systems.css';
 
 @source '../../../../packages/matrizlib';
 @source '../src';
@@ -428,4 +429,32 @@ html[data-motion='reduced'] [data-surface]::before {
 }
 
 /* Selected choice glow (.mz-rgb-border / .mz-glow) lives in @matriz/tokens/css/utilities.css. */
+
+.nf-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--border) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--border) 60%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+
+@keyframes mz-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes mz-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes mz-orbit {
+  to { transform: rotate(360deg); }
+}
+.mz-rise { animation: mz-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes otp-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mz-rise { animation: none; }
+}
 

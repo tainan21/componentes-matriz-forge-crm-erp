@@ -3,6 +3,7 @@
 import { Check, KeyRound, MailPlus, MoreHorizontal, RefreshCcw, ShieldAlert, UserMinus, UserX } from 'lucide-react'
 import { useState } from 'react'
 import { relative } from '@/formatters'
+import { encodeInvite } from '@/domain/auth/invite'
 import { CAPABILITIES, ROLE_CAPABILITIES, assignableRoles, capabilitiesOf, isLastOwner, visiblePermissions } from '@/domain/erp/permissions'
 import { useExperience } from '@/screens/suite/experience'
 import { useErp, useErpActions } from '@/mocks/store'
@@ -214,7 +215,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
   const { toast } = useToast()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const { experience } = useExperience()
+  const { experience, snapshot } = useExperience()
   const [role, setRole] = useState<RoleId>('cashier')
   const [tried, setTried] = useState(false)
   const bad = !/^\S+@\S+\.\S+$/.test(email)
@@ -224,7 +225,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
       open
       onOpenChange={(o) => !o && onClose()}
       title="Convidar pessoa"
-      description="O convite é simulado neste protótipo: nada é enviado de verdade."
+      description="Geramos um link de convite (copiado automaticamente). O envio por e-mail entra junto com o provedor de e-mail."
       size="lg"
       footer={
         <>
@@ -237,7 +238,10 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
               setTried(true)
               if (!name.trim() || bad || dupe) return
               actions.inviteMember({ name: name.trim(), email: email.trim(), role })
-              toast({ title: 'Convite registrado', description: `${name.trim()} como ${ROLE[role].label}`, tone: 'success' })
+              const inviter = state.members.find((m) => m.id === state.currentMemberId)?.name ?? 'A equipe'
+              const link = `${window.location.origin}/convite/${encodeInvite({ company: snapshot.company.name || 'Sua empresa', inviter, name: name.trim(), email: email.trim(), role })}`
+              void navigator.clipboard?.writeText(link).catch(() => {})
+              toast({ title: 'Convite criado · link copiado', description: `${name.trim()} como ${ROLE[role].label}. Envie o link ou aguarde o e-mail.`, tone: 'success' })
               onClose()
             }}
           >

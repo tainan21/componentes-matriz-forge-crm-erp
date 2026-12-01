@@ -18,6 +18,7 @@ import { Badge, Button, Field, Input, Progress, Select, Switch } from '@matriz/p
 import { FULFILLMENT, PAYMENT_METHOD } from '@matriz/product-ui/seumei-erp'
 import { cn, MzLink, useUnsavedChangesGuard } from '@matriz/react-utils'
 import { filterGroups, useSettingsGroups } from '@/screens/erp/settings/settings-shell'
+import { PlanCheckout } from '@/screens/erp/settings/plan-checkout'
 
 /* ====================================================================== */
 /* Frame                                                                  */
@@ -428,9 +429,7 @@ export function SettingsBilling() {
         </ul>
       </Panel>
       <PlatformCouponNote code={snapshot.activation.couponCode ?? null} planId={snapshot.activation.selectedPlanId ?? snapshot.activation.effectivePlanId} />
-      <Callout tone="simulation" title="Cobrança não acontece aqui">
-        Troca de plano, faturas e forma de pagamento ficam no Hub SeuMei. Neste protótipo nenhuma cobrança é feita.
-      </Callout>
+      <PlanCheckout currentPlanId={snapshot.activation.effectivePlanId} />
     </SettingsFrame>
   )
 }

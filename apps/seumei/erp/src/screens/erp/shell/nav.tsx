@@ -1,4 +1,11 @@
 import {
+  ClipboardList,
+  Grid3x3,
+  LayoutGrid,
+  Link2,
+  Percent,
+  Radar,
+  Wrench,
   Sprout,
   Activity,
   Armchair,
@@ -90,6 +97,7 @@ export const NAV: NavSection[] = [
       { id: 'start', label: 'Início', href: '/erp', icon: i(<Sparkles aria-hidden="true" />), requires: null, exact: true, tour: 'nav-start', keywords: 'primeiros passos tarefas' },
       { id: 'dashboard', label: 'Dashboard', href: '/erp/dashboard', icon: i(<LayoutDashboard aria-hidden="true" />), requires: null, tour: 'nav-dashboard', keywords: 'painel métricas indicadores' },
       { id: 'operations', label: 'Operações do dia', href: '/erp/operations', icon: i(<Activity aria-hidden="true" />), requires: null, keywords: 'checklist abertura fechamento' },
+      { id: 'apps', label: 'Aplicativos', href: '/erp/apps', icon: i(<LayoutGrid aria-hidden="true" />), requires: null, keywords: 'apps módulos ferramentas launcher' },
     ],
   },
   {
@@ -99,6 +107,7 @@ export const NAV: NavSection[] = [
       { id: 'agenda', label: 'Agenda', href: '/erp/agenda', icon: i(<CalendarDays aria-hidden="true" />), requires: 'services.appointments', keywords: 'horários marcar calendário' },
       { id: 'appointments', label: 'Atendimentos', href: '/erp/appointments', icon: i(<CalendarCheck aria-hidden="true" />), requires: 'services.appointments', keywords: 'agendamentos falta remarcar' },
       { id: 'services', label: 'Serviços', href: '/erp/services', icon: i(<Scissors aria-hidden="true" />), requires: 'services.appointments', keywords: 'catálogo de serviços duração preço' },
+      { id: 'service-orders', label: 'Ordens de serviço', href: '/erp/service-orders', icon: i(<Wrench aria-hidden="true" />), requires: null, keywords: 'os conserto assistência orçamento técnico entrega garantia' },
       { id: 'professionals', label: 'Profissionais', href: '/erp/professionals', icon: i(<UserRoundCheck aria-hidden="true" />), requires: 'services.appointments', advanced: true, keywords: 'equipe especialidade expediente' },
     ],
   },
@@ -126,6 +135,8 @@ export const NAV: NavSection[] = [
       // One concept, one label: the onboarding module is "Catálogo", so the menu, title and search say the same. /erp/catalogo redirects here.
       { id: 'products', label: 'Catálogo', href: '/erp/products', icon: i(<Tags aria-hidden="true" />), requires: 'catalog.products', keywords: 'produtos cardápio itens preços fotos' },
       { id: 'combos', label: 'Combos', href: '/erp/combos', icon: i(<Layers aria-hidden="true" />), requires: 'catalog.products', keywords: 'kit pacote composição promoção' },
+      { id: 'variants', label: 'Grade de variantes', href: '/erp/variants', icon: i(<Grid3x3 aria-hidden="true" />), requires: 'catalog.products', keywords: 'tamanho cor sku grade numeração moda' },
+      { id: 'markup', label: 'Markup', href: '/erp/markup', icon: i(<Percent aria-hidden="true" />), requires: null, keywords: 'formação de preço custo margem imposto divisor multiplicador' },
       { id: 'pricing', label: 'Preços e margem', href: '/erp/pricing', icon: i(<BadgeDollarSign aria-hidden="true" />), requires: 'catalog.products', advanced: true, keywords: 'estúdio custo cenário' },
       { id: 'production', label: 'Produção', href: '/erp/production', icon: i(<Factory aria-hidden="true" />), requires: 'food.production', keywords: 'lotes bancada' },
       { id: 'production-planning', label: 'Planejamento', href: '/erp/production/planning', icon: i(<CalendarClock aria-hidden="true" />), requires: 'food.production', advanced: true, keywords: 'demanda capacidade' },
@@ -157,6 +168,8 @@ export const NAV: NavSection[] = [
       { id: 'loyalty', label: 'Fidelidade e segmentos', href: '/erp/customers/loyalty', icon: i(<Award aria-hidden="true" />), requires: 'crm.relationships', keywords: 'pontos clube rfm campeões fiéis risco segmentação recompensa' },
       { id: 'crm', label: 'Momentos dos clientes', href: '/erp/crm', icon: i(<Handshake aria-hidden="true" />), requires: 'crm.relationships', keywords: 'crm momentos estágio risco funil tarefas relacionamento' },
       { id: 'growth', label: 'Crescimento', href: '/erp/growth', icon: i(<Sprout aria-hidden="true" />), requires: 'crm.relationships', advanced: true, keywords: 'growth reconquista funil retenção' },
+      { id: 'telemetry', label: 'Telemetria', href: '/erp/telemetry', icon: i(<Radar aria-hidden="true" />), requires: null, keywords: 'acessos visitas origem tráfego utm analytics de onde vieram' },
+      { id: 'links', label: 'Links', href: '/erp/links', icon: i(<Link2 aria-hidden="true" />), requires: null, keywords: 'encurtador bio bitly instagram qr code' },
       { id: 'campaigns', label: 'Campanhas', href: '/erp/campaigns', icon: i(<Megaphone aria-hidden="true" />), requires: 'crm.relationships', advanced: true, keywords: 'marketing promoção' },
       { id: 'automations', label: 'Automações', href: '/erp/automations', icon: i(<Workflow aria-hidden="true" />), requires: 'crm.relationships', advanced: true, keywords: 'rotinas gatilhos' },
     ],
@@ -167,6 +180,7 @@ export const NAV: NavSection[] = [
     tour: 'nav-group-manage',
     items: [
       { id: 'finance', label: 'Financeiro', href: '/erp/finance', icon: i(<BookOpen aria-hidden="true" />), requires: 'finance.entries', keywords: 'lançamentos despesas recebimentos contas' },
+      { id: 'dre', label: 'DRE', href: '/erp/dre', icon: i(<ClipboardList aria-hidden="true" />), requires: null, keywords: 'demonstrativo resultado lucro prejuízo receita despesa margem' },
       { id: 'people', label: 'Pessoas', href: '/erp/people', icon: i(<IdCard aria-hidden="true" />), requires: null, keywords: 'folha salário comissão benefícios vale adiantamento funcionários pró-labore' },
       { id: 'goals', label: 'Metas', href: '/erp/goals', icon: i(<Target aria-hidden="true" />), requires: null, keywords: 'objetivo faturamento ranking conquistas gamificação ritmo' },
       { id: 'reports', label: 'Relatórios', href: '/erp/reports', icon: i(<BarChart3 aria-hidden="true" />), requires: null, keywords: 'análises vendas margem' },

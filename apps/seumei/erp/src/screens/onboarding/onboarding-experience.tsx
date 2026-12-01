@@ -517,7 +517,7 @@ export function OnboardingExperience({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-dvh flex-col">
+      <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
         <OnboardingTopBar
           progress={progress}
           right={
@@ -545,7 +545,7 @@ export function OnboardingExperience({
               className="overflow-hidden border-b border-primary/15 bg-primary/[0.07] text-foreground"
               role="status"
             >
-              <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 text-sm font-medium md:px-8">
+              <div className="flex w-full items-center justify-between gap-4 px-4 py-2.5 text-sm font-medium md:px-8 xl:px-12">
                 <p className="flex items-center gap-2">
                   <Info className="size-4 shrink-0" aria-hidden="true" />
                   {SIMPLE_MODE_NOTICE}
@@ -563,7 +563,7 @@ export function OnboardingExperience({
               exit={{ height: 0, opacity: 0 }}
               className="overflow-hidden border-b border-primary/15 bg-primary/[0.07] text-foreground"
             >
-              <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 text-sm font-medium md:px-8">
+              <div className="flex w-full items-center justify-between gap-4 px-4 py-2.5 text-sm font-medium md:px-8 xl:px-12">
                 <p>Bem-vindo de volta. Seguimos de onde parou.</p>
                 <button type="button" onClick={() => setShowResume(false)} aria-label="Fechar aviso" className="rounded-full p-1">
                   <X className="size-4" aria-hidden="true" />
@@ -573,20 +573,24 @@ export function OnboardingExperience({
           ) : null}
         </AnimatePresence>
 
-        <main className="mx-auto grid w-full max-w-7xl flex-1 gap-8 px-4 pb-32 pt-6 md:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-12 lg:pt-12">
-          <section aria-label="Prévia" className="order-1 hidden lg:sticky lg:top-40 lg:block lg:self-start">
-            {renderStage(false)}
+        <main className="grid w-full flex-1 gap-8 px-4 pb-32 pt-6 md:px-8 lg:min-h-0 lg:grid-cols-[1.1fr_1fr] lg:gap-0 lg:p-0">
+          <section
+            aria-label="Prévia"
+            className="order-1 hidden min-h-0 items-center justify-center overflow-hidden border-r border-border/60 bg-muted/30 lg:flex lg:p-8 xl:p-12"
+          >
+            <div className="w-full max-w-3xl">{renderStage(false)}</div>
           </section>
 
-          <section className="order-2 flex flex-col">
+          <section className="order-2 flex min-h-0 flex-col">
             <form
               noValidate
               onSubmit={(e) => {
                 e.preventDefault()
                 submit()
               }}
-              className="flex flex-col gap-8"
+              className="flex flex-col gap-8 lg:h-full lg:gap-0"
             >
+              <div className="flex flex-col gap-8 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:px-10 lg:py-10 xl:px-16">
               <AnimatePresence
                 mode="wait"
                 custom={direction}
@@ -702,12 +706,13 @@ export function OnboardingExperience({
                   {message}
                 </p>
               )}
+              </div>
 
               {active !== 'COMPLETED' && (
                 // Mobile: Voltar and Prévia shrink to 48px icon buttons and the primary action takes the
                 // rest of the row, so it is never pushed off-screen (it was clipped at 375px). Safe-area aware.
-                <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-                  <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-3">
+                <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:static lg:shrink-0 lg:bg-background lg:px-10 lg:py-4 lg:backdrop-blur-none xl:px-16">
+                  <div className="flex w-full items-center justify-between gap-2 sm:gap-3">
                     <button
                       type="button"
                       onClick={back}

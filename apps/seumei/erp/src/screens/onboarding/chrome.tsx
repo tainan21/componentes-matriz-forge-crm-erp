@@ -34,8 +34,8 @@ export function OnboardingTopBar({
   label?: string
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 pb-3 pt-3 md:px-8">
+    <header className="sticky top-0 z-30 shrink-0 border-b border-border/70 bg-background/85 backdrop-blur-md lg:static lg:bg-background lg:backdrop-blur-none">
+      <div className="flex w-full flex-col gap-3 px-4 pb-3 pt-3 md:px-8 xl:px-12">
         {/* The brand never shrinks under the controls (at 375px the mode switch covered "SeuMei"). */}
         <div className="flex min-h-9 items-center justify-between gap-2 sm:gap-3">
           <div className="flex shrink-0 items-center gap-3 sm:min-w-0 sm:shrink">

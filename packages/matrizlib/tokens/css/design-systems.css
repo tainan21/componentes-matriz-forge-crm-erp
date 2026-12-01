@@ -1,0 +1,187 @@
+/*
+ * @matriz/tokens/css/design-systems — structural layer on top of grammar.css.
+ * Grammars set tokens; this file reshapes the chrome (shell, nav, titles, tables, panels) through
+ * the stable hooks [data-shell] and [data-slot], so a design system changes layout, not just color.
+ * Only applies on :root (never inside previews/scopes) and respects reduced motion.
+ */
+
+/* ---------- Painel: terminal / command-center ---------- */
+:root[data-grammar='painel'] body {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+}
+:root[data-grammar='painel'] [data-shell='sidebar'] {
+  border-right: 1px solid var(--panel-border);
+  background: color-mix(in oklab, var(--background) 92%, var(--foreground));
+}
+:root[data-grammar='painel'] [data-shell='topbar'] {
+  border-bottom: 1px solid var(--panel-border);
+  backdrop-filter: none;
+  background: var(--background);
+}
+:root[data-grammar='painel'] [data-slot='nav-item'] {
+  font-family: var(--type-data);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+}
+:root[data-grammar='painel'] [data-slot='nav-item'][aria-current='page'] {
+  border-left-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+:root[data-grammar='painel'] [data-slot='page-title']::before {
+  content: '> ';
+  color: var(--primary);
+  font-family: var(--type-data);
+}
+:root[data-grammar='painel'] [data-slot='table'] td,
+:root[data-grammar='painel'] [data-slot='table'] th {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* ---------- Vitrine: revista / aura ---------- */
+:root[data-grammar='vitrine'] body {
+  background:
+    radial-gradient(60rem 40rem at 100% -10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 110%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 60%),
+    var(--background);
+  background-attachment: fixed;
+}
+:root[data-grammar='vitrine'] [data-shell='sidebar'] {
+  margin: 0.75rem;
+  border-radius: 1.5rem;
+  border: 0;
+  background: color-mix(in oklab, var(--card) 70%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--elev-2);
+  height: calc(100% - 1.5rem);
+}
+:root[data-grammar='vitrine'] [data-shell='topbar'] {
+  background: transparent;
+  border-bottom: 0;
+  backdrop-filter: blur(12px);
+}
+:root[data-grammar='vitrine'] [data-slot='nav-item'] {
+  border-radius: 9999px;
+  font-weight: 600;
+}
+:root[data-grammar='vitrine'] [data-slot='nav-item'][aria-current='page'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: var(--hard-shadow);
+}
+:root[data-grammar='vitrine'] [data-slot='page-title'] {
+  background: linear-gradient(100deg, var(--foreground) 30%, var(--primary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 0.95;
+}
+:root[data-grammar='vitrine'] [data-slot='dialog'] {
+  border-radius: 1.75rem;
+}
+
+/* ---------- Calmo: GOV.UK / legível ---------- */
+:root[data-grammar='calmo'] [data-shell='sidebar'] {
+  border-right: 2px solid var(--foreground);
+}
+:root[data-grammar='calmo'] [data-slot='nav-item'] {
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+:root[data-grammar='calmo'] [data-slot='nav-item'][aria-current='page'] {
+  text-decoration: none;
+  border-left: 5px solid var(--primary);
+  font-weight: 700;
+}
+:root[data-grammar='calmo'] :focus-visible {
+  outline: 3px solid var(--foreground) !important;
+  box-shadow: 0 0 0 6px #ffdd00 !important;
+}
+:root[data-grammar='calmo'] [data-slot='page-title'] {
+  max-width: 30ch;
+}
+:root[data-grammar='calmo'] p,
+:root[data-grammar='calmo'] li {
+  max-width: 70ch;
+}
+
+/* ---------- Lambe-lambe: cartaz ---------- */
+:root[data-grammar='lambe'] [data-shell='topbar'] {
+  border-top: 6px solid var(--primary);
+  border-bottom: 2px solid var(--foreground);
+}
+:root[data-grammar='lambe'] [data-shell='sidebar'] {
+  border-right: 2px solid var(--foreground);
+}
+:root[data-grammar='lambe'] [data-slot='nav-item'] {
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-radius: 0;
+}
+:root[data-grammar='lambe'] [data-slot='nav-item'][aria-current='page'] {
+  background: var(--foreground);
+  color: var(--background);
+  transform: rotate(-1deg);
+}
+:root[data-grammar='lambe'] [data-slot='page-title'] {
+  text-transform: uppercase;
+  line-height: 0.9;
+  display: inline-block;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0.1em 0.3em;
+  transform: rotate(-1.2deg);
+  box-shadow: 6px 6px 0 var(--foreground);
+}
+:root[data-grammar='lambe'] [data-slot='table'] thead {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* ---------- Cupom: comanda térmica ---------- */
+:root[data-grammar='cupom'] body {
+  background: repeating-linear-gradient(0deg, transparent 0 27px, color-mix(in oklab, var(--foreground) 3%, transparent) 27px 28px), var(--background);
+}
+:root[data-grammar='cupom'] [data-shell='sidebar'] {
+  border-right: 2px dashed var(--border-strong);
+}
+:root[data-grammar='cupom'] [data-shell='topbar'] {
+  border-bottom: 2px dashed var(--border-strong);
+}
+:root[data-grammar='cupom'] [data-slot='nav-item'] {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  border-radius: 0;
+}
+:root[data-grammar='cupom'] [data-slot='nav-item'][aria-current='page']::before {
+  content: '» ';
+}
+:root[data-grammar='cupom'] [data-slot='page-title'] {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  border-block: 2px dashed currentColor;
+  padding-block: 0.35em;
+}
+:root[data-grammar='cupom'] [data-slot='page-title']::after {
+  content: ' ***';
+}
+:root[data-grammar='cupom'] [data-slot='toast'] {
+  border: 2px dashed var(--foreground);
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-grammar='lambe'] [data-slot='nav-item'][aria-current='page'],
+  :root[data-grammar='lambe'] [data-slot='page-title'] {
+    transform: none;
+  }
+}

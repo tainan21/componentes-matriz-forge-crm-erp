@@ -8,7 +8,7 @@
 import { type GrammarId, findGrammar } from './grammar'
 import { DEFAULT_THEME, findTheme } from './registry'
 
-export type DesignSystemId = 'seumei' | 'caderno'
+export type DesignSystemId = 'seumei' | 'caderno' | 'painel' | 'vitrine' | 'calmo' | 'lambe' | 'cupom'
 
 export interface DesignSystemDefinition {
   id: DesignSystemId
@@ -43,6 +43,51 @@ export const DESIGN_SYSTEMS: DesignSystemDefinition[] = [
     usage: 'Para quem quer um sistema sereno, com cara de anotação bem feita.',
     theme: 'revista',
     grammar: 'caderno',
+  },
+  {
+    id: 'painel',
+    label: 'Painel',
+    personality: 'Operacional · Denso · Terminal',
+    description: 'Ônix escuro, grade visível, mono nos números e barra lateral de 56 px que abre no hover. Inspirado em Linear e Vercel.',
+    usage: 'Para quem vive em tabelas, estoque e muitos pedidos por dia.',
+    theme: 'onix',
+    grammar: 'painel',
+  },
+  {
+    id: 'vitrine',
+    label: 'Vitrine',
+    personality: 'Expressivo · Festivo · Revista',
+    description: 'Títulos gigantes, pílulas com brilho, cartões flutuantes e fundo com aura de cor. Inspirado em Arc e Framer.',
+    usage: 'Para moda, beleza e marcas que vendem pela imagem.',
+    theme: 'studio',
+    grammar: 'vitrine',
+  },
+  {
+    id: 'calmo',
+    label: 'Calmo',
+    personality: 'Acessível · Sereno · AAA',
+    description: 'Letra de 17 px, alvos de 48 px, foco grosso, zero movimento e contraste AAA. Inspirado no GOV.UK.',
+    usage: 'Para quem quer ler sem esforço ou atende com acessibilidade em primeiro lugar.',
+    theme: 'contraste',
+    grammar: 'calmo',
+  },
+  {
+    id: 'lambe',
+    label: 'Lambe-lambe',
+    personality: 'Cartaz · Rua · Barulhento',
+    description: 'Caixa alta condensada, bordas de 2 px, sombra deslocada e faixa de cor no topo. O cartaz colado no poste.',
+    usage: 'Para hamburguerias, eventos, streetwear e quem quer ser notado.',
+    theme: 'mercearia',
+    grammar: 'lambe',
+  },
+  {
+    id: 'cupom',
+    label: 'Cupom',
+    personality: 'Comanda · Mono · Mecânico',
+    description: 'Tudo em mono, picote tracejado, caixa alta espaçada e papel térmico. A comanda que sai da impressora.',
+    usage: 'Para bares, lanchonetes e balcões que vivem de pedido rápido.',
+    theme: 'algodao',
+    grammar: 'cupom',
   },
 ]
 

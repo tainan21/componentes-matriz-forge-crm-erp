@@ -10,6 +10,7 @@ import { useErpActions } from '@/mocks/store'
 import { LinkButton, ModuleGate } from '@/screens/erp/common/helpers'
 import { useExperience } from '@/screens/suite/experience'
 import { Storefront } from '@/screens/erp/store-studio/storefront/storefront'
+import { PublicLinkButton } from '@/screens/erp/store-studio/public-link-button'
 import { type CatalogSource, useStoreData } from '@/screens/erp/store-studio/use-store-data'
 import { useStoreStudio } from '@/screens/erp/store-studio/use-store-studio'
 import { PageHeader, PageLayout } from '@matriz/blocks'
@@ -61,6 +62,7 @@ function PreviewInner() {
             <LinkButton href="?loja=editar" variant="secondary" icon={<Paintbrush aria-hidden="true" />}>
               Editar no Studio
             </LinkButton>
+            <PublicLinkButton key={`${version}-${source}`} slug={store.storeSlug || 'sua-loja'} config={config} catalog={data.catalog} info={data.info} />
           </div>
         }
       />

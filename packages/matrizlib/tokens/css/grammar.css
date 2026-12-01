@@ -1,7 +1,8 @@
 /*
  * @matriz/tokens/css/grammar — Design System = Gramática × Tinta × Modo × Densidade
  *
- *   [data-grammar]        balcao (padrão) | caderno | painel | vitrine | calmo | lambe | cupom | whatsapp (travada)
+ *   [data-grammar]        balcao (padrão) | caderno | painel | vitrine | calmo | lambe | cupom
+ *                         | boutique | oficina | lousa | fliperama | quintal | whatsapp (travada)
  *   [data-grammar-scope]  same contract, scoped (Laboratório, prévias). Lives next to [data-theme-scope].
  *
  * Three levels. Components read only level 3 (or level 2 when there is no component token):
@@ -439,6 +440,220 @@
   --title-tracking: 0.08em;
   --chart-stroke: 1.5px;
   --chart-radius: 0;
+}
+
+/* ======================================================================
+ * Boutique (surpresa) — luxo silencioso. Serifa fina em versalete espaçado,
+ * filetes de 1 px, botão contornado e respiro generoso. Zero sombra.
+ * ==================================================================== */
+:root[data-grammar='boutique'],
+[data-grammar-scope='boutique'] {
+  --type-display: var(--font-fraunces), 'Fraunces', ui-serif, Georgia, serif !important;
+  --type-display-weight: 300 !important;
+  --type-display-tracking: 0.02em !important;
+  --radius: 0rem !important;
+  --hard-shadow: none !important;
+  --hard-shadow-lg: none !important;
+  --elev-1: none !important;
+  --elev-2: 0 0 0 1px var(--border) !important;
+  --elev-3: 0 24px 48px -24px color-mix(in oklab, var(--foreground) 25%, transparent) !important;
+  --dur-quick: 220ms !important;
+  --dur-base: 320ms !important;
+  --type-scale: 1.333;
+  --leading: 1.65;
+  --motion-fast: 220ms;
+  --motion-base: 260ms;
+  --row-py: calc(var(--spacing) * 3.5);
+  --icon-stroke: 1.25;
+  --button-primary-bg: transparent;
+  --button-primary-fg: var(--foreground);
+  --button-primary-border: var(--foreground);
+  --button-primary-border-width: var(--border-1);
+  --button-primary-shadow: none;
+  --button-primary-shadow-hover: none;
+  --button-lift: 0px;
+  --button-press: 0px;
+  --button-case: uppercase;
+  --button-tracking: 0.18em;
+  --panel-border: var(--border);
+  --panel-border-width: var(--border-1);
+  --panel-shadow: none;
+  --badge-radius: var(--radius-0);
+  --badge-case: uppercase;
+  --badge-tracking: 0.16em;
+  --table-zebra: transparent;
+  --title-size: 2.25rem;
+  --title-size-md: 3.25rem;
+  --title-weight: 300;
+  --title-tracking: 0.01em;
+  --chart-stroke: 1.25px;
+  --chart-radius: 0;
+}
+
+/* ======================================================================
+ * Oficina (surpresa) — chão de fábrica. Faixa zebrada de segurança, condensada
+ * pesada, chapa reta com borda grossa e números em mono.
+ * ==================================================================== */
+:root[data-grammar='oficina'],
+[data-grammar-scope='oficina'] {
+  --nav-item-h: calc(var(--spacing) * 8);
+  --type-display: var(--font-archivo-narrow), 'Archivo Narrow', ui-sans-serif, sans-serif !important;
+  --type-display-weight: 700 !important;
+  --type-display-tracking: 0.01em !important;
+  --type-data: var(--font-geist-mono), 'Geist Mono', ui-monospace, monospace;
+  --radius: 0rem !important;
+  --hard-shadow: 3px 3px 0 0 var(--foreground) !important;
+  --hard-shadow-lg: 5px 5px 0 0 var(--foreground) !important;
+  --elev-1: none !important;
+  --elev-2: 3px 3px 0 0 var(--foreground) !important;
+  --elev-3: 5px 5px 0 0 var(--foreground) !important;
+  --dur-quick: 110ms !important;
+  --dur-base: 150ms !important;
+  --heading-case: uppercase;
+  --motion-fast: 110ms;
+  --motion-base: 140ms;
+  --row-py: calc(var(--spacing) * 2);
+  --icon-stroke: 2.25;
+  --border-width: var(--border-2);
+  --button-primary-border: var(--foreground);
+  --button-press: 3px;
+  --button-case: uppercase;
+  --button-tracking: 0.04em;
+  --panel-border: var(--foreground);
+  --panel-rule-width: 4px;
+  --panel-rule: var(--primary);
+  --panel-shadow: none;
+  --badge-radius: var(--radius-0);
+  --badge-case: uppercase;
+  --badge-tracking: 0.05em;
+  --table-grid: 1px;
+  --table-font: var(--type-data);
+  --table-zebra: transparent;
+  --title-size: 2.25rem;
+  --title-size-md: 3rem;
+  --title-weight: 700;
+  --title-tracking: 0;
+  --chart-stroke: 2.5px;
+  --chart-radius: 0;
+}
+
+/* ======================================================================
+ * Lousa (surpresa) — a lousa da feira. Títulos a giz, moldura de madeira,
+ * sublinhado à mão e etiquetas de preço levemente tortas.
+ * ==================================================================== */
+:root[data-grammar='lousa'],
+[data-grammar-scope='lousa'] {
+  --type-display: var(--font-caveat), 'Caveat', 'Comic Sans MS', cursive !important;
+  --type-display-weight: 700 !important;
+  --type-display-tracking: 0 !important;
+  --radius: 0.375rem !important;
+  --hard-shadow: 0 3px 0 0 color-mix(in oklab, var(--primary) 55%, #5a3a1c) !important;
+  --hard-shadow-lg: 0 5px 0 0 color-mix(in oklab, var(--primary) 55%, #5a3a1c) !important;
+  --elev-1: 0 1px 0 0 var(--border) !important;
+  --elev-2: 0 6px 16px -8px color-mix(in oklab, #3b2614 35%, transparent) !important;
+  --dur-quick: 140ms !important;
+  --dur-base: 200ms !important;
+  --type-scale: 1.333;
+  --motion-fast: 140ms;
+  --motion-base: 160ms;
+  --icon-stroke: 2;
+  --border-width: var(--border-2);
+  --panel-border: color-mix(in oklab, #7a5230 60%, var(--border));
+  --panel-border-width: var(--border-2);
+  --panel-rule-width: 3px;
+  --panel-rule: var(--primary);
+  --badge-radius: var(--radius-2);
+  --title-size: 2.75rem;
+  --title-size-md: 3.75rem;
+  --title-weight: 700;
+  --title-tracking: 0;
+  --chart-stroke: 3px;
+  --chart-radius: var(--radius-3);
+}
+
+/* ======================================================================
+ * Fliperama (surpresa) — arcade noturno. Brilho neon no principal, caixa alta
+ * larga, cantos chanfrados e varredura de tela CRT.
+ * ==================================================================== */
+:root[data-grammar='fliperama'],
+[data-grammar-scope='fliperama'] {
+  --nav-item-h: calc(var(--spacing) * 8.5);
+  --type-display: var(--font-syne), 'Syne', ui-sans-serif, sans-serif !important;
+  --type-display-weight: 800 !important;
+  --type-display-tracking: 0.03em !important;
+  --type-data: var(--font-geist-mono), 'Geist Mono', ui-monospace, monospace;
+  --radius: 0.125rem !important;
+  --hard-shadow: 0 0 0 1px var(--primary), 0 0 18px -2px color-mix(in oklab, var(--primary) 70%, transparent) !important;
+  --hard-shadow-lg: 0 0 0 1px var(--primary), 0 0 28px 0 color-mix(in oklab, var(--primary) 80%, transparent) !important;
+  --elev-1: 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent) !important;
+  --elev-2: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent), 0 0 24px -8px var(--primary) !important;
+  --elev-3: 0 0 0 1px var(--primary), 0 0 40px -6px var(--primary) !important;
+  --dur-quick: 150ms !important;
+  --dur-base: 220ms !important;
+  --type-scale: 1.414;
+  --heading-case: uppercase;
+  --motion-fast: 150ms;
+  --motion-base: 180ms;
+  --motion-ease: var(--ease-spring);
+  --row-py: calc(var(--spacing) * 2);
+  --icon-stroke: 2;
+  --button-primary-border: var(--primary);
+  --button-primary-border-width: var(--border-1);
+  --button-case: uppercase;
+  --button-tracking: 0.1em;
+  --panel-border: color-mix(in oklab, var(--primary) 30%, var(--border));
+  --panel-shadow: var(--elev-1);
+  --badge-radius: var(--radius-1);
+  --badge-case: uppercase;
+  --badge-tracking: 0.08em;
+  --table-grid: 1px;
+  --table-font: var(--type-data);
+  --table-zebra: color-mix(in oklab, var(--primary) 5%, transparent);
+  --title-size: 2.25rem;
+  --title-size-md: 3.5rem;
+  --title-weight: 800;
+  --title-tracking: 0.02em;
+  --chart-stroke: 2.5px;
+  --chart-radius: 0;
+}
+
+/* ======================================================================
+ * Quintal (surpresa) — orgânico e artesanal. Cantos bem redondos, sombras
+ * quentes e difusas, serifa macia e pílulas por toda parte.
+ * ==================================================================== */
+:root[data-grammar='quintal'],
+[data-grammar-scope='quintal'] {
+  --nav-item-h: calc(var(--spacing) * 10);
+  --type-display: var(--font-fraunces), 'Fraunces', ui-serif, Georgia, serif !important;
+  --type-display-weight: 600 !important;
+  --type-display-tracking: -0.015em !important;
+  --radius: 1rem !important;
+  --hard-shadow: 0 6px 18px -8px color-mix(in oklab, var(--primary) 55%, transparent) !important;
+  --hard-shadow-lg: 0 10px 28px -10px color-mix(in oklab, var(--primary) 60%, transparent) !important;
+  --elev-1: 0 2px 10px -4px color-mix(in oklab, #6b4a2a 22%, transparent) !important;
+  --elev-2: 0 12px 32px -14px color-mix(in oklab, #6b4a2a 32%, transparent) !important;
+  --elev-3: 0 24px 56px -20px color-mix(in oklab, #6b4a2a 40%, transparent) !important;
+  --dur-quick: 180ms !important;
+  --dur-base: 260ms !important;
+  --motion-fast: 180ms;
+  --motion-base: 240ms;
+  --motion-ease: var(--ease-spring);
+  --control-h: calc(var(--spacing) * 11);
+  --row-py: calc(var(--spacing) * 3);
+  --radius-control: var(--radius-6);
+  --radius-card: var(--radius-5);
+  --button-primary-border-width: var(--border-0);
+  --button-lift: -2px;
+  --panel-border-width: var(--border-0);
+  --panel-bg: color-mix(in oklab, var(--card) 85%, var(--accent));
+  --badge-radius: var(--radius-6);
+  --table-zebra: transparent;
+  --title-size: 2.25rem;
+  --title-size-md: 3rem;
+  --title-weight: 600;
+  --title-tracking: -0.02em;
+  --chart-stroke: 3px;
+  --chart-radius: var(--radius-4);
 }
 
 /* ======================================================================

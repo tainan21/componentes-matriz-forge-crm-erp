@@ -179,9 +179,152 @@
   border-radius: 0;
 }
 
+/* ---------- Boutique: luxo silencioso ---------- */
+:root[data-grammar='boutique'] [data-shell='sidebar'] {
+  border-right: 1px solid var(--border);
+  background: var(--background);
+}
+:root[data-grammar='boutique'] [data-shell='topbar'] {
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: none;
+  background: var(--background);
+}
+:root[data-grammar='boutique'] [data-slot='nav-item'] {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.72rem;
+  border-radius: 0;
+}
+:root[data-grammar='boutique'] [data-slot='nav-item'][aria-current='page'] {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.45em;
+  text-decoration-thickness: 1px;
+}
+:root[data-grammar='boutique'] [data-slot='page-title'] {
+  font-variant-caps: all-small-caps;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--foreground);
+}
+
+/* ---------- Oficina: chão de fábrica ---------- */
+:root[data-grammar='oficina'] [data-shell='topbar'] {
+  border-bottom: 2px solid var(--foreground);
+  border-image: repeating-linear-gradient(-45deg, var(--primary) 0 12px, var(--foreground) 12px 24px) 0 0 6 0 / 0 0 6px 0;
+}
+:root[data-grammar='oficina'] [data-shell='sidebar'] {
+  border-right: 2px solid var(--foreground);
+}
+:root[data-grammar='oficina'] [data-slot='nav-item'] {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border-radius: 0;
+}
+:root[data-grammar='oficina'] [data-slot='nav-item'][aria-current='page'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: inset 4px 0 0 var(--foreground);
+}
+:root[data-grammar='oficina'] [data-slot='page-title']::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.8em;
+  margin-right: 0.3em;
+  background: var(--primary);
+  vertical-align: baseline;
+}
+:root[data-grammar='oficina'] [data-slot='table'] thead {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* ---------- Lousa: feira a giz ---------- */
+:root[data-grammar='lousa'] [data-shell='sidebar'] {
+  border-right: 6px solid color-mix(in oklab, #7a5230 75%, var(--foreground));
+}
+:root[data-grammar='lousa'] [data-shell='topbar'] {
+  border-bottom: 2px solid color-mix(in oklab, #7a5230 60%, var(--border));
+}
+:root[data-grammar='lousa'] [data-slot='nav-item'][aria-current='page'] {
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  font-weight: 600;
+}
+:root[data-grammar='lousa'] [data-slot='page-title'] {
+  line-height: 1;
+  text-decoration: underline wavy var(--primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+:root[data-grammar='lousa'] [data-slot='badge'] {
+  transform: rotate(-2deg);
+}
+
+/* ---------- Fliperama: arcade neon ---------- */
+:root[data-grammar='fliperama'] body {
+  background-image: repeating-linear-gradient(0deg, color-mix(in oklab, var(--primary) 5%, transparent) 0 1px, transparent 1px 3px);
+  background-attachment: fixed;
+}
+:root[data-grammar='fliperama'] [data-shell='sidebar'] {
+  border-right: 1px solid color-mix(in oklab, var(--primary) 40%, transparent);
+  box-shadow: 1px 0 24px -12px var(--primary);
+}
+:root[data-grammar='fliperama'] [data-shell='topbar'] {
+  border-bottom: 1px solid color-mix(in oklab, var(--primary) 40%, transparent);
+}
+:root[data-grammar='fliperama'] [data-slot='nav-item'] {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+:root[data-grammar='fliperama'] [data-slot='nav-item'][aria-current='page'] {
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+  color: var(--primary);
+}
+:root[data-grammar='fliperama'] [data-slot='page-title'] {
+  text-shadow: 0 0 18px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+:root[data-grammar='fliperama'] [data-slot='table'] td,
+:root[data-grammar='fliperama'] [data-slot='table'] th {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* ---------- Quintal: orgânico e artesanal ---------- */
+:root[data-grammar='quintal'] body {
+  background:
+    radial-gradient(40rem 28rem at 0% 0%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 65%),
+    var(--background);
+  background-attachment: fixed;
+}
+:root[data-grammar='quintal'] [data-shell='sidebar'] {
+  margin: 0.75rem;
+  height: calc(100% - 1.5rem);
+  border: 0;
+  border-radius: 1.75rem;
+  background: color-mix(in oklab, var(--card) 80%, var(--accent));
+  box-shadow: var(--elev-2);
+}
+:root[data-grammar='quintal'] [data-shell='topbar'] {
+  border-bottom: 0;
+  background: transparent;
+}
+:root[data-grammar='quintal'] [data-slot='nav-item'] {
+  border-radius: 9999px;
+}
+:root[data-grammar='quintal'] [data-slot='nav-item'][aria-current='page'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+:root[data-grammar='quintal'] [data-slot='dialog'] {
+  border-radius: 2rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root[data-grammar='lambe'] [data-slot='nav-item'][aria-current='page'],
-  :root[data-grammar='lambe'] [data-slot='page-title'] {
+  :root[data-grammar='lambe'] [data-slot='page-title'],
+  :root[data-grammar='lousa'] [data-slot='badge'] {
     transform: none;
   }
 }

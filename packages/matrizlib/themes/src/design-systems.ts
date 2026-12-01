@@ -8,7 +8,19 @@
 import { type GrammarId, findGrammar } from './grammar'
 import { DEFAULT_THEME, findTheme } from './registry'
 
-export type DesignSystemId = 'seumei' | 'caderno' | 'painel' | 'vitrine' | 'calmo' | 'lambe' | 'cupom'
+export type DesignSystemId =
+  | 'seumei'
+  | 'caderno'
+  | 'painel'
+  | 'vitrine'
+  | 'calmo'
+  | 'lambe'
+  | 'cupom'
+  | 'boutique'
+  | 'oficina'
+  | 'lousa'
+  | 'fliperama'
+  | 'quintal'
 
 export interface DesignSystemDefinition {
   id: DesignSystemId
@@ -88,6 +100,51 @@ export const DESIGN_SYSTEMS: DesignSystemDefinition[] = [
     usage: 'Para bares, lanchonetes e balcões que vivem de pedido rápido.',
     theme: 'algodao',
     grammar: 'cupom',
+  },
+  {
+    id: 'boutique',
+    label: 'Boutique',
+    personality: 'Luxo · Silencioso · Editorial',
+    description: 'Branco e tinta, serifa fina em versalete espaçado, filetes de 1 px e muito respiro. Nada de sombra.',
+    usage: 'Para joalherias, estética, moda autoral e quem vende pelo detalhe.',
+    theme: 'linho',
+    grammar: 'boutique',
+  },
+  {
+    id: 'oficina',
+    label: 'Oficina',
+    personality: 'Industrial · Robusto · Sinalizado',
+    description: 'Concreto e laranja de segurança, faixa zebrada no topo, condensada pesada e cantos retos de chapa.',
+    usage: 'Para oficinas, assistência técnica, construção e serviços de campo.',
+    theme: 'usina',
+    grammar: 'oficina',
+  },
+  {
+    id: 'lousa',
+    label: 'Lousa',
+    personality: 'Feira · Giz · Acolhedor',
+    description: 'Títulos escritos a giz, moldura de madeira, sublinhado à mão e o verde vivo da feira livre.',
+    usage: 'Para hortifrútis, padarias, mercadinhos e cafés de bairro.',
+    theme: 'feira',
+    grammar: 'lousa',
+  },
+  {
+    id: 'fliperama',
+    label: 'Fliperama',
+    personality: 'Neon · Noturno · Arcade',
+    description: 'Ardósia e ciano com brilho neon, títulos largos, cantos chanfrados e varredura de tela CRT.',
+    usage: 'Para games, eletrônicos, tatuagem e bares que abrem à noite.',
+    theme: 'circuito',
+    grammar: 'fliperama',
+  },
+  {
+    id: 'quintal',
+    label: 'Quintal',
+    personality: 'Orgânico · Macio · Artesanal',
+    description: 'Areia, musgo e argila, cantos bem redondos, sombras quentes e títulos em serifa macia.',
+    usage: 'Para artesanato, bem-estar, pet shops e cozinhas afetivas.',
+    theme: 'barro',
+    grammar: 'quintal',
   },
 ]
 

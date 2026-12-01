@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Anton, Archivo_Narrow, Atkinson_Hyperlegible, Bricolage_Grotesque, Fraunces, Geist, Geist_Mono, Syne } from 'next/font/google'
+import { Anton, Archivo_Narrow, Atkinson_Hyperlegible, Bricolage_Grotesque, Caveat, Fraunces, Geist, Geist_Mono, Syne } from 'next/font/google'
 import { getSystemPreferences } from '@/domain/theme/preferences'
 import { themeVars } from '@matriz/themes'
 import './globals.css'
@@ -14,6 +14,7 @@ const narrow = Archivo_Narrow({ subsets: ['latin'], variable: '--font-archivo-na
 const syne = Syne({ subsets: ['latin'], variable: '--font-syne', display: 'swap', preload: false })
 const atkinson = Atkinson_Hyperlegible({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-atkinson', display: 'swap', preload: false })
 const anton = Anton({ subsets: ['latin'], weight: '400', variable: '--font-anton', display: 'swap', preload: false })
+const caveat = Caveat({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-caveat', display: 'swap', preload: false })
 
 export const metadata: Metadata = {
   title: { default: 'SeuMei', template: '%s · SeuMei' },
@@ -71,7 +72,7 @@ function firstPaintScript(prefs: Awaited<ReturnType<typeof getSystemPreferences>
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const prefs = await getSystemPreferences()
   return (
-    <html lang={prefs.language} suppressHydrationWarning className={`${display.variable} ${sans.variable} ${serif.variable} ${mono.variable} ${narrow.variable} ${syne.variable} ${atkinson.variable} ${anton.variable} bg-background`}>
+    <html lang={prefs.language} suppressHydrationWarning className={`${display.variable} ${sans.variable} ${serif.variable} ${mono.variable} ${narrow.variable} ${syne.variable} ${atkinson.variable} ${anton.variable} ${caveat.variable} bg-background`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: firstPaintScript(prefs) }} />
       </head>

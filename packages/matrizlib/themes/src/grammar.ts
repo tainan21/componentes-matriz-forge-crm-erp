@@ -5,7 +5,20 @@
  * describes them for pickers, tests and the Laboratório, and carries the voice packs.
  */
 
-export type GrammarId = 'balcao' | 'caderno' | 'painel' | 'vitrine' | 'calmo' | 'lambe' | 'cupom' | 'whatsapp'
+export type GrammarId =
+  | 'balcao'
+  | 'caderno'
+  | 'painel'
+  | 'vitrine'
+  | 'calmo'
+  | 'lambe'
+  | 'cupom'
+  | 'boutique'
+  | 'oficina'
+  | 'lousa'
+  | 'fliperama'
+  | 'quintal'
+  | 'whatsapp'
 export type GrammarDensity = 'standard' | 'compact'
 export type GrammarMode = 'light' | 'dark'
 
@@ -254,6 +267,146 @@ export const GRAMMARS: GrammarDefinition[] = [
       loadError: '!!! FALHA AO CARREGAR',
     },
     defaults: { density: 'compact', mode: 'light' },
+  },
+  {
+    id: 'boutique',
+    label: 'Boutique',
+    personality: 'Luxo · Silencioso · Editorial',
+    description: 'Serifa fina em versalete espaçado, filetes de 1 px, botão contornado e muito respiro. Zero sombra.',
+    extra: true,
+    fonts: { display: 'Fraunces (light)', body: 'Geist', data: 'Geist (tabular)' },
+    traits: { scale: 1.333, radius: 'Reto (0)', depth: 'Nenhuma', borders: 'Filete 1 px', motion: 'Lento, 260 ms', icons: 1.25, charts: 'Traço fino, reto' },
+    accentUsage: 'ink',
+    contrastTarget: 'AA',
+    variants: { button: 'outline-underline', card: 'ruled', table: 'typographic', empty: 'quote', nav: 'sidebar-ruled' },
+    voice: {
+      saved: (w) => `${firstUpper(art(w, 'Seu', 'Sua'))} ${w} foi ${ag(w, 'guardado')} com cuidado.`,
+      created: (w) => `${firstUpper(art(w, 'Um novo', 'Uma nova'))} ${w}, com todo o esmero.`,
+      removed: (w) => `${firstUpper(w)} ${ag(w, 'retirado')} da coleção.`,
+      error: 'Algo não saiu como deveria. Nada se perdeu.',
+      retry: 'Tentar novamente',
+      emptyTitle: (w) => `${firstUpper(art(w, 'Nenhum', 'Nenhuma'))} ${w} por enquanto`,
+      emptyHint: 'A primeira peça merece atenção.',
+      confirmTitle: (w) => `Retirar ${art(w, 'este', 'esta')} ${w}?`,
+      confirm: 'Retirar',
+      cancel: 'Manter',
+      undo: 'Restaurar',
+      dismiss: 'Fechar',
+      loadError: 'Não foi possível carregar',
+    },
+    defaults: { density: 'standard', mode: 'light', tint: 'linho' },
+  },
+  {
+    id: 'oficina',
+    label: 'Oficina',
+    personality: 'Industrial · Robusto · Sinalizado',
+    description: 'Faixa zebrada de segurança, condensada pesada, chapa reta com borda de 2 px e números em mono.',
+    extra: true,
+    fonts: { display: 'Archivo Narrow (bold)', body: 'Geist', data: 'Geist Mono' },
+    traits: { scale: 1.25, radius: 'Reto (0)', depth: 'Chapa deslocada', borders: 'Grossas (2 px)', motion: 'Seco, 110 ms', icons: 2.25, charts: 'Barras retas' },
+    accentUsage: 'fill',
+    contrastTarget: 'AA',
+    variants: { button: 'rect-shortcut', card: 'boxed-header', table: 'grid', empty: 'terse', nav: 'sidebar-dense' },
+    voice: {
+      saved: (w) => `${firstUpper(w)} ${ag(w, 'conferido')} e ${ag(w, 'salvo')}.`,
+      created: (w) => `${firstUpper(w)} na bancada.`,
+      removed: (w) => `${firstUpper(w)} ${ag(w, 'descartado')}.`,
+      error: 'Falhou. Nenhuma peça se perdeu.',
+      retry: 'Refazer',
+      emptyTitle: (w) => `Bancada vazia: sem ${w}`,
+      emptyHint: 'Abra o primeiro serviço.',
+      confirmTitle: (w) => `Descartar ${w}?`,
+      confirm: 'Descartar',
+      cancel: 'Voltar',
+      undo: 'Desfazer',
+      dismiss: 'Fechar',
+      loadError: 'Falha ao carregar',
+    },
+    defaults: { density: 'compact', mode: 'light', tint: 'usina' },
+  },
+  {
+    id: 'lousa',
+    label: 'Lousa',
+    personality: 'Feira · Giz · Acolhedor',
+    description: 'Títulos escritos a giz, moldura de madeira, sublinhado à mão e etiquetas de preço da feira.',
+    extra: true,
+    fonts: { display: 'Caveat', body: 'Geist', data: 'Geist (tabular)' },
+    traits: { scale: 1.333, radius: 'Leve (0.375 rem)', depth: 'Moldura de madeira', borders: 'Médias (2 px)', motion: 'Ágil, 160 ms', icons: 2, charts: 'Barras arredondadas' },
+    accentUsage: 'fill',
+    contrastTarget: 'AA',
+    variants: { button: 'solid', card: 'boxed-header', table: 'zebra', empty: 'illustrated', nav: 'sidebar-labeled' },
+    voice: {
+      saved: (w) => `Anotado na lousa: ${w}!`,
+      created: (w) => `${firstUpper(w)} ${ag(w, 'fresquinho')} na banca!`,
+      removed: (w) => `${firstUpper(w)} ${ag(w, 'apagado')} da lousa.`,
+      error: 'O giz quebrou. Nada se perdeu.',
+      retry: 'Escrever de novo',
+      emptyTitle: (w) => `Lousa limpa: ${art(w, 'nenhum', 'nenhuma')} ${w}`,
+      emptyHint: 'Escreva a primeira oferta do dia.',
+      confirmTitle: (w) => `Apagar ${w} da lousa?`,
+      confirm: 'Apagar',
+      cancel: 'Deixar',
+      undo: 'Reescrever',
+      dismiss: 'Fechar',
+      loadError: 'Não deu para ler a lousa',
+    },
+    defaults: { density: 'standard', mode: 'light', tint: 'feira' },
+  },
+  {
+    id: 'fliperama',
+    label: 'Fliperama',
+    personality: 'Neon · Noturno · Arcade',
+    description: 'Brilho neon no botão principal, títulos largos em caixa alta, cantos chanfrados e varredura CRT.',
+    extra: true,
+    fonts: { display: 'Syne (extra bold)', body: 'Geist', data: 'Geist Mono' },
+    traits: { scale: 1.414, radius: 'Chanfrado (2 px)', depth: 'Brilho neon', borders: 'Neon 1 px', motion: 'Elástico, 180 ms', icons: 2, charts: 'Linha com brilho' },
+    accentUsage: 'fill',
+    contrastTarget: 'AA',
+    variants: { button: 'pill', card: 'tonal', table: 'grid', empty: 'hero', nav: 'rail' },
+    voice: {
+      saved: () => 'CHECKPOINT SALVO',
+      created: (w) => `+1 ${w.toUpperCase()}! COMBO!`,
+      removed: (w) => `${w.toUpperCase()} FORA DO JOGO`,
+      error: 'GAME OVER? NÃO: NADA SE PERDEU.',
+      retry: 'CONTINUAR?',
+      emptyTitle: (w) => `INSIRA ${art(w, 'UM', 'UMA')} ${w.toUpperCase()}`,
+      emptyHint: 'Aperte start para começar.',
+      confirmTitle: (w) => `Tirar ${w} do jogo?`,
+      confirm: 'Tirar',
+      cancel: 'Voltar',
+      undo: 'Voltar uma fase',
+      dismiss: 'Fechar',
+      loadError: 'SEM SINAL',
+    },
+    defaults: { density: 'compact', mode: 'dark', tint: 'circuito' },
+  },
+  {
+    id: 'quintal',
+    label: 'Quintal',
+    personality: 'Orgânico · Macio · Artesanal',
+    description: 'Cantos bem redondos, sombras quentes e difusas, serifa macia nos títulos e pílulas por toda parte.',
+    extra: true,
+    fonts: { display: 'Fraunces (soft)', body: 'Geist', data: 'Geist (tabular)' },
+    traits: { scale: 1.25, radius: 'Muito redondo (1.25 rem)', depth: 'Sombra quente difusa', borders: 'Sem bordas', motion: 'Com mola, 240 ms', icons: 1.75, charts: 'Barras arredondadas' },
+    accentUsage: 'fill',
+    contrastTarget: 'AA',
+    variants: { button: 'pill', card: 'tonal', table: 'cards-mobile', empty: 'illustrated', nav: 'sidebar' },
+    voice: {
+      saved: (w) => `Prontinho, ${w} ${ag(w, 'guardado')} com carinho.`,
+      created: (w) => `${firstUpper(art(w, 'Mais um', 'Mais uma'))} ${w} no quintal!`,
+      removed: (w) => `${firstUpper(w)} ${ag(w, 'tirado')} do quintal.`,
+      error: 'Ops, não deu certo. Nada se perdeu.',
+      retry: 'Tentar de novo',
+      emptyTitle: (w) => `Ainda ${art(w, 'nenhum', 'nenhuma')} ${w} por aqui`,
+      emptyHint: 'Plante a primeira semente.',
+      confirmTitle: (w) => `Tirar ${w}?`,
+      confirm: 'Tirar',
+      cancel: 'Deixar',
+      undo: 'Desfazer',
+      dismiss: 'Fechar',
+      loadError: 'Não conseguimos carregar agora',
+    },
+    defaults: { density: 'standard', mode: 'light', tint: 'barro' },
   },
   {
     id: 'whatsapp',

@@ -69,7 +69,7 @@ describe('registro de gramáticas', () => {
     const ids = GRAMMARS.map((g) => g.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).toEqual(expect.arrayContaining(['balcao', 'caderno', 'painel', 'vitrine', 'calmo', 'whatsapp']))
-    expect(GRAMMARS.filter((g) => g.extra).map((g) => g.id)).toEqual(['lambe', 'cupom'])
+    expect(GRAMMARS.filter((g) => g.extra).map((g) => g.id)).toEqual(['lambe', 'cupom', 'boutique', 'oficina', 'lousa', 'fliperama', 'quintal'])
   })
 
   it('Balcão é o padrão e a primeira opção; WhatsApp é travada e fica fora dos seletores', () => {

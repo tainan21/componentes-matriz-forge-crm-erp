@@ -146,9 +146,26 @@ export interface ChromePrefs {
   /** Desktop only: the top bar can live at the bottom edge instead. */
   topbarSide: 'top' | 'bottom'
   sidebarPresentation: SidebarPresentation
+  /** Phones: how the bottom navigation looks. Always present: essential navigation never hides. */
+  mobileNav: MobileNavStyle
+  /** Phones: show item names under the icons (hidden names stay for screen readers). */
+  mobileLabels: boolean
   /** Revision of the defaults this record was saved under (one-time default migrations). */
   rev: number
+  /** Schema version of the record shape. Unknown/older shapes are sanitized field by field. */
+  v: number
 }
+
+export type MobileNavStyle = 'bar' | 'floating' | 'pill'
+
+export const MOBILE_NAV_OPTIONS: Option<MobileNavStyle>[] = [
+  { value: 'bar', label: 'Barra', description: 'Encostada na borda de baixo, como um app nativo.' },
+  { value: 'floating', label: 'Ilha', description: 'Flutua acima da borda, com cantos arredondados.' },
+  { value: 'pill', label: 'Destaque', description: 'A tela atual ganha uma pílula colorida.' },
+]
+
+/** Shape version of ChromePrefs. Bump when a field changes meaning; add fields without bumping. */
+export const CHROME_SCHEMA = 2
 
 /**
  * Rev 3: apps default to the left and the main menu uses a responsive overlay presentation.
@@ -162,7 +179,55 @@ export const PRESENTATION_OPTIONS: Option<SidebarPresentation>[] = [
   { value: 'overlay', label: 'Sobreposto', description: 'Ícones que se abrem por cima do conteúdo, sem empurrá-lo.' },
 ]
 
-export const DEFAULT_CHROME: ChromePrefs = { topbar: 'smart', sidebar: 'smart', apps: 'smart', appsSide: 'left', topbarSide: 'top', sidebarPresentation: 'overlay', rev: CHROME_REV }
+export const DEFAULT_CHROME: ChromePrefs = {
+  topbar: 'smart',
+  sidebar: 'smart',
+  apps: 'smart',
+  appsSide: 'left',
+  topbarSide: 'top',
+  sidebarPresentation: 'overlay',
+  mobileNav: 'bar',
+  mobileLabels: true,
+  rev: CHROME_REV,
+  v: CHROME_SCHEMA,
+}
+
+type FrameKeys = Exclude<keyof ChromePrefs, 'rev' | 'v'>
+
+/**
+ * Layout presets: coherent frame behavior in one tap (looks live in SHELL_PRESETS). Shared by
+ * every app of the suite: picking one in the ERP reshapes the CRM frame too.
+ */
+export const CHROME_PRESETS: { id: string; label: string; description: string; prefs: Pick<ChromePrefs, FrameKeys> }[] = [
+  {
+    id: 'equilibrado',
+    label: 'Equilibrado',
+    description: 'Menus aparecem quando você precisa.',
+    prefs: { topbar: 'smart', sidebar: 'smart', apps: 'smart', appsSide: 'left', topbarSide: 'top', sidebarPresentation: 'overlay', mobileNav: 'bar', mobileLabels: true },
+  },
+  {
+    id: 'sempre-a-mao',
+    label: 'Sempre à mão',
+    description: 'Tudo fixo, com nomes visíveis.',
+    prefs: { topbar: 'pinned', sidebar: 'pinned', apps: 'pinned', appsSide: 'left', topbarSide: 'top', sidebarPresentation: 'expanded', mobileNav: 'bar', mobileLabels: true },
+  },
+  {
+    id: 'tela-cheia',
+    label: 'Tela cheia',
+    description: 'Só ícones; o conteúdo ganha espaço.',
+    prefs: { topbar: 'smart', sidebar: 'smart', apps: 'smart', appsSide: 'bottom', topbarSide: 'top', sidebarPresentation: 'compact', mobileNav: 'floating', mobileLabels: false },
+  },
+  {
+    id: 'polegar',
+    label: 'Polegar',
+    description: 'Ações embaixo, ao alcance do dedo.',
+    prefs: { topbar: 'pinned', sidebar: 'smart', apps: 'smart', appsSide: 'bottom', topbarSide: 'bottom', sidebarPresentation: 'overlay', mobileNav: 'pill', mobileLabels: true },
+  },
+]
+
+export function matchChromePreset(c: ChromePrefs): string | null {
+  return CHROME_PRESETS.find((p) => (Object.keys(p.prefs) as FrameKeys[]).every((k) => p.prefs[k] === c[k]))?.id ?? null
+}
 
 export function sanitizeChrome(raw: Partial<ChromePrefs> | null | undefined): ChromePrefs {
   const r = raw ?? {}
@@ -175,7 +240,11 @@ export function sanitizeChrome(raw: Partial<ChromePrefs> | null | undefined): Ch
     appsSide: current && (r.appsSide === 'right' || r.appsSide === 'bottom') ? r.appsSide : 'left',
     topbarSide: r.topbarSide === 'bottom' ? 'bottom' : 'top',
     sidebarPresentation: current ? pick(PRESENTATION_OPTIONS, r.sidebarPresentation, DEFAULT_CHROME.sidebarPresentation) : DEFAULT_CHROME.sidebarPresentation,
+    // Added in schema 2 without a rev bump: older records keep every choice and get the defaults here.
+    mobileNav: pick(MOBILE_NAV_OPTIONS, r.mobileNav, DEFAULT_CHROME.mobileNav),
+    mobileLabels: typeof r.mobileLabels === 'boolean' ? r.mobileLabels : DEFAULT_CHROME.mobileLabels,
     rev: CHROME_REV,
+    v: CHROME_SCHEMA,
   }
 }
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { X } from 'lucide-react'
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, type CSSProperties, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { cn, MzLink, useSmartReveal } from '@matriz/react-utils'
 import { APP_RAIL_WIDTH } from './app-rail'
 import { type DockPresentation, SidebarDock } from './sidebar-dock'
@@ -114,7 +114,10 @@ export function WorkspaceShell({
   appRailMode = 'pinned',
   appRailInset = 0,
   sidebarRail,
+  mobileNavReserve,
 }: {
+  /** Mobile only: px kept free at the bottom of the content for the bottom nav (see MOBILE_NAV_RESERVE). */
+  mobileNavReserve?: number
   /**
    * Desktop only: a fixed compact rail (e.g. ExperienceRail) replaces the menu dock. The full
    * `sidebar` still exists for the host's mobile sheet, so every destination stays reachable.
@@ -168,7 +171,13 @@ export function WorkspaceShell({
         {banner}
         {topbar}
         {/* A fixed bottom dock floats over the page: reserve room so the last row stays reachable. */}
-        <main id="conteudo" tabIndex={-1} data-shell="canvas" className={cn('min-w-0 flex-1 outline-none', railBottom && appRailMode === 'pinned' && 'md:pb-24')}>
+        <main
+          id="conteudo"
+          tabIndex={-1}
+          data-shell="canvas"
+          style={mobileNavReserve ? ({ '--mz-mobile-nav': `${mobileNavReserve}px` } as CSSProperties) : undefined}
+          className={cn('min-w-0 flex-1 outline-none', mobileNavReserve && 'max-md:pb-[var(--mz-mobile-nav)]', railBottom && appRailMode === 'pinned' && 'md:pb-24')}
+        >
           {children}
         </main>
       </div>
@@ -199,28 +208,62 @@ export interface BottomNavItem {
   primary?: boolean
 }
 
-export function MobileBottomNav({ items }: { items: BottomNavItem[] }) {
+/**
+ * bar      · full-width bar on the bottom edge (default)
+ * floating · rounded island above the edge, with margin
+ * pill     · the active item gets a filled pill (stronger "where am I")
+ */
+export type MobileNavVariant = 'bar' | 'floating' | 'pill'
+
+/** Room the content must keep free above each variant (px), so the last row stays reachable. */
+export const MOBILE_NAV_RESERVE: Record<MobileNavVariant, number> = { bar: 64, floating: 84, pill: 64 }
+
+export function MobileBottomNav({
+  items,
+  variant = 'bar',
+  labels = true,
+  className,
+}: {
+  items: BottomNavItem[]
+  variant?: MobileNavVariant
+  /** Hidden labels stay available to screen readers (sr-only) and as the tooltip. */
+  labels?: boolean
+  className?: string
+}) {
+  const floating = variant === 'floating'
   return (
-    <nav aria-label="Navegação rápida" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden md:hidden">
+    <nav
+      aria-label="Navegação rápida"
+      data-variant={variant}
+      className={cn(
+        'z-40 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden md:hidden',
+        floating
+          ? 'fixed inset-x-3 bottom-3 rounded-2xl border border-border bg-background/90 shadow-elev-2'
+          : 'fixed inset-x-0 bottom-0 border-t border-border bg-background/95',
+        className,
+      )}
+    >
       <ul className="mx-auto flex max-w-lg items-end justify-around px-2">
         {items.map((it) => {
+          const pill = variant === 'pill' && it.active && !it.primary
           const cls = cn(
-            'relative flex min-h-12 min-w-14 flex-col items-center gap-0.5 rounded-xl px-2 pb-2 pt-2 text-[11px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5',
+            'relative flex min-h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-xl px-2 pb-2 pt-2 text-[11px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5',
             it.active ? 'text-foreground' : 'text-muted-foreground',
           )
+          const label = <span className={labels ? undefined : 'sr-only'}>{it.label}</span>
           const content = it.primary ? (
             <>
-              <span className="-mt-5 flex size-12 items-center justify-center rounded-2xl border-2 border-border-strong bg-primary text-primary-foreground shadow-hard">{it.icon}</span>
-              <span>{it.label}</span>
+              <span className={cn('flex size-12 items-center justify-center rounded-2xl border-2 border-border-strong bg-primary text-primary-foreground shadow-hard', floating ? '-mt-1' : '-mt-5')}>{it.icon}</span>
+              {label}
             </>
           ) : (
             <>
-              <span className="relative">
+              <span className={cn('relative flex items-center justify-center', pill && 'rounded-full bg-primary/15 px-4 py-1 text-primary')}>
                 {it.icon}
                 {it.badge ? <span className="tabular absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold text-background">{it.badge}</span> : null}
               </span>
-              <span>{it.label}</span>
-              {it.active && <span className="absolute top-0 h-0.5 w-6 rounded-full bg-foreground" aria-hidden="true" />}
+              {label}
+              {it.active && variant === 'bar' && <span className="absolute top-0 h-0.5 w-6 rounded-full bg-foreground" aria-hidden="true" />}
             </>
           )
           return (

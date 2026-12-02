@@ -22,6 +22,7 @@ import { type DeliveryStatus, MODULE_REGISTRY, type ModuleDefinition, type Modul
 import { useErp, useErpActions } from '@/mocks/store'
 import { useUndoToast } from '@/screens/erp/common/helpers'
 import { useExperience } from '@/screens/suite/experience'
+import { CompositionList, useComposition } from '@/screens/suite/composition-indicator'
 import { SettingsFrame } from '@/screens/erp/system/settings-screen'
 import { Callout, ConfirmDialog, Panel, SaveBar } from '@matriz/blocks'
 import { Badge, Button, Switch } from '@matriz/primitives'
@@ -139,6 +140,7 @@ export function SettingsModules() {
         Módulos valem para a empresa inteira. Menu, busca, atalhos, dashboard e tour seguem esta mesma configuração. O que cada pessoa pode fazer continua em Equipe.
       </Callout>
 
+      <CompositionOverview draft={draft} dirty={dirty} />
       <CompositionHealth draft={draft} />
       {pausedInDraft.length > 0 && (
         <Callout tone="warning" title="Integrações pausadas">
@@ -220,6 +222,29 @@ function suggestedModules(draft: ResolvedExperience, snapshot: OnboardingSnapsho
   const { recommended, maybe } = groupModules(seed, snapshot.setup.recommendedModules)
   const wanted = new Set([...recommended, ...maybe].filter((k) => !snapshot.setup.modules.includes(k)))
   return MODULE_REGISTRY.filter((m) => draft.moduleStatus(m.id).state === 'not-selected' && m.legacyModules.some((k) => wanted.has(k)))
+}
+
+/** Separate indicators (modules, profile, connectors, apps). Reflects unsaved drafts so the impact shows before saving. */
+function CompositionOverview({ draft, dirty }: { draft: ResolvedExperience; dirty: boolean }) {
+  const summary = useComposition(draft)
+  const excluded = summary.modules.excluded
+  return (
+    <Panel title="Composição" description={dirty ? 'Prévia com as mudanças ainda não salvas.' : 'O que está ligado, não o quanto é usado.'}>
+      <div className="grid gap-6 md:grid-cols-[1fr_auto]">
+        <CompositionList summary={summary} />
+        {excluded.length > 0 && (
+          <details className="text-sm md:max-w-64">
+            <summary className="cursor-pointer font-medium text-foreground/80">{`Fora da conta (${excluded.length})`}</summary>
+            <ul className="mt-2 flex flex-col gap-1 text-muted-foreground">
+              {excluded.map((e) => (
+                <li key={e.def.id}>{`${e.def.name} · ${MODULE_STATE_LABEL[e.state]}`}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    </Panel>
+  )
 }
 
 /** "Saúde da composição": what is paused and why, in one place (reads the same resolver). */

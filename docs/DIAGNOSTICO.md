@@ -185,6 +185,14 @@ Plano aprovado em 5 etapas (1 módulos · 2 navegação · 3 operações · 4 St
 2. **Integrações vai para o menu de apps (Etapa 2)**, saindo do grupo Gerir. A rota `/erp/integrations` continua a mesma.
 3. **Cupom SeuMei (Etapa 4):** campo de cupom de desconto da assinatura na etapa Plano do onboarding (só aplicar o código; nenhuma configuração de cupom ali) e em Configurações → Plano. Totalmente separado dos cupons da loja.
 
+## 7d. Experiência modular + Shell compartilhado (entregue, front-end)
+
+- **Composição** (`src/domain/usage/composition.ts`): indicadores separados para módulos, cobertura do perfil, conectores e apps. Cada um mostra numerador, denominador e escopo. Saem do denominador os itens planejados, não aplicáveis e indisponíveis por plano. Os números indicam o que está ligado, não uso real: não existe telemetria. Os dados vêm de `MODULE_REGISTRY`, `resolveExperience` e dos registros existentes de conectores e apps.
+- **Indicador persistente** (`screens/suite/composition-indicator.tsx`): aparece nas topbars do ERP e do CRM, inclusive no mobile, e abre um popover com o detalhe.
+- **Módulos:** o painel "Composição" mostra o rascunho antes de salvar e lista o que ficou "Fora da conta".
+- **Shell:** as preferências são versionadas e sanitizadas, com variantes de navegação mobile (`MobileBottomNav` na MatrizLib), presets de layout e prévia ao vivo para desktop, tablet e mobile (`shell-live-preview.tsx`). O escopo de persistência não mudou.
+- **Pendências conhecidas:** `registry.test.ts` ("toda entrada do menu tem um dono…") já falhava antes desta etapa; o menu tem 7 entradas a menos que o esperado. A verificação no navegador não rodou porque `agent-browser` não está instalado na VM.
+
 ## 8. Decisões pendentes
 1. **URL do CRM** (`NEXT_PUBLIC_SEUMEI_CRM_URL`) e SSO agora ou depois.
 2. **Backend:** Neon + Better Auth + Drizzle (recomendado). A Sprint 10 só começa com aprovação.

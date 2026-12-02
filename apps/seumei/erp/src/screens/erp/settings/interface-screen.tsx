@@ -5,6 +5,10 @@ import type { ReactNode } from 'react'
 import {
   CANVAS_OPTIONS,
   CARD_OPTIONS,
+  CHROME_PRESETS,
+  matchChromePreset,
+  MOBILE_NAV_OPTIONS,
+  type MobileNavStyle,
   type CardStyle,
   type CanvasStyle,
   FX_OPTIONS,
@@ -19,6 +23,7 @@ import {
 } from '@/domain/theme/shell'
 import { useChrome, useShellLook } from '@/screens/suite/appearance'
 import { NavOrganizer } from './nav-organizer'
+import { ShellLivePreview } from './shell-live-preview'
 import { SettingsFrame } from '@/screens/erp/system/settings-screen'
 import { Panel, useToast } from '@matriz/blocks'
 import { Badge, Button, SegmentedControl } from '@matriz/primitives'
@@ -190,19 +195,41 @@ function MiniPresentation({ v }: { v: SidebarPresentation }) {
   )
 }
 
+function MiniMobileNav({ v }: { v: MobileNavStyle }) {
+  return (
+    <span className="flex h-16 flex-col justify-end overflow-hidden rounded-lg border border-border bg-background">
+      <span
+        className={cn(
+          'flex items-center justify-around px-1 py-1',
+          v === 'bar' && 'border-t border-border bg-card',
+          v === 'floating' && 'mx-1.5 mb-1.5 rounded-lg border border-border bg-card shadow-elev-1',
+          v === 'pill' && 'border-t border-border bg-card',
+        )}
+      >
+        {[0, 1, 2, 3, 4].map((i) => (
+          <span key={i} className={cn('flex h-2.5 items-center rounded-full px-1', v === 'pill' && i === 0 && 'bg-primary/25')}>
+            <span className={cn('size-1.5 rounded-full', i === 0 ? 'bg-primary' : 'bg-foreground/30')} />
+          </span>
+        ))}
+      </span>
+    </span>
+  )
+}
+
 export function InterfaceScreen() {
   const shell = useShellLook()
   const { chrome, set: setChrome } = useChrome()
   const { toast } = useToast()
   const { look } = shell
   const set = (patch: Partial<ShellLook>) => shell.set(patch)
+  const activeLayout = matchChromePreset(chrome)
   const activePreset = SHELL_PRESETS.find((p) => (Object.keys(p.look) as (keyof typeof p.look)[]).every((k) => p.look[k] === look[k]))
 
   return (
     <SettingsFrame
       active="interface"
       title="Interface"
-      description="A moldura do ERP: barra superior, menu lateral, cards, fundo e efeitos. Muda na hora, só para você, e combina com qualquer tema."
+      description="A moldura compartilhada do ERP, CRM e próximos apps. Muda na hora, só para você."
       actions={
         shell.customized && (
           <Button
@@ -218,6 +245,54 @@ export function InterfaceScreen() {
         )
       }
     >
+      <Panel title="Prévia ao vivo" description="Assim fica a moldura no ERP, no CRM e nos próximos apps.">
+        <ShellLivePreview look={look} chrome={chrome} cardClass={CARD_MINI[look.cards]} canvasClass={CANVAS_MINI[look.canvas]} />
+      </Panel>
+
+      <Panel title="Layout" description="Como os menus se comportam. Vale para todos os apps.">
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {CHROME_PRESETS.map((p) => {
+            const on = activeLayout === p.id
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  data-glow={on ? 'theme' : undefined}
+                  onClick={() => {
+                    setChrome(p.prefs)
+                    toast({ title: `Layout ${p.label} aplicado`, tone: 'success' })
+                  }}
+                  className={cn('flex h-full w-full flex-col gap-1 rounded-xl border-2 p-3 text-left transition-colors', on ? 'mz-glow border-border-strong bg-accent/40' : 'border-border hover:border-border-strong/40')}
+                >
+                  <span className="flex items-center gap-1 text-sm font-semibold">
+                    {on && <Check className="size-3.5" aria-hidden="true" />}
+                    {p.label}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{p.description}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        {!activeLayout && <p className="mt-3 text-xs text-muted-foreground">Você está com um layout personalizado.</p>}
+      </Panel>
+
+      <Panel title="Navegação no celular" description="A barra de baixo nunca some: Início, Nova venda e Menu ficam sempre a um toque.">
+        <div className="flex flex-col gap-4">
+          <OptionGrid legend="Estilo da navegação no celular" options={MOBILE_NAV_OPTIONS} value={chrome.mobileNav} onChange={(v) => setChrome({ mobileNav: v })} render={(v) => <MiniMobileNav v={v} />} cols="sm:grid-cols-3" />
+          <SegmentedControl
+            label="Nomes sob os ícones"
+            value={chrome.mobileLabels ? 'on' : 'off'}
+            onValueChange={(v) => setChrome({ mobileLabels: v === 'on' })}
+            options={[
+              { value: 'on', label: 'Mostrar' },
+              { value: 'off', label: 'Só ícones' },
+            ]}
+          />
+        </div>
+      </Panel>
+
       <Panel title="Estilos prontos" description="Combinações pensadas para funcionar juntas. Você ajusta peça por peça logo abaixo.">
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" data-stagger>
           {SHELL_PRESETS.map((p) => {

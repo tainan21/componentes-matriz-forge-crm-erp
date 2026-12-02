@@ -16,6 +16,7 @@ import { useExperience } from '@/screens/suite/experience'
 import { NotificationsBell } from '@/screens/suite/notifications-bell'
 import { QuickCreateMenu } from '@/screens/suite/quick-create'
 import { SuiteShell } from '@/screens/suite/suite-shell'
+import { CompositionIndicator } from '@/screens/suite/composition-indicator'
 import { AccountMenu, AppSwitcherPopover, MobileAppItems, ThemeToggle } from '@/screens/suite/topbar-kit'
 import { Breadcrumbs, type Crumb } from '@matriz/blocks'
 import { Badge, Button, Kbd } from '@matriz/primitives'
@@ -219,6 +220,7 @@ function CrmTopbar({ onOpenMenu, onOpenPalette }: { onOpenMenu: () => void; onOp
             <ArrowLeftRight className="size-4" aria-hidden="true" />
             Ir para o ERP
           </MzLink>
+          <CompositionIndicator />
           <div className="hidden md:contents">
             <ThemeToggle side={side} />
             <AppSwitcherPopover current="crm" open={appsOpen} onOpenChange={setAppsOpen} side={side} />

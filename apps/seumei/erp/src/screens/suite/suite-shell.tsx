@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { type ReactNode, useState } from 'react'
 import type { AppId } from '@/domain/apps/registry'
 import { useMediaQuery } from '@matriz/react-utils'
-import { AppRail, type BottomNavItem, MobileBottomNav, NavSheet, type SidebarNavGroup, SkipLink, SmartSidebar, useSidebarDock, WorkspaceShell } from '@matriz/shells'
+import { AppRail, type BottomNavItem, MOBILE_NAV_RESERVE, MobileBottomNav, NavSheet, type SidebarNavGroup, SkipLink, SmartSidebar, useSidebarDock, WorkspaceShell } from '@matriz/shells'
 import { ThemeScope } from '@matriz/themes'
 import { useAppearance, useChrome, useShellLook } from './appearance'
 import { useAppEntries } from './app-entries'
@@ -106,7 +106,8 @@ export function SuiteShell({
           )
         }
         topbar={topbar({ openMenu })}
-        bottomNav={<MobileBottomNav items={bottomNav({ openMenu })} />}
+        bottomNav={<MobileBottomNav items={bottomNav({ openMenu })} variant={chrome.mobileNav} labels={chrome.mobileLabels} />}
+        mobileNavReserve={MOBILE_NAV_RESERVE[chrome.mobileNav]}
       >
         {children}
       </WorkspaceShell>

@@ -14,6 +14,7 @@ import { cn, MzLink, useMediaQuery } from '@matriz/react-utils'
 import { type EdgeMode, PinHoldButton, showSidebar, SmartTopBar, type TopBarSide, useSmartTopBar } from '@matriz/shells'
 import { useAssistant } from '@/screens/erp/ai/assistant-context'
 import { useAppearance } from '@/screens/suite/appearance'
+import { CompositionIndicator } from '@/screens/suite/composition-indicator'
 import { AccountMenu, AppSwitcherPopover, MENU_ITEM_CLASS, MODE_ICON, MODE_LABEL, MobileAppItems, ThemeToggle } from '@/screens/suite/topbar-kit'
 import { useExperience } from '@/screens/suite/experience'
 import { NotificationsBell } from '@/screens/suite/notifications-bell'
@@ -134,6 +135,7 @@ export function Topbar({
           )}
           <QuickCreateMenu current="erp" variant="outline" className="mr-1 hidden lg:inline-flex" />
           {/* Mobile keeps four controls (menu, search, notifications, account); the rest moves into the account menu. */}
+          <CompositionIndicator />
           <div className="hidden md:contents">
             <AssistantButton />
             <ThemeToggle side={effectiveTopbarSide} />

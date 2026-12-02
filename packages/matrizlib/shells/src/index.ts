@@ -5,4 +5,4 @@ export { SmartSidebar, resolveActiveNavId, type SidebarNavGroup, type SidebarNav
 export { SidebarDock, useSidebarDock, DOCK_WIDTH, SIDEBAR_SHOW_EVENT, showSidebar, type DockPresentation, type DockState } from './sidebar-dock'
 export { PinHoldButton } from './pin-hold-button'
 export { EXPERIENCE_RAIL_WIDTH, ExperienceRail, type ExperienceRailItem, type ExperienceRailProps } from './experience-rail'
-export { MobileBottomNav, NavSheet, SkipLink, SmartTopBar, useSmartTopBar, WorkspaceShell, type BottomNavItem, type TopBarSide } from './workspace'
+export { MOBILE_NAV_RESERVE, MobileBottomNav, NavSheet, SkipLink, SmartTopBar, useSmartTopBar, WorkspaceShell, type BottomNavItem, type MobileNavVariant, type TopBarSide } from './workspace'

@@ -400,9 +400,10 @@ export function IntakeFlow({
                                         aria-pressed={on}
                                         onClick={() => setA((v) => ({ ...v, niche: on ? null : n, operationModes: [] }))}
                                         className={cn(
-                                          'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-                                          on ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-card hover:border-primary/40',
+                                          'relative inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                                          on ? 'mz-glow border-transparent bg-primary/10 text-foreground' : 'border-border bg-card hover:border-primary/40',
                                         )}
+                                        data-glow={on ? 'line' : undefined}
                                       >
                                         {NICHES[n]}
                                         {on && (

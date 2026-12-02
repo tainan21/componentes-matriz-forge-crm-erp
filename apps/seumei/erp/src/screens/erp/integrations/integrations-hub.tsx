@@ -223,9 +223,10 @@ function DemoPanel({ item, company, app, onConnect, onDisconnect }: { item: Inte
             <label
               key={o}
               className={cn(
-                'flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary',
-                choice === o ? 'border-primary bg-primary/[0.06]' : 'border-border hover:border-primary/40',
+                'relative flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary',
+                choice === o ? 'mz-glow border-transparent bg-primary/[0.06]' : 'border-border hover:border-primary/40',
               )}
+              data-glow={choice === o ? 'line' : undefined}
             >
               <input type="radio" name={`acc-${item.id}`} className="accent-[var(--primary)]" checked={choice === o} onChange={() => setChoice(o)} />
               {o}

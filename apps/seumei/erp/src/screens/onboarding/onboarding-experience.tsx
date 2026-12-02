@@ -15,6 +15,7 @@ import {
 } from '@/actions/onboarding'
 import { businessArchetype } from '@/domain/archetype/archetype'
 import { Drawer } from '@matriz/blocks'
+import { cn } from '@matriz/react-utils'
 import { AutoBuildCard } from './auto-build-card'
 import { INTAKE_INTEGRATIONS_BLOCK, INTAKE_LAST_BLOCK, type IntakeAnswers, IntakeFlow } from './intake'
 import { autoBuildDraft, autoBuildSteps } from './auto-build'
@@ -45,6 +46,7 @@ import { AppearanceScene, ModulesScene } from './scenes/setup-scenes'
 import { StoreLookScene, StoreScene } from './scenes/store-scene'
 import { StorePreview } from './store-preview'
 import { StorefrontFacade } from './storefront-facade'
+import { StylePreviewStage } from './style-preview-stage'
 import { IntegrationsScene } from './scenes/integrations-scene'
 import { AppsScene } from './scenes/apps-scene'
 
@@ -477,6 +479,8 @@ export function OnboardingExperience({
           <StorePreview draft={draft} compact={compact} published={snapshot.store.isPublished} />
         ) : stageKind === 'erp' ? (
           <ErpPreview draft={draft} />
+        ) : active === 'IDENTITY' && identityPart === 1 ? (
+          <StylePreviewStage draft={draft} compact={compact} />
         ) : active === 'IDENTITY' ? (
           <StorefrontFacade draft={draft} compact={compact} />
         ) : (
@@ -622,7 +626,12 @@ export function OnboardingExperience({
                     <h1
                       ref={headingRef}
                       tabIndex={-1}
-                      className="text-balance font-display text-4xl font-bold leading-[1.02] tracking-tight focus:outline-none md:text-5xl"
+                      className={cn(
+                        'font-display font-bold leading-[1.02] tracking-tight focus:outline-none',
+                        sceneKey === 'IDENTITY-1'
+                          ? 'text-3xl md:text-4xl lg:whitespace-nowrap lg:text-[clamp(1.75rem,2.4vw,3rem)]'
+                          : 'text-balance text-4xl md:text-5xl',
+                      )}
                     >
                       {scene.title.split(' ').map((word, i) => (
                         <span key={`${word}-${i}`} className="inline-block overflow-hidden pb-1 align-bottom">
@@ -637,7 +646,7 @@ export function OnboardingExperience({
                         </span>
                       ))}
                     </h1>
-                    <p className="text-pretty text-lg leading-relaxed text-muted-foreground">{scene.lead}</p>
+                    {scene.lead && <p className="text-pretty text-lg leading-relaxed text-muted-foreground">{scene.lead}</p>}
                   </div>
 
                   {active === 'IDENTITY' && <IdentityScene {...sceneProps} part={identityPart} />}

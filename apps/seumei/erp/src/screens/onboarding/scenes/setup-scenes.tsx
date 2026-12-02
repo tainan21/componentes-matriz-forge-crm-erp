@@ -209,20 +209,13 @@ export function ThemePackPicker({ draft, errors, onChange }: Pick<SceneProps, 'd
   const pick = (ds: DesignSystemDefinition) => onChange({ theme: ds.theme, themeSystem: DEFAULT_THEME.themeSystem, themeTouched: true })
   return (
     <div className="flex flex-col gap-4">
-      <p role="status" aria-live="polite" className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
-        <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />
-        <span className="min-w-0">
-          {draft.themeTouched ? 'Você escolheu' : 'Já escolhemos para você'}: <span className="font-semibold">{current?.label ?? 'tema anterior'}</span>
-          {!draft.themeTouched && <span className="text-muted-foreground">. Troque abaixo ou continue.</span>}
-        </span>
-      </p>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
           <Sparkles className="size-4 text-primary" aria-hidden="true" />
           <span className="font-display text-base font-semibold">Design system</span>
           <span className="text-sm text-muted-foreground">Cor, tipografia, forma e jeito de falar, tudo junto.</span>
         </legend>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {DESIGN_SYSTEMS.map((ds) => (
             <DesignSystemCard key={ds.id} ds={ds} selected={current?.id === ds.id} onSelect={() => pick(ds)} />
           ))}
@@ -238,31 +231,30 @@ function DesignSystemCard({ ds, selected, onSelect }: { ds: DesignSystemDefiniti
   const grammar = findGrammar(ds.grammar)
   return (
     <label
+      title={grammar ? `${ds.label} · ${grammar.fonts.display}` : ds.label}
       className={cn(
-        'relative flex cursor-pointer flex-col gap-3 rounded-2xl border bg-card p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
-        selected ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-border-strong',
+        'group relative flex cursor-pointer flex-col gap-2 rounded-2xl border bg-card p-2.5 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+        selected ? 'mz-glow border-transparent' : 'border-border hover:border-primary/50',
       )}
+      data-glow={selected ? 'aurora' : undefined}
     >
       <input type="radio" name="design-system" value={ds.id} checked={selected} onChange={onSelect} className="sr-only" />
-      <span className="flex h-16 overflow-hidden rounded-xl border border-border" aria-hidden="true">
-        <span className="flex flex-1 items-end p-2" style={{ background: light.background }}>
-          <span className="rounded-md px-2 py-1 text-xs font-semibold" style={{ background: light.accent, color: light.accentForeground }}>
+      <span className="flex h-12 overflow-hidden rounded-xl border border-border" aria-hidden="true">
+        <span className="flex flex-1 items-end p-1.5" style={{ background: light.background }} data-grammar-scope={ds.grammar}>
+          <span className="rounded-md px-1.5 py-0.5 font-display text-xs font-bold" style={{ background: light.accent, color: light.accentForeground }}>
             Aa
           </span>
         </span>
-        <span className="w-8" style={{ background: light.surface }} />
-        <span className="w-8" style={{ background: light.support }} />
-        <span className="w-8" style={{ background: light.foreground }} />
+        <span className="w-5" style={{ background: light.surface }} />
+        <span className="w-5" style={{ background: light.support }} />
+        <span className="w-5" style={{ background: light.foreground }} />
       </span>
-      <span className="flex flex-col gap-1">
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="font-display text-base font-semibold">{ds.label}</span>
-          {ds.original ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">Original</span> : <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">Novo</span>}
-          {selected && <Check className="ml-auto size-4 text-primary" aria-hidden="true" />}
+      <span className="flex min-w-0 flex-col gap-0.5 px-0.5">
+        <span className="flex items-center gap-1.5">
+          <span className="truncate font-display text-sm font-semibold">{ds.label}</span>
+          {selected && <Check className="ml-auto size-3.5 shrink-0 text-primary" aria-hidden="true" />}
         </span>
-        <span className="text-xs font-medium text-muted-foreground">{ds.personality}</span>
-        <span className="text-sm leading-relaxed">{ds.description}</span>
-        {grammar && <span className="text-xs text-muted-foreground">Gramática {grammar.label} · {grammar.fonts.display}</span>}
+        <span className="truncate text-[11px] text-muted-foreground">{ds.personality}</span>
       </span>
     </label>
   )

@@ -120,9 +120,10 @@ export function CompletedScene({
               aria-expanded={editingStore}
               aria-controls="store-inline-editor"
               className={cn(
-                'inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3 font-display font-semibold transition-colors',
-                editingStore ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-card hover:bg-muted',
+                'relative inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3 font-display font-semibold transition-colors',
+                editingStore ? 'mz-glow border-transparent bg-primary/10 text-foreground' : 'border-border bg-card hover:bg-muted',
               )}
+              data-glow={editingStore ? 'comet' : undefined}
             >
               <Paintbrush className="size-4" aria-hidden="true" />
               {editingStore ? 'Editando loja' : 'Editar loja'}

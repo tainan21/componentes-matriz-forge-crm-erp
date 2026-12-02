@@ -30,7 +30,7 @@ export const SCENES: Record<StepId, { rail: string; title: string; lead: string 
 /** Identity is one question per screen: name, then logo, then brand color. */
 export const IDENTITY_PARTS = [
   { title: 'Vamos começar a definir a sua identidade', lead: 'Seu letreiro se monta enquanto você digita.' },
-  { title: 'Qual o estilo da sua marca?', lead: 'Cada tema traz cores, letras e formas que combinam. Veste o sistema inteiro.' },
+  { title: 'Qual o estilo da sua marca?', lead: '' },
 ] as const
 
 export const CONTEXTS: Record<StepContext, { label: string; question: string }> = {

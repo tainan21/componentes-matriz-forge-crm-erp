@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, ArrowRight, Eye, Info, Loader2, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Eye, Info, Loader2, Maximize2, Minimize2, X } from 'lucide-react'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import {
@@ -31,7 +31,7 @@ import {
 import { CONTEXTS, IDENTITY_PARTS, SCENES, SIMPLE_MODE_NOTICE } from '@/domain/onboarding/copy'
 import { firstOpenStep, visibleSteps } from '@/domain/onboarding/domain'
 import { EASE, contextVariants, forwardVariants } from '@matriz/tokens'
-import { type ColorMode, applyGrammar, designSystemForTheme } from '@matriz/themes'
+import { type ColorMode, DEFAULT_THEME, applyGrammar, designSystemForTheme } from '@matriz/themes'
 import { GRAMMAR_COOKIE, cookieAttrs, encodeGrammarCookie } from '@/domain/theme/shell'
 import { applyLookWithReveal } from '../theme-reveal'
 import { AvatarMenu, ColorModeToggle, ConflictDialog, LanguageMenu, ModeSwitch, OnboardingTopBar, type SaveState, SaveIndicator, SceneRail } from './chrome'
@@ -87,6 +87,16 @@ export function OnboardingExperience({
   const [draft, setDraft] = useState<Draft>(() => draftFromSnapshot(initialSnapshot))
   const [active, setActive] = useState<Active>(() => landingStep(initialSnapshot))
   const [identityPart, setIdentityPart] = useState<IdentityPart>(0)
+  const [stageMax, setStageMax] = useState(false)
+
+  useEffect(() => {
+    if (!stageMax) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setStageMax(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [stageMax])
   const [intake, setIntake] = useState(() => ({
     ...CLOSED_INTAKE,
     open: initialSnapshot.onboarding.currentStep !== 'COMPLETED' && !initialSnapshot.onboarding.completedSteps.includes('BUSINESS'),
@@ -480,7 +490,12 @@ export function OnboardingExperience({
         ) : stageKind === 'erp' ? (
           <ErpPreview draft={draft} />
         ) : active === 'IDENTITY' && identityPart === 1 ? (
-          <StylePreviewStage draft={draft} compact={compact} />
+          <StylePreviewStage
+            draft={draft}
+            compact={compact}
+            maximized={stageMax}
+            onPickTheme={(theme) => onChange({ theme, themeSystem: DEFAULT_THEME.themeSystem, themeTouched: true })}
+          />
         ) : active === 'IDENTITY' ? (
           <StorefrontFacade draft={draft} compact={compact} />
         ) : (
@@ -577,15 +592,32 @@ export function OnboardingExperience({
           ) : null}
         </AnimatePresence>
 
-        <main className="grid w-full flex-1 gap-8 px-4 pb-32 pt-6 md:px-8 lg:min-h-0 lg:grid-cols-[1.1fr_1fr] lg:gap-0 lg:p-0">
+        <main
+          className={cn(
+            'grid w-full flex-1 gap-8 px-4 pb-32 pt-6 md:px-8 lg:min-h-0 lg:gap-0 lg:p-0 lg:transition-[grid-template-columns] lg:duration-500 lg:ease-out',
+            stageMax ? 'lg:grid-cols-[1fr_0fr]' : 'lg:grid-cols-[1.1fr_1fr]',
+          )}
+        >
           <section
             aria-label="Prévia"
-            className="order-1 hidden min-h-0 items-center justify-center overflow-hidden border-r border-border/60 bg-muted/30 lg:flex lg:p-8 xl:p-12"
+            className="relative order-1 hidden min-h-0 min-w-0 flex-col items-center overflow-y-auto overscroll-contain border-r border-border/60 bg-muted/30 lg:flex lg:p-8 xl:p-12"
           >
-            <div className="w-full max-w-3xl">{renderStage(false)}</div>
+            <button
+              type="button"
+              onClick={() => setStageMax((v) => !v)}
+              aria-pressed={stageMax}
+              aria-label={stageMax ? 'Restaurar prévia (Esc)' : 'Maximizar prévia'}
+              title={stageMax ? 'Restaurar (Esc)' : 'Maximizar prévia'}
+              className="mz-glow absolute right-4 top-4 z-10 flex items-center gap-1.5 rounded-full border border-transparent bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              data-glow={stageMax ? 'aurora' : 'trace'}
+            >
+              {stageMax ? <Minimize2 className="size-3.5" aria-hidden="true" /> : <Maximize2 className="size-3.5" aria-hidden="true" />}
+              {stageMax ? 'Restaurar' : 'Expandir'}
+            </button>
+            <div className={cn('my-auto w-full transition-[max-width] duration-500', stageMax ? 'max-w-6xl' : 'max-w-3xl')}>{renderStage(false)}</div>
           </section>
 
-          <section className="order-2 flex min-h-0 flex-col">
+          <section className={cn('order-2 flex min-h-0 min-w-0 flex-col', stageMax && 'lg:invisible lg:overflow-hidden')} aria-hidden={stageMax || undefined}>
             <form
               noValidate
               onSubmit={(e) => {

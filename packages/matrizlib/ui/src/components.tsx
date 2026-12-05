@@ -116,7 +116,7 @@ export function StatCard({ label, value, delta, invertDelta, deltaLabel = 'vs. p
   </>
   ))}
   </div>
-  <div className="tabular font-display text-[1.375rem] font-bold leading-none tracking-tight @[13rem]/stat:text-[1.75rem]">{value}</div>
+  <div className="font-data text-[1.375rem] font-bold leading-none tracking-tight @[13rem]/stat:text-[1.75rem]">{value}</div>
       {visual}
       {(delta !== undefined || footer) && (
         <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-xs', tone === 'ink' ? 'text-primary-foreground/85' : 'text-muted-foreground')}>

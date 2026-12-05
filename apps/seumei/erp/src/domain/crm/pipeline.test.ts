@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { hasApp, missingModulesFor, modulesRequiredByApps, normalizeApps } from '@/domain/apps/installed'
 import type { CrmState, CustomerRef } from './contracts'
-import { addTask, CrmError, createDeal, crmMetrics, customerSummary, importErpTasks, markDelivered, moveDeal, pendingEvents, toggleTask } from './pipeline'
+import { addTask, CrmError, createDeal, crmMetrics, customerSummary, importErpTasks, lostReasonBreakdown, markDelivered, moveDeal, pendingEvents, pipelineForecast, toggleTask } from './pipeline'
 import { createCrmSeed } from './seed'
 
 const NOW = Date.parse('2026-11-20T12:00:00-03:00')
@@ -133,5 +133,29 @@ describe('installable apps', () => {
     expect(modulesRequiredByApps(['erp', 'crm'])).toContain('customers')
     expect(missingModulesFor('crm', [])).toContain('customers')
     expect(missingModulesFor('crm', ['customers'])).toEqual([])
+  })
+})
+
+describe('forecast and lost reasons', () => {
+  it('weights open deals by stage probability and ignores closed ones', () => {
+    let s = empty()
+    s = createDeal(s, { title: 'Buffet A', customerId: null, valueCents: 100_000, stage: 'proposal', ownerId: 'm' }, ctx()).state
+    s = createDeal(s, { title: 'Buffet B', customerId: null, valueCents: 40_000, stage: 'negotiation', ownerId: 'm' }, ctx()).state
+    const won = createDeal(s, { title: 'Buffet C', customerId: null, valueCents: 999_000, stage: 'lead', ownerId: 'm' }, ctx())
+    s = moveDeal(won.state, won.deal.id, 'won', ctx())
+    const f = pipelineForecast(s)
+    expect(f.openValueCents).toBe(140_000)
+    expect(f.weightedValueCents).toBe(50_000 + 30_000)
+  })
+
+  it('groups lost reasons case-insensitively, most frequent first', () => {
+    let s = empty()
+    for (const reason of ['Preço', 'preço ', 'Prazo', undefined]) {
+      const c = createDeal(s, { title: 'Kit evento', customerId: null, valueCents: 1_000, stage: 'lead', ownerId: 'm' }, ctx())
+      s = moveDeal(c.state, c.deal.id, 'lost', ctx(), reason)
+    }
+    const r = lostReasonBreakdown(s)
+    expect(r[0]).toMatchObject({ reason: 'Preço', count: 2, valueCents: 2_000 })
+    expect(r.map((x) => x.reason)).toContain('Sem motivo informado')
   })
 })

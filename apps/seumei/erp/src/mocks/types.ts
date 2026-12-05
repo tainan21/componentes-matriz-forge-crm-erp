@@ -339,6 +339,13 @@ export interface Customer {
   birthday?: string | null
   /** Pessoa física (default) or jurídica (B2B customer, groups contacts and deals in the CRM). */
   kind?: 'pf' | 'pj'
+  /** Values for the company's CRM custom fields, keyed by `CrmCustomField.id`. */
+  customFields?: Record<string, string>
+}
+
+export interface CrmCustomField {
+  id: ID
+  label: string
 }
 
 export interface CrmTask {
@@ -448,6 +455,8 @@ export interface StoreSettings {
 }
 
 export interface CompanySettings {
+  /** Custom fields shown on every customer in the CRM. Missing = none. */
+  crmCustomFields?: CrmCustomField[]
   simpleMode: boolean
   modulesOff: string[]
   /** Opt-in modules turned on (registry `optIn`). Missing = none. */

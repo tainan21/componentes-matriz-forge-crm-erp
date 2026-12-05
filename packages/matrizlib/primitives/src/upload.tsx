@@ -1,7 +1,7 @@
 'use client'
 
 import { FileIcon, RotateCcw, UploadCloud, X } from 'lucide-react'
-import { type DragEvent, useId, useRef, useState } from 'react'
+import { type DragEvent, useEffect, useId, useRef, useState } from 'react'
 import { cn } from '@matriz/react-utils'
 
 export type UploadStatus = 'uploading' | 'done' | 'error'
@@ -23,6 +23,8 @@ export interface BlobUploaderProps {
   multiple?: boolean
   /** Visual-only simulation: every Nth file fails so error/retry states are visible. 0 disables. */
   failEvery?: number
+  /** Fires whenever the list changes (added, progressed, finished, removed). */
+  onItemsChange?: (items: UploadItem[]) => void
   className?: string
 }
 
@@ -32,8 +34,13 @@ const formatSize = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b
  * BlobUploader — Vercel Blob-style upload surface (drop zone + list with progress, preview, error, retry).
  * Front-end only: progress is simulated. Swap `simulate` for a real `upload()` call when a backend exists.
  */
-export function BlobUploader({ label = 'Arquivos', hint, accept = 'image/*,application/pdf', maxSizeMb = 8, multiple = true, failEvery = 4, className }: BlobUploaderProps) {
+export function BlobUploader({ label = 'Arquivos', hint, accept = 'image/*,application/pdf', maxSizeMb = 8, multiple = true, failEvery = 4, onItemsChange, className }: BlobUploaderProps) {
   const [items, setItems] = useState<UploadItem[]>([])
+  const notify = useRef(onItemsChange)
+  notify.current = onItemsChange
+  useEffect(() => {
+    notify.current?.(items)
+  }, [items])
   const [over, setOver] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const count = useRef(0)

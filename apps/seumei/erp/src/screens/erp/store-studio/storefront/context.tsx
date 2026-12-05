@@ -33,26 +33,11 @@ import { STORE_FONT_STACK, type StoreMode, type StorePreviewTokens } from '@/dom
 import type { CtaAction } from '@/domain/store/sections'
 import { STORE_TEMPLATES, type StoreTemplateDefinition } from '@/domain/store/templates'
 import type { OrderHandoff } from '@/domain/store/whatsapp'
+import type { StoreInfo } from '@/domain/store/store-info'
 import type { StoreSettings } from '@/mocks/types'
 import { cn } from '@matriz/react-utils'
 
-/** Operational data the storefront reads (never duplicates): it comes from the ERP "Loja" settings. */
-export interface StoreInfo {
-  name: string
-  description: string | null
-  whatsapp: string
-  heroImage: string
-  hours: StoreSettings['hours']
-  acceptingOrders: boolean
-  pickupEnabled: boolean
-  pickupInstructions: string
-  pickupAddress: string | null
-  deliveryEnabled: boolean
-  prepTimeMinutes: number
-  /** Demonstrative flat fee: real zones/fees belong to the logistics integration. */
-  deliveryFeeCents: number
-  professionals: { id: string; name: string }[]
-}
+export type { StoreInfo }
 
 export type Intent = OrderHandoff['intent']
 

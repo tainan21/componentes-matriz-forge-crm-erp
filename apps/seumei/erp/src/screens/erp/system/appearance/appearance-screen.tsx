@@ -11,6 +11,7 @@ import { Callout, PageHeader, PageLayout, Panel, SaveBar, Tabs, useToast } from 
 import { Badge, Button, Checkbox, SegmentedControl, Switch } from '@matriz/primitives'
 import { MzLink } from '@matriz/react-utils'
 import { useUrlTab } from '@/screens/erp/common/use-url-tab'
+import { LookTabs } from '@/screens/erp/settings/look-tabs'
 import { type ColorMode, findTheme } from '@matriz/themes'
 import { DesignSystemPanel } from './design-system-panel'
 import { GrammarLab } from './grammar-lab'
@@ -361,8 +362,13 @@ export function DesignScreen() {
   return (
     <PageLayout width="wide">
       <PageHeader
-        eyebrow={<MzLink href="/erp/settings" className="text-sm text-muted-foreground underline-offset-4 hover:underline">Configurações</MzLink>}
-        title="Temas do sistema"
+        eyebrow={
+          <div className="flex flex-col gap-3">
+            <MzLink href="/erp/settings" className="text-sm text-muted-foreground underline-offset-4 hover:underline">Configurações</MzLink>
+            <LookTabs active="/erp/settings/appearance" />
+          </div>
+        }
+        title="Aparência"
         description="Temas completos — cor, tipografia, forma e movimento — no claro e no escuro. O que é só seu aplica na hora; o padrão da empresa tem prévia e confirmação."
         actions={
           <LinkButton href="?loja=editar" variant="ghost" icon={<Store aria-hidden="true" />}>

@@ -30,10 +30,20 @@ export { SETTINGS_AREAS } from '@/screens/erp/settings/areas'
  * Header of every settings sub-page. The grouped area rail comes from app/erp/settings/layout.tsx
  * (SettingsShell), so pages never duplicate navigation. `active` is kept for call-site clarity.
  */
-export function SettingsFrame({ title, description, actions, children }: { active: string; title: string; description: string; actions?: ReactNode; children: ReactNode }) {
+export function SettingsFrame({ title, description, actions, tabs, children }: { active: string; title: string; description: string; actions?: ReactNode; tabs?: ReactNode; children: ReactNode }) {
   return (
     <PageLayout>
-      <PageHeader title={title} description={description} actions={actions} eyebrow={<MzLink href="/erp/settings" className="text-sm text-muted-foreground underline-offset-4 hover:underline">Configurações</MzLink>} />
+      <PageHeader
+        title={title}
+        description={description}
+        actions={actions}
+        eyebrow={
+          <div className="flex flex-col gap-3">
+            <MzLink href="/erp/settings" className="text-sm text-muted-foreground underline-offset-4 hover:underline">Configurações</MzLink>
+            {tabs}
+          </div>
+        }
+      />
       <div className="flex min-w-0 flex-col gap-6">{children}</div>
     </PageLayout>
   )

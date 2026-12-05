@@ -8,8 +8,8 @@ import { leadCounts, matchCustomer, scoreLead } from '@/domain/crm/leads'
 import { fmtDateTime, relative } from '@/formatters'
 import { useCrmActions, useCrmMaybe } from '@/mocks/crm-store'
 import { useNow } from '@/mocks/store'
-import { Callout, Dialog, PageHeader, PageLayout, Panel, RecordDetail, useToast } from '@matriz/blocks'
-import { Avatar, Badge, Button, EmptyState, Field, Input, Progress, Select, Textarea } from '@matriz/primitives'
+import { SelectionActionBar, Callout, Dialog, PageHeader, PageLayout, Panel, RecordDetail, useToast } from '@matriz/blocks'
+import { Avatar, Badge, Button, Checkbox, EmptyState, Field, Input, Progress, Select, Textarea } from '@matriz/primitives'
 import { cn, MzLink } from '@matriz/react-utils'
 import { useCustomerRefs, useMembers } from './crm-dialogs'
 import { useCreateParam } from './use-create-param'
@@ -29,14 +29,36 @@ const isOpenLead = (l: Lead) => l.status !== 'converted' && l.status !== 'discar
 
 export function CrmLeads() {
   const crm = useCrmMaybe()
-  const { nameOf } = useMembers()
+  const { nameOf, me } = useMembers()
+  const actions = useCrmActions()
+  const { toast } = useToast()
   const now = useNow(60_000)
   const [creating, setCreating] = useCreateParam('novo')
   const [filter, setFilter] = useState<LeadFilter>('open')
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set())
   if (!crm) return null
   const leads = crm.leads ?? []
   const counts = leadCounts(leads)
   const rows = leads.filter((l) => (filter === 'open' ? isOpenLead(l) : l.status === filter)).sort((a, b) => b.score - a.score || b.createdAt.localeCompare(a.createdAt))
+  const selectedOpen = rows.filter((l) => selected.has(l.id) && isOpenLead(l))
+
+  const toggle = (id: string, on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (on) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  const changeFilter = (f: LeadFilter) => {
+    setFilter(f)
+    setSelected(new Set())
+  }
+  const runOnSelection = (label: string, apply: (id: string) => unknown) => {
+    if (!actions || selectedOpen.length === 0) return
+    for (const l of selectedOpen) apply(l.id)
+    toast({ title: label, description: `${selectedOpen.length} lead${selectedOpen.length === 1 ? '' : 's'} atualizado${selectedOpen.length === 1 ? '' : 's'}.`, tone: 'success' })
+    setSelected(new Set())
+  }
 
   return (
     <PageLayout>
@@ -55,7 +77,7 @@ export function CrmLeads() {
             key={f.id}
             type="button"
             aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
+            onClick={() => changeFilter(f.id)}
             className={cn('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring', filter === f.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:text-foreground')}
           >
             {f.label}
@@ -69,8 +91,13 @@ export function CrmLeads() {
         ) : (
           <ul className="flex flex-col divide-y divide-border">
             {rows.map((l) => (
-              <li key={l.id}>
-                <MzLink href={`/crm/leads/${l.id}`} className="flex items-center gap-3 py-3 outline-none hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring">
+              <li key={l.id} className="flex items-center gap-3">
+                {isOpenLead(l) ? (
+                  <Checkbox checked={selected.has(l.id)} onCheckedChange={(on) => toggle(l.id, on)} aria-label={`Selecionar ${l.name}`} />
+                ) : (
+                  <span className="size-[18px] shrink-0" aria-hidden="true" />
+                )}
+                <MzLink href={`/crm/leads/${l.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-3 outline-none hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring">
                   <Avatar name={l.name} size="sm" />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
@@ -94,6 +121,19 @@ export function CrmLeads() {
           </ul>
         )}
       </Panel>
+      <SelectionActionBar count={selectedOpen.length} onClear={() => setSelected(new Set())} noun="lead selecionado">
+        <Button size="sm" variant="outline" icon={<CheckCircle2 aria-hidden="true" />} onClick={() => runOnSelection('Marcados em contato', (id) => actions?.setLeadStatus(id, 'contacted'))}>
+          Em contato
+        </Button>
+        {me && (
+          <Button size="sm" variant="outline" icon={<UserRoundCheck aria-hidden="true" />} onClick={() => runOnSelection('Atribuídos a você', (id) => actions?.assignLead(id, me))}>
+            Atribuir a mim
+          </Button>
+        )}
+        <Button size="sm" variant="outline" icon={<Trash2 aria-hidden="true" />} onClick={() => runOnSelection('Leads descartados', (id) => actions?.discardLead(id, 'Descartado em lote'))}>
+          Descartar
+        </Button>
+      </SelectionActionBar>
       {creating && <LeadDialog onClose={() => setCreating(false)} />}
     </PageLayout>
   )

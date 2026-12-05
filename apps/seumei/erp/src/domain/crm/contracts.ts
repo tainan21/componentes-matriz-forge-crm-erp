@@ -404,6 +404,19 @@ export const STAGE_META: Record<DealStage, { label: string; hint: string }> = {
   lost: { label: 'Perdido', hint: 'Não avançou' },
 }
 
+/** Chance de fechar por etapa, usada na previsão ponderada do funil. */
+export const STAGE_PROBABILITY: Record<DealStage, number> = {
+  lead: 0.1,
+  qualified: 0.25,
+  proposal: 0.5,
+  negotiation: 0.75,
+  won: 1,
+  lost: 0,
+}
+
+/** Motivos sugeridos ao perder: texto livre continua aceito, mas os mesmos rótulos permitem agrupar. */
+export const LOST_REASONS = ['Preço', 'Prazo', 'Escolheu concorrente', 'Sem resposta', 'Sem orçamento', 'Não era o momento'] as const
+
 export const INTERACTION_META: Record<InteractionKind, { label: string }> = {
   call: { label: 'Ligação' },
   whatsapp: { label: 'WhatsApp' },

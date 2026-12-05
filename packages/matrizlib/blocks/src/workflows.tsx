@@ -314,7 +314,7 @@ function Tally({ icon, tone, label, value }: { icon: ReactNode; tone: 'success' 
         {icon}
         {label}
       </span>
-      <span className="tabular font-display text-2xl font-bold">{value}</span>
+      <span className="font-data text-2xl font-bold">{value}</span>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import type { StoreCatalog } from '@/domain/store/catalog'
 import type { StoreExperienceConfig } from '@/domain/store/experience'
-import type { StoreInfo } from '@/screens/erp/store-studio/storefront/context'
+import type { StoreInfo } from './store-info'
 
 /**
  * Backend-less publishing: the published store travels inside the URL fragment, deflate-compressed

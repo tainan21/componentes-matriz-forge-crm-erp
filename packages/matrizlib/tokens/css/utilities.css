@@ -18,6 +18,13 @@
   letter-spacing: var(--type-display-tracking, normal);
 }
 
+/* Numbers never use the display face: decorative faces (Anton, Caveat, Syne) are for headings only. */
+@utility font-data {
+  font-family: var(--type-data, var(--type-sans, inherit));
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';

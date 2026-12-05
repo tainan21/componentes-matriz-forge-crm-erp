@@ -13,7 +13,9 @@ import {
   type ErpTaskRef,
   type InteractionInput,
   InteractionInputSchema,
+  LOST_REASONS,
   OPEN_STAGES,
+  STAGE_PROBABILITY,
   type TaskInput,
   TaskInputSchema,
 } from './contracts'
@@ -195,6 +197,44 @@ export function crmMetrics(state: CrmState, nowMs: number): CrmMetrics {
     overdueTasks: openTasks.filter((t) => Date.parse(t.dueAt) < nowMs).length,
     byStage,
   }
+}
+
+export interface PipelineForecast {
+  /** Soma das oportunidades abertas, sem ponderar. */
+  openValueCents: number
+  /** Valor esperado: cada oportunidade aberta vezes a chance da etapa. */
+  weightedValueCents: number
+  byStage: { stage: DealStage; count: number; valueCents: number; weightedCents: number; probability: number }[]
+}
+
+export function pipelineForecast(state: CrmState): PipelineForecast {
+  const byStage = OPEN_STAGES.map((stage) => {
+    const deals = state.deals.filter((d) => d.stage === stage)
+    const valueCents = deals.reduce((a, d) => a + d.valueCents, 0)
+    const probability = STAGE_PROBABILITY[stage]
+    return { stage, count: deals.length, valueCents, probability, weightedCents: Math.round(valueCents * probability) }
+  })
+  return {
+    openValueCents: byStage.reduce((a, s) => a + s.valueCents, 0),
+    weightedValueCents: byStage.reduce((a, s) => a + s.weightedCents, 0),
+    byStage,
+  }
+}
+
+/** Motivos de perda agrupados (sem diferenciar maiúsculas), do mais frequente ao menos. */
+export function lostReasonBreakdown(state: CrmState): { reason: string; count: number; valueCents: number }[] {
+  const groups = new Map<string, { reason: string; count: number; valueCents: number }>()
+  for (const d of state.deals) {
+    if (d.stage !== 'lost') continue
+    const raw = d.lostReason?.trim() || 'Sem motivo informado'
+    const key = raw.toLocaleLowerCase('pt-BR')
+    const reason = LOST_REASONS.find((r) => r.toLocaleLowerCase('pt-BR') === key) ?? raw
+    const g = groups.get(key) ?? { reason, count: 0, valueCents: 0 }
+    g.count++
+    g.valueCents += d.valueCents
+    groups.set(key, g)
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count || b.valueCents - a.valueCents)
 }
 
 export interface CustomerCrmSummary {

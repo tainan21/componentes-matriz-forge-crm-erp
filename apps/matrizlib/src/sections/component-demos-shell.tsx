@@ -2,6 +2,7 @@
 
 import { BarChart3, Bell, Boxes, Building2, ChefHat, Component, Handshake, LayoutDashboard, Pin, Radio, Receipt, Search, Settings, Sparkles, Users, Wallet } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { ImageUploadGallery } from '@matriz/blocks'
 import { Avatar, Badge, BlobUploader, Button, ChoiceCards, Combobox, EmptyState, Stepper, Timeline, UndoToast, GLOW_VARIANTS, GlowFrame, Kbd, SegmentedControl, Slider, type GlowVariant } from '@matriz/primitives'
 import { cn } from '@matriz/react-utils'
 import { AppRail, PinHoldButton, type AppRailSide, type AppSwitcherEntry, type EdgeMode } from '@matriz/shells'
@@ -411,6 +412,12 @@ export function GlowDemos() {
       <DocBlock id="ml-c-upload" title="Upload estilo Vercel Blob" description="Área para soltar, lista com progresso, prévia, erro e tentar de novo. Só visual: o envio é simulado e a cada 4 arquivos um falha de propósito.">
         <Canvas>
           <BlobUploader label="Fotos e documentos" className="max-w-xl" />
+        </Canvas>
+      </DocBlock>
+
+      <DocBlock id="ml-c-gallery" title="Fotos com galeria e lightbox" description="Imagens enviadas entram na galeria. Clique para ampliar; use as setas do teclado para navegar e Esc para fechar.">
+        <Canvas>
+          <ImageUploadGallery label="Fotos do produto" galleryLabel="Fotos do produto" failEvery={0} className="max-w-xl" />
         </Canvas>
       </DocBlock>
 

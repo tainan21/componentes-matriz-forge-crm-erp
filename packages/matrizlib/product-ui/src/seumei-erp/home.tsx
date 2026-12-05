@@ -29,7 +29,7 @@ export function ProgressRing({ value, size = 112, stroke = 10, label, children }
           transition={{ duration: reduce ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">{children ?? <span className="tabular font-display text-2xl font-bold">{Math.round(pct * 100)}%</span>}</div>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">{children ?? <span className="font-data text-2xl font-bold">{Math.round(pct * 100)}%</span>}</div>
     </div>
   )
 }

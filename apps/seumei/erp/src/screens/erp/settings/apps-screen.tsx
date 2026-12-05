@@ -45,7 +45,7 @@ export function SettingsApps() {
   }
 
   return (
-    <SettingsFrame active="apps" title="Aplicativos" description="Os apps SeuMei da sua empresa. Só os instalados aparecem no menu de apps.">
+    <SettingsFrame active="apps" title="Apps instalados" description="Os apps SeuMei da sua empresa. Só os instalados aparecem no menu de apps.">
       <Callout tone="info" title="Apps independentes, uma empresa">
         Cada app SeuMei é um produto próprio, com plano próprio. Eles compartilham a empresa, a equipe e a aparência. O ERP guarda o cadastro único de clientes, produtos e pedidos; os outros apps leem dele e cuidam da parte deles. Remover um app esconde ele do menu; nada é apagado.
       </Callout>

@@ -25,6 +25,7 @@ import { useChrome, useShellLook } from '@/screens/suite/appearance'
 import { NavOrganizer } from './nav-organizer'
 import { ShellLivePreview } from './shell-live-preview'
 import { SettingsFrame } from '@/screens/erp/system/settings-screen'
+import { LookTabs } from './look-tabs'
 import { Panel, useToast } from '@matriz/blocks'
 import { Badge, Button, SegmentedControl } from '@matriz/primitives'
 import { cn } from '@matriz/react-utils'
@@ -228,7 +229,8 @@ export function InterfaceScreen() {
   return (
     <SettingsFrame
       active="interface"
-      title="Interface"
+      tabs={<LookTabs active="/erp/settings/interface" />}
+      title="Aparência"
       description="A moldura compartilhada do ERP, CRM e próximos apps. Muda na hora, só para você."
       actions={
         shell.customized && (

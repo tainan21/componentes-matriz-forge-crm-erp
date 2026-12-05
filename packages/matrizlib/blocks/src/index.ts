@@ -18,7 +18,7 @@ export {
   type ThreadProps,
   type VirtualWindow,
 } from './conversation'
-export { BulkActionBar, DataTable, type DataColumn, type DataTableProps, type SortState } from './data-table'
+export { BulkActionBar, BulkActionBar as SelectionActionBar, DataTable, type DataColumn, type DataTableProps, type SortState } from './data-table'
 export { Breadcrumbs, Callout, DescriptionList, InfoHint, PageHeader, PageLayout, Panel, SectionTabs, Stepper, Tabs, type Crumb, type PageHeaderProps, type PanelProps, type TabItem } from './layout'
 export { Menu, Popover, type MenuItem, type MenuProps } from './menu'
 export { ConfirmDialog, Dialog, Drawer, type ConfirmDialogProps } from './overlay'
@@ -60,3 +60,5 @@ export {
   type ImportWizardProps,
   type RowVerdict,
 } from './workflows'
+export { ImageGallery, type GalleryImage, type ImageGalleryProps } from './image-gallery'
+export { ImageUploadGallery, type ImageUploadGalleryProps } from './image-upload-gallery'

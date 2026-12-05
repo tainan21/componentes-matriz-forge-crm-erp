@@ -8,7 +8,7 @@ import { derive, periodRange } from '@/mocks/selectors'
 import { useErp, useErpActions } from '@/mocks/store'
 import type { Product } from '@/mocks/types'
 import { LinkButton, ModuleGate, RecordNotFound, useUndoToast } from '@/screens/erp/common/helpers'
-import { Menu, PageHeader, PageLayout, Panel, RevisionConflictDialog, SaveBar, Tabs, useToast } from '@matriz/blocks'
+import { ImageUploadGallery, Menu, PageHeader, PageLayout, Panel, RevisionConflictDialog, SaveBar, Tabs, useToast } from '@matriz/blocks'
 import { BarChart } from '@matriz/blocks/charts'
 import { Badge, Button, Switch } from '@matriz/primitives'
 import { PRODUCT_STATUS, ProductThumb, VocabBadge } from '@matriz/product-ui/seumei-erp'
@@ -188,6 +188,9 @@ function ProductDetailInner({ product }: { product: Product }) {
             <SaveBar dirty={dirty} onSave={() => save()} onDiscard={() => setDraft(base.draft)} />
           </div>
           <aside className="flex flex-col gap-4">
+            <Panel title="Fotos" description="Clique numa foto para ver ampliada. Use as setas para navegar.">
+              <ImageUploadGallery galleryLabel={`Fotos de ${product.name}`} />
+            </Panel>
             <Panel title="Disponível agora" description="Liga e desliga na hora, sem passar pelo formulário.">
               <ul className="flex flex-col gap-3">
                 {product.variants.map((v) => (

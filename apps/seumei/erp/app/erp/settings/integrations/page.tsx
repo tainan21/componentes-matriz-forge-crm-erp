@@ -1,13 +1,6 @@
-import type { Metadata } from 'next'
-import { Suspense } from 'react'
-import { IntegrationsScreen } from '@/screens/erp/system/devices-integrations'
+import { redirect } from 'next/navigation'
 
-export const metadata: Metadata = { title: 'Integrações' }
-
+/** Integrações live in one place: the hub also shows connection health. Old links keep working. */
 export default function Page() {
-  return (
-    <Suspense>
-      <IntegrationsScreen />
-    </Suspense>
-  )
+  redirect('/erp/integrations')
 }

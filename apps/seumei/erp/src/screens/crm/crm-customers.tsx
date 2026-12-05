@@ -9,9 +9,10 @@ import { fmtDate, fmtDateTime, money, relative } from '@/formatters'
 import { useCrmMaybe } from '@/mocks/crm-store'
 import { useErp } from '@/mocks/store'
 import { ActivityTimeline, PageHeader, PageLayout, Panel } from '@matriz/blocks'
-import { Avatar, Badge, Button, SegmentedControl } from '@matriz/primitives'
+import { Avatar, Badge, Button, buttonVariants, SegmentedControl } from '@matriz/primitives'
 import { MzLink } from '@matriz/react-utils'
 import { EmptyState } from '@matriz/ui'
+import { CustomFieldsPanel } from './crm-custom-fields'
 import { DealDialog, InteractionForm, TaskDialog, useCustomerRefs } from './crm-dialogs'
 
 const ACTIVITY_ICON: Record<ActivitySourceId, ReactNode> = {
@@ -40,7 +41,16 @@ export function CrmCustomers() {
   const count = (k: 'pf' | 'pj') => customers.filter((c) => c.kind === k).length
   return (
     <PageLayout>
-      <PageHeader title="Clientes" description="O cadastro é do ERP (um só para a empresa inteira). Aqui você vê o relacionamento de cada um." />
+      <PageHeader
+        title="Clientes"
+        description="O cadastro é do ERP (um só para a empresa inteira). Aqui você vê o relacionamento de cada um."
+        actions={
+          <MzLink href="/erp/customers/duplicates" className={buttonVariants({ variant: 'outline' })}>
+            <UserRoundCheck aria-hidden="true" />
+            Juntar duplicados
+          </MzLink>
+        }
+      />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <SegmentedControl
           label="Tipo de cliente"
@@ -185,6 +195,7 @@ export function CrmCustomerDetail({ id }: { id: string }) {
               Abrir no ERP <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </MzLink>
           </Panel>
+          <CustomFieldsPanel customerId={c.id} />
           <Panel title="Tarefas">
             <TaskList tasks={tasks} empty="Nenhuma tarefa para este cliente." />
           </Panel>

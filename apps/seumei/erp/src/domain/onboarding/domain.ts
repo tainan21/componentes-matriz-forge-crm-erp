@@ -582,6 +582,33 @@ export function confirmPayment(
   return s
 }
 
+/**
+ * Applies a subscription verified server-side with the PSP (checkout return or webhook).
+ * Works for onboarding (PENDING_PAYMENT) and later upgrades/downgrades. Idempotent per reference.
+ */
+export function applyVerifiedSubscription(
+  snapshot: OnboardingSnapshot,
+  event: { planId: PlanId; reference: string; customerId: string | null; provider: string; verified: boolean },
+  now: string,
+): OnboardingSnapshot {
+  if (!event.verified) throw new DomainError('VALIDATION', 'Pagamento não verificado.')
+  const { activation } = snapshot
+  if (activation.checkoutReference === event.reference && activation.effectivePlanId === event.planId) return snapshot
+  const s = structuredClone(snapshot)
+  s.activation = {
+    ...s.activation,
+    status: 'ACTIVE',
+    selectedPlanId: event.planId,
+    effectivePlanId: event.planId,
+    provider: event.provider,
+    checkoutReference: event.reference,
+    customerId: event.customerId ?? s.activation.customerId ?? null,
+    activatedAt: now,
+  }
+  s.onboarding = bump(s.onboarding, now)
+  return s
+}
+
 /** Explicit publication: never triggered by onboarding steps. Creates an immutable version id. */
 export function publishStore(snapshot: OnboardingSnapshot, now: string, versionId: string): OnboardingSnapshot {
   const { store } = snapshot

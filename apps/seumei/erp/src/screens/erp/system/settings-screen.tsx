@@ -429,7 +429,7 @@ export function SettingsBilling() {
         </ul>
       </Panel>
       <PlatformCouponNote code={snapshot.activation.couponCode ?? null} planId={snapshot.activation.selectedPlanId ?? snapshot.activation.effectivePlanId} />
-      <PlanCheckout currentPlanId={snapshot.activation.effectivePlanId} />
+      <PlanCheckout currentPlanId={snapshot.activation.effectivePlanId} canManage={Boolean(snapshot.activation.customerId)} />
     </SettingsFrame>
   )
 }

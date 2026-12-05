@@ -23,9 +23,6 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   turbopack: { root: workspaceRoot },
   outputFileTracingRoot: workspaceRoot,
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     unoptimized: true,
   },

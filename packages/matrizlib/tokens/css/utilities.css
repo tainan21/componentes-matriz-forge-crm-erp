@@ -130,6 +130,21 @@
   }
 }
 
+@keyframes mz-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@utility toast-countdown {
+  animation-name: mz-countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
 @utility animate-fade-up {
   animation: mz-fade-up var(--dur-base) var(--ease-out) both;
 }

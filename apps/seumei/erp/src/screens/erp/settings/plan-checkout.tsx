@@ -1,40 +1,51 @@
 'use client'
 
-import { Check, Loader2 } from 'lucide-react'
-import { useSearchParams } from 'next/navigation'
+import { Check, ExternalLink } from 'lucide-react'
 import { useState, useTransition } from 'react'
-import { startCheckout } from '../../../../app/erp/settings/billing/actions'
+import { openBillingPortal, startCheckout } from '../../../../app/erp/settings/billing/actions'
 import { PLAN_ORDER, PLANS, type PlanId, formatPlanPrice } from '@/domain/billing/plans'
 import { Callout } from '@matriz/blocks'
 import { Badge, Button } from '@matriz/primitives'
 import { cn } from '@matriz/react-utils'
 
-export function PlanCheckout({ currentPlanId }: { currentPlanId: PlanId }) {
-  const params = useSearchParams()
-  const status = params.get('checkout')
+function go(url: string) {
+  if (window.self !== window.top) window.open(url, '_blank', 'noopener')
+  else window.location.assign(url)
+}
+
+export function PlanCheckout({ currentPlanId, canManage = false }: { currentPlanId: PlanId; canManage?: boolean }) {
   const [pending, start] = useTransition()
-  const [target, setTarget] = useState<PlanId | null>(null)
+  const [target, setTarget] = useState<PlanId | 'portal' | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const choose = (planId: PlanId) => {
-    setTarget(planId)
+  const run = (key: PlanId | 'portal', action: () => ReturnType<typeof startCheckout>) => {
+    setTarget(key)
     setError(null)
     start(async () => {
-      const res = await startCheckout(planId)
-      if (!res.ok) {
-        setError(res.error)
-        return
-      }
-      if (window.self !== window.top) window.open(res.url, '_blank', 'noopener')
-      else window.location.assign(res.url)
+      const res = await action()
+      if (res.ok) go(res.url)
+      else setError(res.error)
     })
   }
 
   return (
     <section aria-labelledby="plans-title" className="flex flex-col gap-4">
-      <h2 id="plans-title" className="text-lg font-semibold text-foreground">Trocar de plano</h2>
-      {status === 'cancelled' ? <Callout tone="info" title="Checkout cancelado">Nada foi cobrado.</Callout> : null}
-      {error ? <Callout tone="warning" title="Não foi possível abrir o checkout">{error}</Callout> : null}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="plans-title" className="text-lg font-semibold text-foreground">Trocar de plano</h2>
+        {canManage ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            iconRight={<ExternalLink className="size-4" aria-hidden="true" />}
+            loading={pending && target === 'portal'}
+            disabled={pending}
+            onClick={() => run('portal', openBillingPortal)}
+          >
+            Gerenciar assinatura
+          </Button>
+        ) : null}
+      </div>
+      {error ? <Callout tone="warning" title="Não foi possível continuar">{error}</Callout> : null}
       <ul className="grid gap-4 md:grid-cols-3">
         {PLAN_ORDER.map((id) => {
           const plan = PLANS[id]
@@ -51,14 +62,21 @@ export function PlanCheckout({ currentPlanId }: { currentPlanId: PlanId }) {
               <ul className="flex flex-1 flex-col gap-2 text-sm">
                 {plan.features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{f}</li>)}
               </ul>
-              <Button variant={featured ? 'primary' : 'secondary'} disabled={current || !plan.priceCents || pending} onClick={() => choose(id)}>
-                {pending && target === id ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+              <Button
+                variant={featured ? 'primary' : 'secondary'}
+                disabled={current || !plan.priceCents || pending}
+                loading={pending && target === id}
+                onClick={() => run(id, () => startCheckout(id))}
+              >
                 {current ? 'Plano atual' : plan.priceCents ? `Assinar ${plan.name}` : 'Incluído'}
               </Button>
             </li>
           )
         })}
       </ul>
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Pagamento processado pelo Stripe. Em modo de teste, use o cartão 4242 4242 4242 4242, qualquer data futura e qualquer CVC.
+      </p>
     </section>
   )
 }

@@ -357,6 +357,8 @@ export interface Activation {
   activatedAt: string | null
   /** SeuMei subscription coupon (never a store coupon). Optional for older snapshots. */
   couponCode?: string | null
+  /** PSP customer id (e.g. Stripe `cus_…`), needed to open the billing portal. */
+  customerId?: string | null
 }
 
 export interface Experience {

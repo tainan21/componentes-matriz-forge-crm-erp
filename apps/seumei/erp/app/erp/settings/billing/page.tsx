@@ -1,36 +1,40 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { Callout } from '@matriz/blocks'
-import { PLANS } from '@/domain/billing/plans'
-import { retrieveCheckoutSession } from '@/domain/billing/stripe'
+import { PLANS, PlanIdSchema } from '@/domain/billing/plans'
 import { SettingsBilling } from '@/screens/erp/system/settings-screen'
 
 export const metadata: Metadata = { title: 'Plano' }
 
-async function CheckoutReturn({ sessionId }: { sessionId: string }) {
-  const session = await retrieveCheckoutSession(sessionId)
-  if (!session) {
-    return <Callout tone="warning" title="Não conseguimos confirmar o pagamento">Se você foi cobrado, o plano é atualizado assim que o Stripe confirmar.</Callout>
+type Search = { checkout?: string; plan?: string; ref?: string }
+
+function CheckoutNotice({ checkout, plan, ref }: Search) {
+  const planName = PlanIdSchema.safeParse(plan).success ? PLANS[plan as keyof typeof PLANS].name : ''
+  switch (checkout) {
+    case 'success':
+      return (
+        <Callout tone="success" title={`Plano ${planName} ativo`}>
+          Pagamento verificado no Stripe{ref ? ` (ref. ${ref})` : ''}. Os recursos do plano já estão liberados.
+        </Callout>
+      )
+    case 'processing':
+      return <Callout tone="info" title="Pagamento em processamento">Assim que o Stripe confirmar, o plano é liberado.</Callout>
+    case 'cancelled':
+      return <Callout tone="info" title="Checkout cancelado">Nada foi cobrado. Você pode tentar de novo quando quiser.</Callout>
+    case 'expired':
+      return <Callout tone="warning" title="Sessão expirada">Entre novamente para concluir a assinatura.</Callout>
+    case 'unverified':
+      return <Callout tone="warning" title="Não conseguimos confirmar o pagamento">Se você foi cobrado, fale com o suporte informando o horário da compra.</Callout>
+    default:
+      return null
   }
-  if (!session.paid) {
-    return <Callout tone="info" title="Pagamento em processamento">Avisamos assim que o Stripe confirmar.</Callout>
-  }
-  return (
-    <Callout tone="success" title={`Assinatura ${session.planId ? PLANS[session.planId].name : ''} confirmada`}>
-      Pagamento verificado no Stripe (ref. {session.reference.slice(-8)}).
-    </Callout>
-  )
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ checkout?: string; session_id?: string }> }) {
-  const { checkout, session_id } = await searchParams
+export default async function Page({ searchParams }: { searchParams: Promise<Search> }) {
+  const params = await searchParams
   return (
     <div className="flex flex-col gap-4">
-      {checkout === 'success' && session_id ? (
-        <Suspense fallback={<Callout tone="info" title="Confirmando pagamento…">Consultando o Stripe.</Callout>}>
-          <CheckoutReturn sessionId={session_id} />
-        </Suspense>
-      ) : null}
+      <CheckoutNotice {...params} />
       <Suspense>
         <SettingsBilling />
       </Suspense>

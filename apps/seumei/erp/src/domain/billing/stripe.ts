@@ -67,7 +67,7 @@ export function createStripeProvider(origin: string): BillingProvider {
           'subscription_data[metadata][planId]': planId,
           allow_promotion_codes: 'true',
           locale: 'pt-BR',
-          success_url: `${origin}/erp/settings/billing?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+          success_url: `${origin}/api/stripe/return?session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${origin}/erp/settings/billing?checkout=cancelled`,
         },
         key,

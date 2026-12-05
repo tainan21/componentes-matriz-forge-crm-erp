@@ -15,6 +15,7 @@ import {
   OnboardingConflictError,
   applyComposition,
   applyStep,
+  applyVerifiedSubscription,
   completeOnboarding,
   createInitialSnapshot,
   firstOpenStep,
@@ -184,6 +185,14 @@ export function updatePreferences(deps: ServiceDeps, ctx: CompanyContext, rawInp
 export function finish(deps: ServiceDeps, ctx: CompanyContext, expectedVersion: number, idempotencyKey: string): ActionResult {
   const billing = deps.billing ?? unavailableBillingProvider
   return mutate(deps, ctx, expectedVersion, idempotencyKey, (s) => completeOnboarding(s, deps.now(), { providerId: billing.id }))
+}
+
+export function applySubscription(
+  deps: ServiceDeps,
+  ctx: CompanyContext,
+  event: Parameters<typeof applyVerifiedSubscription>[1],
+): ActionResult {
+  return mutate(deps, ctx, null, `sub_${event.reference}`, (s) => applyVerifiedSubscription(s, event, deps.now()))
 }
 
 export function publish(deps: ServiceDeps, ctx: CompanyContext, expectedVersion: number, idempotencyKey: string): ActionResult {
